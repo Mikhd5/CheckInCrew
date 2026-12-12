@@ -2,22 +2,45 @@
 
 **Show up. Level up. Together.**
 
-CheckInCrew is a social challenge and habit-building PWA concept.
+CheckInCrew is a mobile-first social challenge and daily-progress companion. Its core loop is simple: choose one small challenge, bring your people along, check in honestly, and celebrate consistent effort.
 
-## Project status
+## Current release: browser product preview
 
-This repository is being prepared for the first public beta. The current prototype is a frontend demo; authentication, shared backend state, real multiplayer and server-side leaderboards are not yet connected.
+The repository now contains a modular browser preview:
+- `index.html` — semantic app shell and screen structure.
+- `styles.css` — responsive visual system, desktop sidebar, iOS-style mobile tab bar, accessible states.
+- `app.js` — local demo state, challenge lifecycle, check-ins, filtering, profile, crew, settings, and mini tools.
+- `manifest.webmanifest` and `sw.js` — PWA metadata and app-shell caching.
+- `wrangler.jsonc` — Cloudflare Workers Static Assets configuration.
+- `privacy.html` and `terms.html` — notices describing the current browser preview.
 
-## Current prototype
+The browser preview saves demo information in localStorage. It does **not** yet have real user accounts, shared backend state, real invitations, cross-device sync, server-side leaderboards, or push notifications. Sample crew members and scores are illustrative.
 
-The current prototype is a responsive HTML/CSS/JavaScript app. `index.html` and `logo.png` are at the repository root. The current build is a frontend demo; production authentication, shared backend state, and real multiplayer are not connected yet.
+## Product documentation
 
-## Planned stack
+- [Product Blueprint v2](docs/PRODUCT_BLUEPRINT_V2.md)
+- [Core User Flows v2](docs/USER_FLOWS_V2.md)
+- [Browser-to-App-Store Roadmap](docs/APP_STORE_ROADMAP_V2.md)
+- [Initial Supabase schema](supabase/schema.sql) — design artifact only; not connected to the preview.
 
-- React/TypeScript migration planned
-- Supabase for authentication and shared data
-- Cloudflare Workers for the current public preview deployment
+## Run locally
+
+Serve the repository root with any static HTTP server. Do not open `index.html` directly from the file system, because the service worker and install metadata require an HTTP(S) origin.
+
+## Deployment
+
+The current preview is configured for Cloudflare Workers Static Assets. A Wrangler deployment uses the root directory as its asset directory and SPA fallback behaviour. Internal product docs and the future Supabase schema are excluded from the deployed asset set.
+
+## Next production gates
+
+1. Supabase Auth and PostgreSQL with row-level security.
+2. Secure invitation redemption and real-time crew sync.
+3. Server-side one-check-in-per-member-per-local-day enforcement.
+4. Moderation workflow, block/report, privacy and account deletion.
+5. Native iOS/Android client, device QA, TestFlight, and App Store review.
+
+The project is intentionally validating its core loop before adding monetisation or public social discovery.
 
 ## Brand
 
-CheckInCrew — Show up. Level up. Together.
+CheckInCrew — **Show up. Level up. Together.**
