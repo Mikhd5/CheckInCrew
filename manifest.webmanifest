@@ -1,0 +1,52 @@
+{
+  "name": "CheckInCrew — Show up. Level up. Together.",
+  "short_name": "CheckInCrew",
+  "id": "/",
+  "start_url": "/#today",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#11101d",
+  "theme_color": "#11101d",
+  "description": "Build better habits together. Start a challenge, invite your crew, and celebrate every small win.",
+  "categories": [
+    "lifestyle",
+    "social",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today",
+      "short_name": "Today",
+      "url": "/#today"
+    },
+    {
+      "name": "Explore challenges",
+      "short_name": "Explore",
+      "url": "/#explore"
+    },
+    {
+      "name": "Create a challenge",
+      "short_name": "Create",
+      "url": "/#create"
+    }
+  ]
+}

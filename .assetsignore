@@ -1,0 +1,11 @@
+# Only ship runtime assets; keep product notes and repository metadata private.
+*.md
+.git*
+.assetsignore
+wrangler.jsonc
+package.json
+QA_REPORT_*
+
+# Product documentation and future backend schema are repository-only.
+docs/**
+supabase/**
