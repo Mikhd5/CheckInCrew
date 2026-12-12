@@ -1380,6 +1380,202 @@
       .mobile-nav .nav-btn, .mobile-nav .nav-icon { transition:none !important; }
     }
 
+
+    /* CheckInCrew v2.1 — native-feeling mobile navigation and contextual photography */
+    @media (max-width:760px) {
+      .app-shell { padding-bottom:0 !important; }
+      .main {
+        padding-bottom:calc(104px + env(safe-area-inset-bottom)) !important;
+        min-height:100vh;
+      }
+      .mobile-nav {
+        position:fixed !important;
+        display:grid !important;
+        grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+        left:0 !important;
+        right:0 !important;
+        bottom:0 !important;
+        width:100% !important;
+        min-height:calc(72px + env(safe-area-inset-bottom)) !important;
+        padding:7px 8px calc(7px + env(safe-area-inset-bottom)) !important;
+        margin:0 !important;
+        gap:2px !important;
+        border:0 !important;
+        border-top:1px solid rgba(220,210,255,.13) !important;
+        border-radius:19px 19px 0 0 !important;
+        background:rgba(18,14,32,.97) !important;
+        -webkit-backdrop-filter:blur(22px) saturate(145%) !important;
+        backdrop-filter:blur(22px) saturate(145%) !important;
+        box-shadow:0 -8px 30px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035) !important;
+        z-index:1000 !important;
+        isolation:isolate;
+      }
+      .mobile-nav .nav-btn,
+      .mobile-nav .nav-btn.active {
+        appearance:none !important;
+        -webkit-appearance:none !important;
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:center !important;
+        justify-content:center !important;
+        position:relative !important;
+        width:100% !important;
+        min-width:0 !important;
+        min-height:58px !important;
+        height:58px !important;
+        padding:4px 1px !important;
+        margin:0 !important;
+        gap:4px !important;
+        border:0 !important;
+        border-radius:12px !important;
+        background:transparent !important;
+        box-shadow:none !important;
+        color:#9690a8 !important;
+        font-family:inherit !important;
+        font-size:10px !important;
+        font-weight:600 !important;
+        line-height:1.15 !important;
+        letter-spacing:0 !important;
+        text-align:center !important;
+        white-space:nowrap !important;
+        transform:none !important;
+        filter:none !important;
+        opacity:1 !important;
+        touch-action:manipulation;
+        -webkit-tap-highlight-color:transparent;
+      }
+      .mobile-nav .nav-btn .nav-icon {
+        display:grid !important;
+        place-items:center !important;
+        width:27px !important;
+        height:27px !important;
+        flex:0 0 27px !important;
+        margin:0 !important;
+        padding:0 !important;
+        border:0 !important;
+        border-radius:0 !important;
+        background:transparent !important;
+        box-shadow:none !important;
+        color:currentColor !important;
+        transform:none !important;
+        filter:none !important;
+        transition:color .18s ease !important;
+      }
+      .mobile-nav .nav-icon svg {
+        display:block !important;
+        width:24px !important;
+        height:24px !important;
+        overflow:visible !important;
+        fill:none !important;
+        stroke:currentColor !important;
+        stroke-width:1.85 !important;
+        stroke-linecap:round !important;
+        stroke-linejoin:round !important;
+        filter:none !important;
+      }
+      .mobile-nav .nav-btn .nav-label-text {
+        display:block !important;
+        width:100% !important;
+        max-width:100% !important;
+        overflow:hidden !important;
+        text-overflow:ellipsis !important;
+        white-space:nowrap !important;
+        color:inherit !important;
+        font-size:10px !important;
+        font-weight:600 !important;
+        line-height:1.15 !important;
+        text-align:center !important;
+      }
+      .mobile-nav .nav-btn.active {
+        color:#c1a8ff !important;
+        background:transparent !important;
+      }
+      .mobile-nav .nav-btn.active .nav-icon,
+      .mobile-nav .nav-btn.active .nav-label-text {
+        color:#c1a8ff !important;
+      }
+      .mobile-nav .nav-btn.active::before {
+        content:"";
+        position:absolute;
+        top:0;
+        left:calc(50% - 13px);
+        width:26px;
+        height:2px;
+        border-radius:2px;
+        background:#b99aff;
+      }
+      .mobile-nav .nav-btn.active::after { display:none !important; }
+      .mobile-nav .nav-btn:active {
+        background:rgba(181,156,255,.08) !important;
+        transform:none !important;
+        filter:none !important;
+      }
+      .toast { bottom:calc(88px + env(safe-area-inset-bottom)) !important; }
+    }
+    @media (max-width:380px) {
+      .mobile-nav { padding-left:5px !important; padding-right:5px !important; }
+      .mobile-nav .nav-btn .nav-label-text { font-size:9px !important; }
+    }
+    /* Use the Web Animations API as the single source of screen-transition motion. */
+    .page.active { animation:none !important; }
+    .stat-card, .challenge-card, .mode-card, .explore-card, .mini-game-card, .settings-card {
+      transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+    }
+    @media (hover:hover) and (pointer:fine) {
+      .stat-card:hover, .challenge-card:hover, .mode-card:hover, .explore-card:hover, .mini-game-card:hover, .settings-card:hover {
+        transform:translateY(-3px);
+        border-color:rgba(177,151,255,.3);
+        box-shadow:0 14px 32px rgba(0,0,0,.18);
+      }
+    }
+    .challenge-list .challenge-card:nth-child(2)::before {
+      background-image:linear-gradient(90deg,rgba(15,12,27,.91) 0%,rgba(15,12,27,.64) 46%,rgba(15,12,27,.10) 100%),url('https://images.pexels.com/photos/5036936/pexels-photo-5036936.jpeg?auto=compress&cs=tinysrgb&w=1400&h=900&dpr=1') !important;
+    }
+    .explore-card[data-name="Daily 10k steps"]::before {
+      background-image:url('https://images.pexels.com/photos/4804023/pexels-photo-4804023.jpeg?auto=compress&cs=tinysrgb&w=1400&h=900&dpr=1') !important;
+    }
+    .explore-card[data-name="Drink more water"]::before {
+      background-image:url('https://images.pexels.com/photos/33743597/pexels-photo-33743597.jpeg?auto=compress&cs=tinysrgb&w=1400&h=900&dpr=1') !important;
+    }
+    .explore-card[data-name="No phone first hour"]::before {
+      background-image:url('https://images.pexels.com/photos/35962927/pexels-photo-35962927.jpeg?auto=compress&cs=tinysrgb&w=1400&h=900&dpr=1') !important;
+    }
+    .explore-card[data-name="Create something daily"]::before {
+      background-image:url('https://images.pexels.com/photos/8011731/pexels-photo-8011731.jpeg?auto=compress&cs=tinysrgb&w=1400&h=900&dpr=1') !important;
+    }
+    .explore-card[data-name="Learn 5 new words"]::before {
+      background-image:url('https://images.pexels.com/photos/14814060/pexels-photo-14814060.jpeg?auto=compress&cs=tinysrgb&w=1400&h=900&dpr=1') !important;
+    }
+    .focus-card::before {
+      background-image:linear-gradient(90deg,rgba(18,13,34,.91),rgba(18,13,34,.26)),url('https://images.pexels.com/photos/34804003/pexels-photo-34804003/free-photo-of-modern-workspace-with-laptop-and-code-display.jpeg?auto=compress&cs=tinysrgb&w=1400&h=900&dpr=1') !important;
+    }
+    .profile-hero {
+      background-image:linear-gradient(90deg,rgba(24,18,44,.93),rgba(24,18,44,.64)),url('https://images.pexels.com/photos/8199654/pexels-photo-8199654.jpeg?auto=compress&cs=tinysrgb&w=1400&h=900&dpr=1') !important;
+      background-position:center 42% !important;
+    }
+    .preview-card {
+      background-image:linear-gradient(145deg,rgba(20,15,37,.78),rgba(22,17,40,.88)),url('https://images.pexels.com/photos/8000529/pexels-photo-8000529.jpeg?auto=compress&cs=tinysrgb&w=1400&h=900&dpr=1') !important;
+    }
+    .preview-card[data-category="Learning"] {
+      background-image:linear-gradient(145deg,rgba(20,15,37,.78),rgba(22,17,40,.9)),url('https://images.pexels.com/photos/14814060/pexels-photo-14814060.jpeg?auto=compress&cs=tinysrgb&w=1400&h=900&dpr=1') !important;
+    }
+    .preview-card[data-category="Activity"] {
+      background-image:linear-gradient(145deg,rgba(20,15,37,.78),rgba(22,17,40,.9)),url('https://images.pexels.com/photos/5036936/pexels-photo-5036936.jpeg?auto=compress&cs=tinysrgb&w=1400&h=900&dpr=1') !important;
+    }
+    .preview-card[data-category="Wellness"] {
+      background-image:linear-gradient(145deg,rgba(20,15,37,.78),rgba(22,17,40,.9)),url('https://images.pexels.com/photos/33743597/pexels-photo-33743597.jpeg?auto=compress&cs=tinysrgb&w=1400&h=900&dpr=1') !important;
+    }
+    .preview-card[data-category="Lifestyle"] {
+      background-image:linear-gradient(145deg,rgba(20,15,37,.78),rgba(22,17,40,.9)),url('https://images.pexels.com/photos/35962927/pexels-photo-35962927.jpeg?auto=compress&cs=tinysrgb&w=1400&h=900&dpr=1') !important;
+    }
+    .preview-card[data-category="Creativity"] {
+      background-image:linear-gradient(145deg,rgba(20,15,37,.78),rgba(22,17,40,.9)),url('https://images.pexels.com/photos/8011731/pexels-photo-8011731.jpeg?auto=compress&cs=tinysrgb&w=1400&h=900&dpr=1') !important;
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .page.active { animation:none !important; }
+      .stat-card, .challenge-card, .mode-card, .explore-card, .mini-game-card, .settings-card { transition:none !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -1674,11 +1870,26 @@
   </div>
 
   <nav class="mobile-nav" aria-label="Mobile navigation">
-    <button class="nav-btn active" data-page="home"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button>
-    <button class="nav-btn" data-page="explore"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m16.5 16.5 4 4"/><path d="M11 7.5v7M7.5 11h7"/></svg></span>Explore</button>
-    <button class="nav-btn" data-page="play"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 3.8 5.2l-1 3.2a2 2 0 0 1-3.3.8l-2-2H9.5l-2 2a2 2 0 0 1-3.3-.8l-1-3.2A4 4 0 0 1 7 8Z"/><path d="M7.5 10.5v4M5.5 12.5h4M16.5 11.5h.01M18.5 13.5h.01"/></svg></span>Play</button>
-    <button class="nav-btn" data-page="create"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Create</button>
-    <button class="nav-btn" data-page="profile"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-3.5 3.3-5.3 7.5-5.3s6.7 1.8 7.5 5.3"/></svg></span>Profile</button>
+    <button class="nav-btn active" type="button" data-page="home" aria-current="page">
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.2 10.5 12 3.4l8.8 7.1v9a1.2 1.2 0 0 1-1.2 1.2h-4.9v-6.1H9.3v6.1H4.4a1.2 1.2 0 0 1-1.2-1.2z"/></svg></span>
+      <span class="nav-label-text">Home</span>
+    </button>
+    <button class="nav-btn" type="button" data-page="explore">
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.1 16.1 4.5 4.5M10.8 7.2v7.2M7.2 10.8h7.2"/></svg></span>
+      <span class="nav-label-text">Explore</span>
+    </button>
+    <button class="nav-btn" type="button" data-page="play">
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.2 8.3h9.6a3.7 3.7 0 0 1 3.5 4.8l-1 3.1a1.8 1.8 0 0 1-3 .8l-2-1.9H9.7l-2 1.9a1.8 1.8 0 0 1-3-.8l-1-3.1a3.7 3.7 0 0 1 3.5-4.8Z"/><path d="M7.4 10.6v4M5.4 12.6h4M16.2 11.6h.01M18.2 13.6h.01"/></svg></span>
+      <span class="nav-label-text">Play</span>
+    </button>
+    <button class="nav-btn" type="button" data-page="create">
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="M12 7.5v9M7.5 12h9"/></svg></span>
+      <span class="nav-label-text">Create</span>
+    </button>
+    <button class="nav-btn" type="button" data-page="profile">
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.4"/><path d="M4.7 20c.7-3.3 3.1-5 7.3-5s6.6 1.7 7.3 5"/></svg></span>
+      <span class="nav-label-text">Profile</span>
+    </button>
   </nav>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -1968,6 +2179,8 @@
         else if(id==='challengeDuration') target.textContent='◷ '+formatDays(el.value);
         else target.textContent=el.value || (id==='challengeName'?'Your challenge':'Add a short description');
       });
+      const previewCard=document.querySelector('.preview-card');
+      if(previewCard) previewCard.dataset.category=document.getElementById('challengeCategory').value;
       document.getElementById('previewEmoji').textContent=selectedEmoji;
     }
     fields.forEach(id=>document.getElementById(id).addEventListener('input',()=>{if(['challengeName','challengeDescription','dailyGoal'].includes(id))document.getElementById(id).dataset.userEdited='true';updatePreview();}));
