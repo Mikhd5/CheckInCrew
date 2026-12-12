@@ -88,7 +88,7 @@ CheckInCrew helps friends build consistency together through short, friendly dai
 - Styling: Tailwind CSS.
 - PWA: Vite PWA plugin and web app manifest.
 - Backend: Supabase Auth + PostgreSQL + Realtime.
-- Hosting: Cloudflare Pages for the static frontend; a custom domain can be added later.
+- Hosting: Cloudflare Workers for the current public preview; a custom domain can be added later.
 - Source control: GitHub.
 
 The stack is selected to keep the first version simple and inexpensive. Free tiers have limits and are suitable for prototyping and early validation, not a promise of permanently free production hosting.
