@@ -3,7 +3,7 @@
 **Tagline:** Show up. Level up. Together.  
 **Product:** Global social challenge and daily-progress app  
 **First release:** Installable PWA (mobile-first, responsive on desktop)  
-**Initial language:** English default, with a dedicated Settings > Language selector. Prototype locales: English, Ukrainian, and Swedish; architecture should support adding more locales. User-generated challenge titles and descriptions remain in the language entered by their authors.  
+**Initial language:** English default, with Ukrainian available in the current browser preview. Additional locales, including Swedish, can be added after translation review. User-generated challenge titles and descriptions remain in the language entered by their authors.  
 **Business model:** Free core product, with non-intrusive ads and optional Premium later
 
 ## 1. Product promise
@@ -84,12 +84,12 @@ CheckInCrew helps friends build consistency together through short, friendly dai
 
 ## 8. Proposed technical foundation
 
-- Frontend: React + TypeScript + Vite.
-- Styling: Tailwind CSS.
-- PWA: Vite PWA plugin and web app manifest.
-- Backend: Supabase Auth + PostgreSQL + Realtime.
-- Hosting: Cloudflare Workers for the current public preview; a custom domain can be added later.
-- Source control: GitHub.
+- Current browser preview: semantic HTML, modular CSS, and vanilla JavaScript; localStorage is used only for demo state.
+- PWA: web app manifest and service worker for app-shell caching.
+- Current hosting: Cloudflare Workers Static Assets.
+- Production backend: Supabase Auth + PostgreSQL + Realtime, with row-level security and server-side invitation/check-in enforcement.
+- Native app direction: React Native + Expo (or another native client) once the product rules and shared backend are stable.
+- Source control: private GitHub repository.
 
 The stack is selected to keep the first version simple and inexpensive. Free tiers have limits and are suitable for prototyping and early validation, not a promise of permanently free production hosting.
 
@@ -186,3 +186,14 @@ English, Ukrainian, Swedish, Spanish, and German are included in the prototype l
 - Photo credits and CDN source details are tracked in `PHOTO_CREDITS.md`.
 - Game icons are custom dual-tone SVG, including Memory Match card faces and branded backs.
 - Production requirement: self-host optimized AVIF/WebP files and complete visual regression tests on the deployed environment.
+
+
+## Product Blueprint v2.0 — December 2026
+
+The product is organised around five primary destinations: Today, Explore, Create, Crew, and Profile. Settings, notifications, help, installation and account actions are secondary surfaces. The five-tab mobile navigation is intentionally limited to top-level destinations; Create is a primary destination because challenge creation is a key product action.
+
+The main daily loop is: discover or create a clear daily challenge → join or invite a private crew → complete the action in real life → submit one honest check-in for the member's local day → view personal and group progress → encourage a teammate → return tomorrow.
+
+The current browser preview is local and illustrative. The next backend release must implement Supabase Auth, private challenge membership, invite redemption, RLS, duplicate check-in prevention with a unique database constraint, timezone-aware day calculations, reports and blocks. Public discovery, messaging, user-uploaded photos, automatic health integrations and monetisation remain postponed until retention and safety operations are validated.
+
+See the complete product rules, page anatomy, state handling, safety requirements and success metrics in `docs/PRODUCT_BLUEPRINT_V2.md` and `docs/USER_FLOWS_V2.md`.
