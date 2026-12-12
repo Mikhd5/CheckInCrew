@@ -1093,6 +1093,55 @@
     @media(max-width:480px) {.mode-icon{width:42px;height:42px;}.mode-icon svg{width:23px;height:23px;}.mini-game-icon{width:46px;height:46px;}.mini-game-icon svg{width:29px;height:29px;}.memory-card.flipped svg{width:26px;height:26px;}}
     @media(prefers-reduced-motion:reduce) {.game-art,.game-art-tile,.memory-card,.explore-card::before,.mode-card::after{animation:none!important;transition:none!important;}}
 
+
+    /* v1.6 polish: intentional motion, clearer touch feedback and safer mobile layout */
+    :root { --motion-fast: 180ms; --motion-smooth: 320ms; }
+    html { scroll-behavior: smooth; }
+    .btn, .icon-btn, .nav-btn, .user-chip, .filter-btn, .theme-option, .mode-card, .explore-card, .challenge-card, .mini-game-card {
+      -webkit-tap-highlight-color: transparent;
+      transform: translateZ(0);
+    }
+    .btn, .icon-btn, .nav-btn, .user-chip, .filter-btn, .theme-option {
+      transition: transform var(--motion-fast) cubic-bezier(.2,.8,.2,1), background var(--motion-fast) ease,
+        border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease, color var(--motion-fast) ease;
+    }
+    .btn:hover, .icon-btn:hover, .user-chip:hover { transform: translateY(-2px); }
+    .btn:active, .icon-btn:active, .nav-btn:active, .filter-btn:active, .theme-option:active { transform: scale(.96); }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid #bba7ff; outline-offset: 3px;
+    }
+    .page.active { animation: pageArrive 380ms cubic-bezier(.2,.75,.25,1) both; }
+    @keyframes pageArrive {
+      from { opacity: 0; transform: translate3d(0,14px,0) scale(.992); filter: blur(2px); }
+      to { opacity: 1; transform: translate3d(0,0,0) scale(1); filter: blur(0); }
+    }
+    .stat-card, .challenge-card, .mode-card, .explore-card, .mini-game-card, .settings-card {
+      transition: transform 240ms cubic-bezier(.2,.8,.2,1), border-color 240ms ease, box-shadow 240ms ease;
+    }
+    .stat-card:hover, .challenge-card:hover, .mode-card:hover, .explore-card:hover, .mini-game-card:hover, .settings-card:hover {
+      transform: translateY(-3px); border-color: rgba(177,151,255,.32); box-shadow: 0 16px 38px rgba(0,0,0,.2);
+    }
+    .mobile-nav { isolation:isolate; }
+    .mobile-nav .nav-btn { min-width:0; min-height:58px; }
+    .mobile-nav .nav-btn .nav-icon { display:grid; place-items:center; width:34px; height:30px; border-radius:11px; transition:background 200ms ease, transform 200ms ease; }
+    .mobile-nav .nav-btn.active .nav-icon { background:rgba(175,145,255,.16); transform:translateY(-2px); }
+    .mobile-nav .nav-btn { font-size:clamp(7px,2.1vw,9px); line-height:1.15; white-space:normal; }
+    @media (max-width:760px) {
+      .app-shell { padding-bottom:calc(104px + env(safe-area-inset-bottom)); }
+      .main { padding-bottom:calc(34px + env(safe-area-inset-bottom)); }
+      .mobile-nav { left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); padding:7px; grid-template-columns:repeat(5,minmax(0,1fr)); }
+      .mobile-nav .nav-btn { padding:7px 2px; min-height:60px; gap:3px; }
+      .mobile-nav .nav-btn span:last-child { display:block; max-width:100%; overflow-wrap:anywhere; }
+      .toast { bottom:calc(94px + env(safe-area-inset-bottom)); max-width:calc(100vw - 32px); white-space:normal; text-align:center; }
+      .topbar { gap:8px; }
+      .top-actions { gap:7px; }
+      .icon-btn { width:38px; height:38px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior:auto; }
+      *, *::before, *::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+    }
+
   </style>
 </head>
 <body>
@@ -1598,11 +1647,16 @@
     }
     function navigate(page) {
       if (!pages.includes(page)) return;
-      pages.forEach(p=>document.getElementById('page-'+p).classList.toggle('active',p===page));
+      const current = document.querySelector('.page.active');
+      if (current && current.id === 'page-' + page) return;
+      pages.forEach(p=>{
+        const section=document.getElementById('page-'+p);
+        section.classList.toggle('active',p===page);
+      });
       document.querySelectorAll('.nav-btn[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
       document.getElementById('crumbPage').textContent = t(pageNames[page]);
       document.getElementById('settingsBtn').classList.toggle('active',page==='settings');
-      window.scrollTo({top:0,behavior:'smooth'});
+      window.scrollTo({top:0,behavior:document.body.classList.contains('reduce-motion')?'auto':'smooth'});
     }
     document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
     document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.goto)));
