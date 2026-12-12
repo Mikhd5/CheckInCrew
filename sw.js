@@ -42,11 +42,13 @@ self.addEventListener('fetch', event => {
       try {
         const response = await fetch(request);
         const cache = await caches.open(CACHE_NAME);
-        if (response.ok) await cache.put('/index.html', response.clone());
+        const pathname = url.pathname.endsWith('/') ? '/index.html' : url.pathname;
+        if (response.ok) await cache.put(pathname, response.clone());
         return response;
       } catch (_) {
         const cache = await caches.open(CACHE_NAME);
-        return (await cache.match('/index.html')) || Response.error();
+        const pathname = url.pathname.endsWith('/') ? '/index.html' : url.pathname;
+        return (await cache.match(request)) || (await cache.match(pathname)) || (await cache.match('/index.html')) || Response.error();
       }
     })());
     return;
