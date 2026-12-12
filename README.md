@@ -10,13 +10,13 @@ This repository is being prepared for the first public beta. The current prototy
 
 ## Current prototype
 
-The latest local prototype archive is CheckInCrew v1.5 Photo Edition. It should be extracted so that `index.html` is at the repository root and its accompanying assets remain in the `assets/` directory.
+The current prototype is a responsive HTML/CSS/JavaScript app. `index.html` and `logo.png` are at the repository root. The current build is a frontend demo; production authentication, shared backend state, and real multiplayer are not connected yet.
 
 ## Planned stack
 
 - React/TypeScript migration planned
 - Supabase for authentication and shared data
-- Netlify for preview deployment
+- Cloudflare Workers for the current public preview deployment
 
 ## Brand
 
