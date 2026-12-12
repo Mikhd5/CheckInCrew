@@ -27,3 +27,15 @@
 - Reworked game feature artwork, Quick Quiz and Focus Sprint icons.
 - Added Pexels photo inventory, photographer credits and production asset notes.
 - Removed unused generated background images from the package.
+
+
+## v2.1 — Mobile navigation and contextual imagery
+- Replaced the mobile bottom dock with a full-width, safe-area-aware tab bar anchored to the viewport edge.
+- Rebuilt the five mobile navigation icons as one consistent SVG icon family with short labels and a restrained active state.
+- Removed the oversized active-tab block and unnecessary per-tab colour tiles.
+- Kept five primary destinations on mobile: Home, Explore, Play, Create and Profile. Settings remains available from the top bar.
+- Matched challenge photos to the actual goals: reading, walking/running steps, hydration, a phone-free morning, creativity and vocabulary learning.
+- Made the Create Challenge preview photography respond to the selected category.
+- Replaced unrelated Profile and Focus Sprint imagery with task-appropriate photos.
+- Added explicit reduced-motion handling and a single Web Animations API transition path for page changes.
+- Updated PHOTO_CREDITS.md with new Pexels sources and photographer credits.
