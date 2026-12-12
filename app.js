@@ -15,7 +15,8 @@
     Wellness: 'https://images.pexels.com/photos/33743597/pexels-photo-33743597.jpeg?auto=compress&cs=tinysrgb&w=1200&h=900&dpr=1',
     Lifestyle: 'https://images.pexels.com/photos/35962927/pexels-photo-35962927.jpeg?auto=compress&cs=tinysrgb&w=1200&h=900&dpr=1',
     Creativity: 'https://images.pexels.com/photos/4224422/pexels-photo-4224422.jpeg?auto=compress&cs=tinysrgb&w=1200&h=900&dpr=1',
-    Learning: 'https://images.pexels.com/photos/14814060/pexels-photo-14814060.jpeg?auto=compress&cs=tinysrgb&w=1200&h=900&dpr=1',
+    Learning: 'https://images.pexels.com/photos/6550479/pexels-photo-6550479.jpeg?auto=compress&cs=tinysrgb&w=1200&h=900&dpr=1',
+    Vocabulary: 'https://images.pexels.com/photos/14814060/pexels-photo-14814060.jpeg?auto=compress&cs=tinysrgb&w=1200&h=900&dpr=1',
     Focus: 'https://images.pexels.com/photos/34804003/pexels-photo-34804003/free-photo-of-modern-workspace-with-laptop-and-code-display.jpeg?auto=compress&cs=tinysrgb&w=1200&h=900&dpr=1',
     Crew: 'https://images.pexels.com/photos/39976590/pexels-photo-39976590/free-photo-of-team-building-exercise-with-cooperative-hands.jpeg?auto=compress&cs=tinysrgb&w=1400&h=900&dpr=1'
   };
@@ -443,7 +444,7 @@
     setText('#statRank','#2');
     setText('#crewMemberCount',String(crew.length)+' '+(state.settings.language==='uk'?'учасників':'members'));
     setText('#crewChallengeCount',String(activeCount)+' '+(state.settings.language==='uk'?'активні челенджі':'active challenges'));
-    setText('#weekLabel',state.settings.language==='uk'?'ЦЬОГО ТИЖНЯ':'THIS WEEK');
+    setText('#weekLabel',state.settings.language==='uk'?'ЦЬОГО ТИЖНЯ':'THIS WEEK');$('#notificationDot').hidden=Boolean(state.settings.notificationsRead);
   }
   function renderWeekChart() {
     const container=$('#weekChart'); if (!container) return;
@@ -456,7 +457,7 @@
   }
   function challengeCardHtml(challenge) {
     const checked=hasCheckedInToday(challenge.id), progress=progressFor(challenge), streak=currentStreak(challenge.id);
-    const image=imageFor(challenge.category);
+    const image=challenge.photo || imageFor(challenge.category);
     const categoryColor=({Activity:'#78d9c4',Learning:'#b99aff',Wellness:'#83c9ff',Lifestyle:'#f1c57a',Creativity:'#ee9ac0'})[challenge.category] || '#b99aff';
     return '<article class="challenge-card" style="--photo:url(&quot;' + image + '&quot;);--category-color:' + categoryColor + '">' +
       '<div class="challenge-main"><div class="challenge-card-top"><span class="challenge-category">' + categoryName(challenge.category) + '</span><span class="duration-pill">' + challenge.duration + ' ' + t('days') + '</span></div>' +
@@ -482,7 +483,7 @@
     { id:'explore-reading',title:'Read 10 Pages',category:'Learning',duration:7,goal:'Read at least 10 pages every day.',description:'Make a little room for reading before the day gets busy.',members:45,owner:'Jordan Davis',popularity:91 },
     { id:'explore-morning',title:'One Phone-Free Hour',category:'Lifestyle',duration:7,goal:'Keep the first hour of your morning free from your phone.',description:'Start the day with intention instead of notifications.',members:21,owner:'Noah Kim',popularity:87 },
     { id:'explore-art',title:'Create Something Daily',category:'Creativity',duration:14,goal:'Draw, write, build, or make one small thing.',description:'Give your creativity ten minutes of attention each day.',members:17,owner:'Mia Chen',popularity:82 },
-    { id:'explore-words',title:'Learn 5 New Words',category:'Learning',duration:30,goal:'Learn five new words and use at least one of them.',description:'A small daily language habit that adds up over a month.',members:31,owner:'Alex Morgan',popularity:80 }
+    { id:'explore-words',title:'Learn 5 New Words',category:'Learning',duration:30,goal:'Learn five new words and use at least one of them.',description:'A small daily language habit that adds up over a month.',members:31,owner:'Alex Morgan',popularity:80,photo:photos.Vocabulary }
   ];
   function isJoined(id) {
     const item=getChallenge(id);
@@ -502,7 +503,7 @@
     setText('#exploreCount',items.length+' '+(state.settings.language==='uk'?'челенджів':'challenges'));
     $('#exploreGrid').innerHTML=items.map(function (item) {
       const catColor=({Activity:'#78d9c4',Learning:'#b99aff',Wellness:'#83c9ff',Lifestyle:'#f1c57a',Creativity:'#ee9ac0'})[item.category];
-      return '<article class="explore-card" style="--photo:url(&quot;' + imageFor(item.category) + '&quot;);--category-color:' + catColor + '">' +
+      return '<article class="explore-card" style="--photo:url(&quot;' + (item.photo || imageFor(item.category)) + '&quot;);--category-color:' + catColor + '">' +
         '<div class="explore-card-top"><span class="category-pill"><i></i>' + categoryName(item.category) + '</span><span class="duration-pill">' + item.duration + ' ' + t('days') + '</span></div>' +
         '<div class="explore-card-bottom"><h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.description) + '</p>' +
         '<div class="explore-card-footer"><span>' + item.members + ' ' + t('peopleJoined') + '</span><strong>' + escapeHtml(item.owner) + '</strong></div>' +
@@ -532,7 +533,7 @@
     }).join('');
     const ranking=[
       {id:'mia',score:18},{id:'me',score:16},{id:'sam',score:14},{id:'jordan',score:12},{id:'noah',score:9}
-    ].sort(function (a,b) { return b.score-a.score; });
+    ].filter(function(row){return row.id==='me' || !state.blockedUsers.includes(row.id);}).sort(function (a,b) { return b.score-a.score; });
     $('#crewLeaderboard').innerHTML='<div class="leaderboard-list">' + ranking.map(function (row,index) {
       const person=getMember(row.id);
       return '<div class="leader-row"><span class="leader-rank ' + (index===0?'first':'') + '">' + (index+1) + '</span>' + avatarHtml(person,true) + '<span class="leader-copy"><strong>' + escapeHtml(row.id==='me'?state.user.name:person.name) + '</strong><small>' + (row.id==='me'?t('yourProgress'):t('crewMember')) + '</small></span><strong class="leader-score">' + row.score + ' <small>XP</small></strong></div>';
@@ -606,11 +607,13 @@
     currentPage=page;
     if (updateHash!==false && location.hash!=='#'+page) history.pushState({page:page},'', '#'+page);
     const next=$('#page-'+page);
-    if (!state.settings.reduceMotion && next && typeof next.animate==='function') {
+    const systemReduceMotion=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotion=Boolean(state.settings.reduceMotion || systemReduceMotion);
+    if (!reduceMotion && next && typeof next.animate==='function') {
       const animation=next.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});
       animation.onfinish=function () { animation.cancel(); };
     }
-    window.scrollTo({top:0,behavior:state.settings.reduceMotion?'auto':'smooth'});
+    window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'});
   }
   function openDialog(id) {
     const dialog=document.getElementById(id);
@@ -653,7 +656,7 @@
     activeChallengeId=id;
     const joined=Boolean(challenge.isJoined);
     const checked=hasCheckedInToday(id);
-    const image=imageFor(challenge.category);
+    const image=challenge.photo || imageFor(challenge.category);
     const content=$('#challengeDialogContent');
     content.innerHTML='<div class="challenge-dialog-hero" style="--photo:url(&quot;' + image + '&quot;)"><span class="challenge-category">' + categoryName(challenge.category) + '</span><h2 id="challengeDialogTitle">' + escapeHtml(challenge.title) + '</h2></div>' +
       '<div class="challenge-dialog-body"><div class="detail-stats"><div class="detail-stat"><strong>' + challenge.duration + '</strong><small>' + t('daysDuration') + '</small></div><div class="detail-stat"><strong>' + (challenge.memberIds.length || challenge.members || 1) + '</strong><small>' + t('peopleInCrew') + '</small></div><div class="detail-stat"><strong>' + progressFor(challenge) + '%</strong><small>' + t('yourProgress') + '</small></div></div>' +
@@ -765,8 +768,10 @@
     event.preventDefault();
     const name=$('#editName').value.trim(), handle=$('#editHandle').value.trim(), bio=$('#editBio').value.trim();
     if (!name || !handle) return toast(t('profileFieldsRequired'),'warning');
+    const normalizedHandle=handle.charAt(0)==='@'?handle.slice(1):handle;
+    if(!/^[A-Za-z0-9._]{2,23}$/.test(normalizedHandle)) return toast(t('invalidUsername'),'warning');
     state.user.name=name;
-    state.user.handle=handle.charAt(0)==='@'?handle:'@'+handle;
+    state.user.handle='@'+normalizedHandle;
     state.user.bio=bio;
     try { localStorage.setItem(LEGACY_PROFILE_NAME,name); localStorage.setItem(LEGACY_PROFILE_HANDLE,state.user.handle); } catch(_){}
     persist(); closeDialog($('#quickDialog')); render(); toast(t('profileSaved'));
@@ -949,7 +954,7 @@
       const memory=event.target.closest('[data-memory-index]');
       if(memory){selectMemoryTile(Number(memory.dataset.memoryIndex));return;}
     });
-    $('#notificationsButton').addEventListener('click',function(){openDialog('notificationsDialog');});
+    $('#notificationsButton').addEventListener('click',function(){state.settings.notificationsRead=true;persist();$('#notificationDot').hidden=true;openDialog('notificationsDialog');});
     $('#headerProfileButton').addEventListener('click',openEditProfile);
     $('#sidebarProfileButton').addEventListener('click',function(){showPage('profile');});
     $('#settingsButton')?.addEventListener('click',function(){openDialog('settingsDialog');});
