@@ -2103,14 +2103,21 @@
         section.classList.toggle('active',p===page);
       });
       const nextPage=document.getElementById('page-'+page);
-      document.querySelectorAll('.nav-btn[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+      document.querySelectorAll('.nav-btn[data-page]').forEach(b=>{
+        const active=b.dataset.page===page;
+        b.classList.toggle('active',active);
+        if(b.closest('.mobile-nav')) {
+          if(active) b.setAttribute('aria-current','page');
+          else b.removeAttribute('aria-current');
+        }
+      });
       document.getElementById('crumbPage').textContent = t(pageNames[page]);
       document.getElementById('settingsBtn').classList.toggle('active',page==='settings');
 
       /* Explicitly animate the newly displayed page; this is more reliable in iOS webviews
          than relying only on a CSS animation attached to a display:none element. */
       const reduceMotion=document.body.classList.contains('reduce-motion') ||
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       if(nextPage && !reduceMotion && typeof nextPage.animate==='function') {
         const transition=nextPage.animate([
           {opacity:0,transform:'translate3d(0,12px,0)',filter:'blur(1px)'},
