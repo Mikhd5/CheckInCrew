@@ -39,3 +39,15 @@
 - Replaced unrelated Profile and Focus Sprint imagery with task-appropriate photos.
 - Added explicit reduced-motion handling and a single Web Animations API transition path for page changes.
 - Updated PHOTO_CREDITS.md with new Pexels sources and photographer credits.
+
+
+## v2.2 — Product architecture and browser preview rebuild
+- Replaced the oversized single-file prototype with a semantic app shell, separate stylesheet, and application logic modules.
+- Reorganised the product into five top-level areas: Today, Explore, Create, Crew, and Profile.
+- Added a clearer first-visit introduction, task-focused Today dashboard, active challenge cards, weekly check-in chart, crew pulse, and empty states.
+- Added complete local demo flows for explore/search/filter/sort, challenge details, joining, creating, check-in confirmation, leaving/ending, share preview, challenge reporting, member kudos, member blocking, profile editing, settings, Memory Match and Focus Sprint.
+- Added a PWA manifest, Apple web app metadata, app-shell service worker, offline shell fallback, and Cloudflare Workers Static Assets configuration.
+- Added Privacy and Terms pages that explicitly describe the local-only browser preview and third-party Pexels image requests.
+- Added product blueprint, detailed user flows, App Store roadmap, and an initial Supabase/PostgreSQL schema with RLS and secure RPCs as future production artifacts.
+- Added a backup branch before the product rebuild.
+- Kept the browser preview honest: no real account, shared database, live invite, push notification, or cross-device sync is claimed.
