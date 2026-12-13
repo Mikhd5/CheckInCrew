@@ -35,6 +35,9 @@ BEGIN
   IF to_regprocedure('public.can_view_story(uuid)') IS NULL OR to_regprocedure('public.prepare_story()') IS NULL THEN
     RAISE EXCEPTION 'Story access or expiry enforcement function is missing';
   END IF;
+  IF to_regprocedure('public.cleanup_expired_stories()') IS NULL THEN
+    RAISE EXCEPTION 'Story media expiry cleanup function is missing';
+  END IF;
   IF to_regclass('public.kudos_one_per_recipient_per_day') IS NULL THEN
     RAISE EXCEPTION 'Global one-cheer-per-recipient-per-day constraint is missing';
   END IF;
