@@ -185,6 +185,23 @@ BEGIN
   IF NOT denied THEN RAISE EXCEPTION 'Expected kudos between blocked users to be rejected'; END IF;
 END $$;
 
+-- Expired stories are purged together with their private storage object by the trusted cleanup function.
+RESET ROLE;
+UPDATE public.stories
+SET expires_at=now()-interval '1 minute'
+WHERE id='20000000-0000-4000-8000-000000000001';
+SET ROLE service_role;
+SELECT public.cleanup_expired_stories();
+RESET ROLE;
+DO $ BEGIN
+  IF EXISTS (SELECT 1 FROM public.stories WHERE id='20000000-0000-4000-8000-000000000001') THEN
+    RAISE EXCEPTION 'Expired story row was not removed';
+  END IF;
+  IF EXISTS (SELECT 1 FROM storage.objects WHERE name='00000000-0000-4000-8000-000000000002/20000000-0000-4000-8000-000000000001.jpg') THEN
+    RAISE EXCEPTION 'Expired story photo was not removed';
+  END IF;
+END $;
+
 -- Leaving a challenge revokes access to its private content.
 SELECT public.leave_challenge('10000000-0000-4000-8000-000000000001');
 DO $$ BEGIN
