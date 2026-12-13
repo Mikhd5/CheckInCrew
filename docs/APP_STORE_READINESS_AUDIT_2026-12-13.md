@@ -108,6 +108,7 @@ Keep the browser app as a useful web product and QA surface. Do not assume a web
 
 ### Gate 1 — Browser preview
 - [ ] Verify the fixed commit is live on Cloudflare.
+- [x] Make the service worker ignore asset version query strings when matching cached app-shell resources.
 - [ ] Exercise every button, menu, dialog, form, filter, tab, and secondary link on a real phone.
 - [ ] Test iPhone viewports, safe areas, keyboard, offline/reconnect, cache update, and reduced motion.
 - [ ] Confirm preview labels and legal pages accurately describe local-only behaviour.
