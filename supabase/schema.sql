@@ -450,7 +450,7 @@ as $story$
         )
       )
   );
-$;
+$story$;
 
 revoke all on function public.can_view_story(uuid) from public;
 grant execute on function public.can_view_story(uuid) to authenticated;
