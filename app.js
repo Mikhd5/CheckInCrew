@@ -154,6 +154,7 @@
     'demoInvite':'Це демопосилання. Реальні запрошення між різними пристроями запрацюють після підключення сервера.',
     'demoReset':'Демо повернено до початкового стану.','checkinCrew':'CheckInCrew',
     'weeklyMissionFresh':'Твій тиждень починається тут. Одна маленька відмітка — і ритм уже запущено.',
+    'storiesEyebrow':'СПРАВЖНІ МОМЕНТИ, СПІЛЬНИЙ ПРОГРЕС','storiesTitle':'Історії команди','stories24h':'24 ГОДИНИ','addStory':'Твоя історія','storyMoment':'ПОДІЛИСЯ МОМЕНТОМ','createStory':'Створи історію','storyCreateCopy':'Збережи маленьку перемогу з одного зі своїх челенджів.','choosePhoto':'Обрати фото','storyPhotoHint':'Фото сьогоднішнього моменту · JPG, PNG або WEBP','storyCaption':'Додай підпис','linkChallenge':'Пов’язати з челенджем','storyExpiryHint':'Історія зникне через 24 години. У демо вона зберігається на цьому пристрої.','publishStory':'Опублікувати історію','storyShared':'Історію опубліковано!','storyPhotoRequired':'Спочатку обери фото.','storyExpired':'Історії зникають через 24 години.','storyJustNow':'Щойно',
     'cheersTitle':'Стіна підтримки','cheersEyebrow':'МАЛЕНЬКІ ЖЕСТИ, ВЕЛИКА ПІДТРИМКА',
     'cheersEmpty':'Тут скоро з’явиться підтримка','cheersEmptyCopy':'Надішли перше підбадьорення комусь зі своєї команди.',
     'youCheered':'Ти підтримав','cheerSentToday':'Підтримку вже надіслано сьогодні','cheerSentShort':'Надіслано',
@@ -281,6 +282,7 @@
     savedOnDevice:'Saved on this device.', resetPreview:'Reset demo data', privateByDefault:'Private by default',
     popular:'Popular', shortest:'Shortest', longest:'Longest',
     weeklyMissionFresh:'Your week starts here. One small check-in is all it takes to begin your rhythm.',
+    storiesEyebrow:'REAL MOMENTS, SHARED PROGRESS', storiesTitle:'Crew stories', stories24h:'24 HOURS', addStory:'Your story', storyMoment:'SHARE A MOMENT', createStory:'Create a story', storyCreateCopy:'Capture a little win from one of your challenges.', choosePhoto:'Choose a photo', storyPhotoHint:'A photo from your day · JPG, PNG or WEBP', storyCaption:'Add a caption', linkChallenge:'Link a challenge', storyExpiryHint:'Your story disappears after 24 hours. In this preview it is saved on this device.', publishStory:'Share story', storyShared:'Story published!', storyPhotoRequired:'Choose a photo first.', storyExpired:'Stories disappear after 24 hours.', storyJustNow:'Just now',
     cheersTitle:'Crew cheers', cheersEyebrow:'SMALL GESTURES, BIG SUPPORT',
     cheersEmpty:'Your wall is ready for its first cheer', cheersEmptyCopy:'Send someone in your crew a little encouragement to get things started.',
     youCheered:'You cheered', cheerSentToday:'You already sent encouragement today', cheerSentShort:'Sent',
@@ -359,6 +361,7 @@
             return item;
           });
           parsed.blockedUsers=Array.isArray(parsed.blockedUsers)?parsed.blockedUsers:[];
+          parsed.stories=Array.isArray(parsed.stories)?parsed.stories:[];
           parsed.kudos=Array.isArray(parsed.kudos)?parsed.kudos:[];
           parsed.reports=Array.isArray(parsed.reports)?parsed.reports:[];
           parsed.activities=Array.isArray(parsed.activities)?parsed.activities:[];
@@ -558,11 +561,38 @@
       '<div class="challenge-progress"><div class="progress-line"><span>' + totalChecks(challenge.id) + ' / ' + challenge.duration + ' ' + t('check-ins') + '</span><strong>' + progress + '%</strong></div><div class="progress-track"><div class="progress-fill" style="width:' + progress + '%"></div></div></div></div>' +
       '<div class="challenge-side"><div class="challenge-days"><strong>' + streak + '</strong><small>' + t('day streak') + '</small></div><div class="challenge-actions"><button class="checkin-button ' + (checked?'done':'') + '" type="button" data-action="checkin" data-id="' + escapeHtml(challenge.id) + '" ' + (checked?'disabled':'') + '>' + iconUse('i-check') + '<span>' + (checked?t('checkedIn'):t('checkIn')) + '</span></button><button class="details-button" type="button" data-action="details" data-id="' + escapeHtml(challenge.id) + '">' + t('details') + ' ↗</button></div></div></article>';
   }
+  function activeStories() {
+    const cutoff=Date.now()-24*60*60*1000;
+    state.stories=state.stories.filter(function(story){return Number(story.createdAt)>cutoff && (story.authorId==='me' || !state.blockedUsers.includes(story.authorId));});
+    return state.stories.slice().sort(function(a,b){return Number(a.createdAt)-Number(b.createdAt);});
+  }
+  function renderStoryRail() {
+    const rail=$('#storiesRail'); if(!rail)return;
+    const stories=activeStories(),own=stories.find(function(story){return story.authorId==='me';});
+    const add='<button class="story-bubble story-add" type="button" data-action="new-story"><span class="story-avatar"><svg><use href="#i-plus"/></svg></span><span>'+t('addStory')+'</span></button>';
+    const mine=own?'<button class="story-bubble has-story" type="button" data-action="view-story" data-id="'+escapeHtml(own.id)+'"><span class="story-avatar"><img src="'+own.photo+'" alt=""></span><span>'+escapeHtml(state.user.name.split(' ')[0])+'</span></button>':'';
+    const others=stories.filter(function(story){return story.authorId!=='me';}).map(function(story){const person=getMember(story.authorId);return '<button class="story-bubble has-story" type="button" data-action="view-story" data-id="'+escapeHtml(story.id)+'"><span class="story-avatar"><img src="'+story.photo+'" alt=""></span><span>'+escapeHtml(person.name.split(' ')[0])+'</span></button>';}).join('');
+    rail.innerHTML=add+mine+others;
+    const select=$('#storyChallengeInput');if(select){const value=select.value;select.innerHTML='<option value="">'+(state.settings.language==='uk'?'Просто момент':'Just a moment')+'</option>'+state.challenges.filter(function(ch){return ch.isJoined&&!ch.ended;}).map(function(ch){return '<option value="'+escapeHtml(ch.id)+'">'+escapeHtml(challengeText(ch,'title'))+'</option>';}).join('');select.value=value;}
+  }
+  function openStoryCreator() {
+    $('#storyForm').reset();$('#storyPhotoPreview').hidden=true;$('#storyPhotoPreview').removeAttribute('src');$('#storyUploadLabel').textContent=t('choosePhoto');$('#publishStoryButton').disabled=true;renderStoryRail();openDialog('storyCreateDialog');
+  }
+  function viewStory(id) {
+    const story=activeStories().find(function(item){return item.id===id;});if(!story)return toast(t('storyExpired'));
+    const person=story.authorId==='me'?{name:state.user.name}:getMember(story.authorId);
+    $('#storyViewImage').src=story.photo;$('#storyViewAuthor').textContent=person.name+' · '+t('storyJustNow');$('#storyViewCaption').textContent=story.caption||'';
+    const challenge=story.challengeId&&getChallenge(story.challengeId);$('#storyViewChallenge').textContent=challenge?challengeText(challenge,'title'):'';openDialog('storyViewDialog');
+  }
+  function compressStoryImage(file) {
+    return new Promise(function(resolve,reject){const reader=new FileReader();reader.onerror=reject;reader.onload=function(){const img=new Image();img.onerror=reject;img.onload=function(){const max=1500,scale=Math.min(1,max/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.78));};img.src=reader.result;};reader.readAsDataURL(file);});
+  }
   function renderToday() {
     const list=$('#todayChallengeList'), empty=$('#todayEmpty');
     const active=state.challenges.filter(function (item) { return item.isJoined && !item.ended; }).sort(function (a,b) { return Number(hasCheckedInToday(a.id))-Number(hasCheckedInToday(b.id)); });
     list.innerHTML=active.map(challengeCardHtml).join('');
     empty.hidden=active.length>0;
+    renderStoryRail();
     renderWeekChart();
     const crewAvatars=$('#homeCrewAvatars');
     crewAvatars.innerHTML=crew.slice(1,5).map(function (person) { return avatarHtml(person,true); }).join('') + '<span class="avatar-stack-more">+1</span>';
@@ -633,7 +663,7 @@
     if (!container) return;
     const entries=state.activities.filter(function (item) {
       return item.type==='kudos' && item.toUserId && !state.blockedUsers.includes(item.toUserId);
-    }).slice(0,5);
+    }).slice(0,30);
     container.innerHTML=entries.length?entries.map(function (item) {
       const person=getMember(item.toUserId);
       const when=item.day===localDay()?t('today'):dateLabel(new Date(item.day+'T12:00:00'));
@@ -975,6 +1005,7 @@
     if (!id || id==='me') return;
     if (!state.blockedUsers.includes(id)) state.blockedUsers.push(id);
     state.kudos=state.kudos.filter(function (userId) { return userId!==id; });
+    state.stories=state.stories.filter(function(story){return story.authorId!==id;});
     persist(); closeDialog($('#quickDialog')); render(); toast(t('userBlocked'));
   }
   function resetDemo() {
@@ -1077,6 +1108,8 @@
       case 'invite':inviteCrew();break;
       case 'edit-profile':openEditProfile();break;
       case 'kudos':sendKudos(id);break;
+      case 'new-story':openStoryCreator();break;
+      case 'view-story':viewStory(id);break;
       case 'block':showQuick(t('blockUser'),'<p>' + t('blockConfirm') + '</p>','<button class="button button-secondary" type="button" data-action="close-quick">' + t('cancel') + '</button><button class="button button-primary" type="button" data-action="confirm-block" data-id="' + id + '">' + t('blockUser') + '</button>');break;
       case 'confirm-block':blockUser(id);break;
       case 'celebrate-crew':closeDialog($('#quickDialog'));showPage('crew');break;
@@ -1120,6 +1153,17 @@
     $('#sidebarProfileButton').addEventListener('click',function(){showPage('profile');});
     $('#settingsButton')?.addEventListener('click',function(){openDialog('settingsDialog');});
     $('#checkinForm').addEventListener('submit',saveCheckin);
+    $('#storyPhotoInput').addEventListener('change',function(){
+      const file=this.files&&this.files[0];if(!file)return;
+      if(!file.type.startsWith('image/')){toast(t('storyPhotoRequired'),'warning');return;}
+      $('#storyUploadLabel').textContent=file.name;const preview=$('#storyPhotoPreview');preview.src=URL.createObjectURL(file);preview.hidden=false;$('#publishStoryButton').disabled=false;
+    });
+    $('#storyForm').addEventListener('submit',async function(event){
+      event.preventDefault();const file=$('#storyPhotoInput').files&&$('#storyPhotoInput').files[0];if(!file)return toast(t('storyPhotoRequired'),'warning');
+      const button=$('#publishStoryButton');button.disabled=true;
+      try{const photo=await compressStoryImage(file);state.stories=activeStories().filter(function(story){return story.authorId!=='me';});state.stories.unshift({id:'story-'+Date.now(),authorId:'me',photo:photo,caption:$('#storyCaptionInput').value.trim(),challengeId:$('#storyChallengeInput').value||null,createdAt:Date.now()});persist();closeDialog($('#storyCreateDialog'));render();showPage('today');toast(t('storyShared'));}
+      catch(error){button.disabled=false;toast(t('storyPhotoRequired'),'warning');}
+    });
     $('#createForm').addEventListener('submit',function(event){
       event.preventDefault();
       const title=$('#challengeNameInput').value.trim(),goal=$('#challengeGoalInput').value.trim();
