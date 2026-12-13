@@ -129,6 +129,16 @@ assert.match(css, /\.explore-badge/, 'Explore featured labels need styling');
 
 
 
+assert.match(app, /function renderStoryReactions\(story\)/, 'Story reaction renderer is missing');
+assert.match(app, /function toggleStoryReaction\(reaction\)/, 'Story reaction toggle is missing');
+assert.match(app, /storyReactions\.push\(\{storyId:story\.id,userId:'me',reaction:reaction/, 'Story reactions must be persisted per story');
+assert.match(app, /case 'story-react':toggleStoryReaction\(button\.dataset\.reaction\);break;/, 'Story reaction action is not routed');
+assert.match(app, /case 'share-checkin-story':closeDialog\(\$\('#quickDialog'\)\);openStoryCreator\(id\);break;/, 'Check-in story shortcut is not routed');
+assert.match(app, /function openStoryCreator\(challengeId\)/, 'Story composer must support a linked challenge');
+assert.match(html, /id=["']storyReactionBar["']/, 'Story reaction controls are missing');
+assert.match(html, /data-action=["']story-react["']/, 'Story reaction controls have no action');
+assert.match(css, /\.story-reaction-button\.is-selected/, 'Selected Story reaction state is missing');
+
 const shellMatch = sw.match(/const APP_SHELL = \[([\s\S]*?)\];/);
 assert.ok(shellMatch, 'Service worker app shell list is missing');
 const shellPaths = [...shellMatch[1].matchAll(/['"]([^'"]+)['"]/g)].map((match) => match[1]);
