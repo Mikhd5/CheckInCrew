@@ -566,8 +566,8 @@
     const sort=$('#exploreSort')?.value || 'popular';
     let items=exploreTemplates.filter(function (item) {
       const matchesCategory=currentFilter==='All' || item.category===currentFilter;
-      const matchesSearch=(item.title+' '+item.description+' '+item.category).toLowerCase().includes(search);
-      return matchesCategory && matchesSearch;
+      const searchable=[item.title,item.titleUk,item.goal,item.goalUk,item.description,item.descriptionUk,item.category].filter(Boolean).join(' ').toLowerCase();
+      return matchesCategory && searchable.includes(search);
     });
     if (sort==='shortest') items.sort(function (a,b) { return a.duration-b.duration; });
     else if (sort==='longest') items.sort(function (a,b) { return b.duration-a.duration; });
@@ -575,9 +575,12 @@
     setText('#exploreCount',items.length+' '+(state.settings.language==='uk'?'челенджів':'challenges'));
     $('#exploreGrid').innerHTML=items.map(function (item) {
       const catColor=({Activity:'#78d9c4',Learning:'#b99aff',Wellness:'#83c9ff',Lifestyle:'#f1c57a',Creativity:'#ee9ac0'})[item.category];
+      const badge=item.tag==='new'?t('justAdded'):(item.popularity>=94?t('popularPick'):'');
       return '<article class="explore-card" style="--photo:url(&quot;' + (item.photo || imageFor(item.category)) + '&quot;);--category-color:' + catColor + '">' +
-        '<div class="explore-card-top"><span class="category-pill"><i></i>' + categoryName(item.category) + '</span><span class="duration-pill">' + item.duration + ' ' + t('days') + '</span></div>' +
-        '<div class="explore-card-bottom"><h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.description) + '</p>' +
+        '<div class="explore-card-top"><span class="category-pill"><i></i>' + categoryName(item.category) + '</span><div class="explore-card-pills">' +
+        (badge?'<span class="explore-badge '+(item.tag==='new'?'new':'popular')+'">'+badge+'</span>':'') +
+        '<span class="duration-pill">' + item.duration + ' ' + t('days') + '</span></div></div>' +
+        '<div class="explore-card-bottom"><h3>' + escapeHtml(challengeText(item,'title')) + '</h3><p>' + escapeHtml(challengeText(item,'description')) + '</p>' +
         '<div class="explore-card-footer"><span>' + item.members + ' ' + t('peopleJoined') + '</span><strong>' + escapeHtml(item.owner) + '</strong></div>' +
         '<div class="explore-card-actions"><button class="button button-secondary" type="button" data-action="details" data-id="' + item.id + '">' + t('details') + '</button>' +
         '<button class="button button-primary" type="button" data-action="' + (isJoined(item.id)?'details':'join') + '" data-id="' + item.id + '">' + (isJoined(item.id)?t('viewChallenge'):t('joinChallenge')) + '</button></div></div></article>';
