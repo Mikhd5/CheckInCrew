@@ -45,7 +45,7 @@ export default function ChallengeDetailScreen(){
  const isMember=activeMembers.some(member=>member.user_id===userId);
  const checkedToday=checkins.some(row=>row.user_id===userId&&row.local_date===today);
  const checkedCount=checkins.filter(row=>row.local_date===today).length;
- const progress=Math.min(100,Math.round((checkedToday?1:0)*100));
+ const progress=activeMembers.length?Math.min(100,Math.round((checkedCount/activeMembers.length)*100)):0;
  const checkIn=async()=>{
   const client=supabase;
   if(!client||!challenge||!userId)return;
