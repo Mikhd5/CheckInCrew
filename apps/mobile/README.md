@@ -5,10 +5,12 @@ React Native + Expo Router client. This is a real native screen implementation, 
 ## Run on Windows and preview on iPhone
 
 1. Install Node.js 22.13+.
-2. Open a terminal in `apps/mobile` and run `npm install`.
-3. Run `npx expo install --fix`, then `npx expo-doctor`.
-4. Run `npm run typecheck`.
-5. Start with `npx expo start` and open the project in Expo Go on the iPhone.
+2. Download the `feat/native-expo-foundation` branch ZIP and extract it.
+3. Open a terminal in the extracted `apps/mobile` folder and run `npm install`.
+4. Run `npx expo start` and scan the QR code in Expo Go on the iPhone.
+5. Keep the computer and iPhone on the same Wi-Fi. If the QR code cannot connect, stop the server and run `npx expo start --tunnel`.
+
+You do not need to edit source files, add environment variables, or run `expo install --fix` for the supplied Supabase project defaults. The dependency versions are pinned and checked in CI.
 
 The native client uses the same public Supabase URL and Publishable key as the web app. Local `.env` values named `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` can override them for another environment. These are client keys, not secrets. Never put a Supabase service-role key in the application.
 
@@ -75,7 +77,7 @@ The following still require configuration and real-device or live-project testin
 - Add native push notifications, offline retry/reconciliation, and a complete account export workflow.
 - Complete VoiceOver, Dynamic Type, reduced-motion, small-screen and network-failure QA.
 
-No local TypeScript, Expo Doctor, bundle, or physical-iPhone result is claimed until the GitHub Actions quality gate and a real device run have passed.
+The latest GitHub Actions quality gate has passed the production dependency audit, Expo package compatibility check, TypeScript, Expo Doctor, iOS JavaScript bundle export, and Deno type-check for all three Edge Functions. A physical iPhone run and live Supabase integration tests are still outstanding.
 
 ## iOS distribution
 
