@@ -372,6 +372,7 @@
     return seedState();
   }
   let state = loadState();
+  state.stories=Array.isArray(state.stories)?state.stories:[];
   function persist() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     catch (error) { toast('Storage is full. Export or clear old browser data.', 'warning'); }
