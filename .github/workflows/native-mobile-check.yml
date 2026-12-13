@@ -1,0 +1,36 @@
+name: Native mobile quality gate
+
+on:
+  push:
+    branches: [main, feat/native-expo-foundation]
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/native-mobile-check.yml"
+  pull_request:
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/native-mobile-check.yml"
+
+jobs:
+  native-check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+          cache: npm
+          cache-dependency-path: apps/mobile/package.json
+      - name: Install dependencies
+        run: npm install
+      - name: Check Expo package compatibility
+        run: npx expo install --check
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Expo diagnostics
+        run: npx expo-doctor
+      - name: Bundle iOS JavaScript
+        run: npx expo export --platform ios
