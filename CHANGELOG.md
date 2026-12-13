@@ -66,3 +66,12 @@
 - Expanded the automated QA smoke suite to guard Supabase schema invariants: caller-only membership checks, profile-derived local dates, validated time zones, and block-aware kudos.
 - Defined the native application foundation on stable Expo SDK 58 / React Native 0.88 with a separate native app architecture, five-tab navigation, platform accessibility requirements, and release gates.
 - Added PostgreSQL 17 CI validation that applies the schema and tests private challenge access, invitation redemption, profile-timezone check-ins, duplicate prevention, membership insert denial, kudos, blocking, and leave access revocation. The full workflow passed.
+
+
+## v2.5 — Theme system and mobile visual polish
+- Replaced the uneven settings glyph with a balanced, symmetrical vector icon.
+- Expanded the appearance picker to six distinct palettes: Midnight, Aurora, Daylight, Rose, Ocean and Forest.
+- Completed palette coverage for navigation, cards, buttons, dialogs, settings surfaces and accent colours so themes visibly affect the whole interface.
+- Fixed the small-screen hero artwork overlap by removing the decorative mascot from the narrow layout.
+- Increased mobile content clearance below the fixed tab bar and accounted for the iOS safe area.
+- Standardised icon-button hit areas to 44×44 CSS pixels and improved focus-visible states.
