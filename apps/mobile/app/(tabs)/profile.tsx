@@ -1,36 +1,54 @@
-import { StyleSheet, Text, View } from "react-native";
+import { useCallback, useState } from "react";
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { useFocusEffect, router } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import { Screen, Card } from "../../src/components/Screen";
 import { colors } from "../../src/design/tokens";
+import { supabase } from "../../src/lib/supabase";
 
-const settings = ["Account & security", "Notifications", "Appearance", "Language", "Privacy & safety", "Help & support"];
-
+type ProfileData = { display_name: string; username: string; bio: string | null };
 export default function ProfileScreen() {
-  return (
-    <Screen>
-      <Text style={styles.eyebrow}>YOUR JOURNEY</Text>
-      <Text style={styles.title}>Profile</Text>
-      <Card>
-        <View style={styles.avatar}><Text style={styles.avatarText}>CC</Text></View>
-        <Text style={styles.name}>Your CheckInCrew profile</Text>
-        <Text style={styles.body}>Your name, photo, achievements, and personal progress will live here.</Text>
-      </Card>
-      <Text style={styles.sectionTitle}>Your space</Text>
-      {settings.map((item) => <View style={styles.setting} key={item}><Text style={styles.settingText}>{item}</Text><Text style={styles.chevron}>›</Text></View>)}
-      <Text style={styles.preview}>PROFILE PREVIEW · ACCOUNT CONNECTION COMES NEXT</Text>
-    </Screen>
-  );
+  const [email,setEmail]=useState("");
+  const [profile,setProfile]=useState<ProfileData|null>(null);
+  const [loading,setLoading]=useState(true);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const load=useCallback(async()=>{
+    if(!supabase){setLoading(false);setError("Supabase is not configured.");return;}
+    setLoading(true);setError("");
+    try{
+      const {data,error:userError}=await supabase.auth.getUser();
+      if(userError)throw userError;
+      if(!data.user){setEmail("");setProfile(null);return;}
+      setEmail(data.user.email||"");
+      const {data:row,error:profileError}=await supabase.from("profiles").select("display_name,username,bio").eq("id",data.user.id).maybeSingle();
+      if(profileError)throw profileError;
+      setProfile(row as ProfileData|null);
+    }catch(e){setError(e instanceof Error?e.message:"Could not load your account.");}
+    finally{setLoading(false);}
+  },[]);
+  useFocusEffect(useCallback(()=>{void load();},[load]));
+  const signOut=async()=>{
+    if(!supabase)return;
+    setBusy(true);
+    const {error:signOutError}=await supabase.auth.signOut({scope:"local"});
+    setBusy(false);
+    if(signOutError){Alert.alert("Couldn't sign out",signOutError.message);return;}
+    setProfile(null);setEmail("");router.replace("/");
+  };
+  return <Screen>
+    <Text style={s.eyebrow}>YOUR JOURNEY</Text><Text style={s.title}>Profile</Text><Text style={s.subtitle}>Your space, your pace.</Text>
+    {loading?<Card><ActivityIndicator color={colors.purple}/><Text style={s.body}>Loading your account…</Text></Card>:error?<Card><Text style={s.name}>Account unavailable</Text><Text style={s.body}>{error}</Text><Pressable onPress={load} style={s.action}><Text style={s.actionText}>Try again</Text></Pressable></Card>:profile?<Card>
+      <View style={s.profileTop}><View style={s.avatar}><Text style={s.avatarText}>{(profile.display_name||"C").slice(0,1).toUpperCase()}</Text></View><View style={s.identity}><Text style={s.name}>{profile.display_name}</Text><Text style={s.handle}>@{profile.username}</Text></View><Ionicons name="checkmark-circle" size={20} color={colors.green}/></View>
+      <View style={s.separator}/><Text style={s.label}>SIGNED IN AS</Text><Text style={s.email}>{email}</Text>
+      {!!profile.bio&&<Text style={s.body}>{profile.bio}</Text>}
+      <View style={s.accountNote}><Ionicons name="shield-checkmark-outline" size={17} color={colors.purpleLight}/><Text style={s.accountNoteText}>Your account is connected to CheckInCrew.</Text></View>
+      <Pressable onPress={signOut} disabled={busy} style={s.signOut}>{busy?<ActivityIndicator color="#E7DFF1"/>:<><Ionicons name="log-out-outline" size={17} color="#E7DFF1"/><Text style={s.signOutText}>Sign out</Text></>}</Pressable>
+    </Card>:<Card>
+      <View style={s.avatar}><Text style={s.avatarText}>cc</Text></View><Text style={s.name}>Your CheckInCrew profile</Text><Text style={s.body}>Sign in to keep your account and challenge progress together across sessions.</Text>
+      <Pressable onPress={()=>router.push("/auth")} style={s.primary}><Text style={s.primaryText}>Sign in or create account</Text><Ionicons name="arrow-forward" size={17} color="#171020"/></Pressable>
+    </Card>}
+    <View style={s.privacy}><Ionicons name="lock-closed-outline" size={16} color={colors.muted}/><Text style={s.privacyText}>Your challenges start private. Your progress is shared only where the challenge allows it.</Text></View>
+  </Screen>;
 }
-
-const styles = StyleSheet.create({
-  eyebrow:{color:colors.purpleLight,fontSize:10,fontWeight:"800",letterSpacing:1.3},
-  title:{color:colors.text,fontSize:32,fontWeight:"900"},
-  avatar:{width:64,height:64,borderRadius:22,backgroundColor:"#35254F",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"#62458E"},
-  avatarText:{color:colors.purpleLight,fontWeight:"900",fontSize:18},
-  name:{color:colors.text,fontSize:19,fontWeight:"900"},
-  body:{color:colors.muted,fontSize:13,lineHeight:20},
-  sectionTitle:{color:colors.text,fontSize:18,fontWeight:"900",marginTop:6},
-  setting:{backgroundColor:colors.surface,borderColor:colors.border,borderWidth:1,borderRadius:14,padding:16,flexDirection:"row",justifyContent:"space-between",alignItems:"center"},
-  settingText:{color:colors.text,fontSize:13,fontWeight:"700"},
-  chevron:{color:colors.muted,fontSize:22},
-  preview:{color:"#716B7D",fontSize:9,fontWeight:"800",letterSpacing:1,textAlign:"center",marginTop:8}
-});
+const s=StyleSheet.create({eyebrow:{color:colors.purpleLight,fontSize:10,fontWeight:"800",letterSpacing:1.3},title:{color:colors.text,fontSize:32,fontWeight:"900",letterSpacing:-1},subtitle:{color:colors.muted,fontSize:14,marginTop:-10},profileTop:{flexDirection:"row",alignItems:"center",gap:12},avatar:{width:58,height:58,borderRadius:20,backgroundColor:"#35254F",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"#62458E"},avatarText:{color:colors.purpleLight,fontWeight:"900",fontSize:20},identity:{flex:1},name:{color:colors.text,fontSize:18,fontWeight:"900"},handle:{color:colors.muted,fontSize:12,marginTop:3},separator:{height:1,backgroundColor:colors.border,marginVertical:14},label:{color:colors.muted,fontSize:9,fontWeight:"900",letterSpacing:1.3},email:{color:colors.text,fontSize:13,marginTop:6},body:{color:colors.muted,fontSize:13,lineHeight:20},accountNote:{flexDirection:"row",alignItems:"center",gap:8,backgroundColor:"#211A30",padding:12,borderRadius:12,marginTop:15},accountNoteText:{color:"#D1C2E8",fontSize:11,flex:1},signOut:{height:46,borderRadius:13,borderWidth:1,borderColor:"#453A4F",backgroundColor:"#211B28",flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8,marginTop:16},signOutText:{color:"#E7DFF1",fontSize:12,fontWeight:"800"},primary:{minHeight:50,borderRadius:14,backgroundColor:colors.purple,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8,marginTop:10},primaryText:{color:"#171020",fontSize:13,fontWeight:"900"},action:{padding:10},actionText:{color:colors.purpleLight,fontWeight:"800"},privacy:{flexDirection:"row",alignItems:"flex-start",gap:9,paddingHorizontal:5},privacyText:{color:colors.muted,fontSize:11,lineHeight:17,flex:1}});
