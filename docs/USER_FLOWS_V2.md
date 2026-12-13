@@ -80,7 +80,7 @@ The preview uses sample crew members and scores; production must load only membe
 1. Open the Stories rail near the top of Today.
 2. Tap **Your story** and choose **Take a photo** or **Choose from library**.
 3. Review the photo, add an optional caption, and optionally link an active challenge.
-4. Publish; resize the photo before storing it and keep photo bytes outside the main app-state record.
+4. Publish; resize the photo before storing it and keep photo bytes outside the main app-state record. Allow up to 15 MB input and 10 posts per rolling 24-hour period in the preview.
 5. View Stories full-screen with segmented progress, automatic advancement, and previous/next navigation.
 6. Mark a Story as seen; distinguish unseen and seen rings.
 7. Send a Cheer from a friend's Story using the same one-per-recipient-per-local-day rule as Crew.
