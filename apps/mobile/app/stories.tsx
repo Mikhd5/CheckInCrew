@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Alert, ActivityIndicator, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from "react-native";
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { Ionicons } from "@expo/vector-icons";
@@ -10,6 +10,7 @@ import { supabase } from "../src/lib/supabase";
 import { deleteStory, fetchCommunityStories, markStorySeen, publishStory, reactToStory, type Story } from "../src/features/stories/api";
 
 export default function StoriesScreen() {
+  const { storyId } = useLocalSearchParams<{ storyId?: string }>();
   const [stories, setStories] = useState<Story[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -62,6 +63,11 @@ export default function StoriesScreen() {
   };
   const currentStory = activeIndex === null ? null : stories[activeIndex] || null;
   const openStory = async (index: number) => { setActiveIndex(index); const item = stories[index]; if (item && item.author_id !== userId) { try { await markStorySeen(item.id); } catch { /* View failure must not block playback. */ } } };
+  useEffect(() => {
+    if (!storyId || loading || activeIndex !== null) return;
+    const index = stories.findIndex((story) => story.id === storyId);
+    if (index >= 0) void openStory(index);
+  }, [storyId, stories, loading, activeIndex]);
   const moveStory = async (direction: -1 | 1) => {
     if (activeIndex === null) return;
     const next = activeIndex + direction;
