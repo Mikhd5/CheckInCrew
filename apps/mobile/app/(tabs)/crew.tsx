@@ -5,17 +5,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { Screen, Card } from "../../src/components/Screen";
 import { colors } from "../../src/design/tokens";
 import { supabase } from "../../src/lib/supabase";
+import { dateInTimeZone, syncProfileTimeZone } from "../../src/lib/dates";
 
 type Challenge = { id:string; title:string; invite_code:string };
 type OwnRow = { challenge_id:string; challenges:Challenge|Challenge[] };
 type MemberRow = { challenge_id:string; user_id:string; profiles:{display_name:string;username:string}|{display_name:string;username:string}[] };
 type CrewGroup = { challenge:Challenge; members:{id:string;name:string;username:string}[] };
 
-function todayLocal(){
- const parts=new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
- const get=(type:string)=>parts.find(p=>p.type===type)?.value||"";
- return `${get("year")}-${get("month")}-${get("day")}`;
-}
 export default function CrewScreen(){
  const [groups,setGroups]=useState<CrewGroup[]>([]);
  const [sent,setSent]=useState<string[]>([]);
@@ -33,6 +29,8 @@ export default function CrewScreen(){
    const {data:userData,error:userError}=await supabase.auth.getUser();if(userError)throw userError;
    const user=userData.user;setSignedIn(Boolean(user));setCurrentUserId(user?.id||null);
    if(!user){setGroups([]);setLoading(false);return;}
+   const timezone=await syncProfileTimeZone(user.id);
+   const today=dateInTimeZone(timezone);
    const {data:ownData,error:ownError}=await supabase.from("challenge_members").select("challenge_id,challenges!inner(id,title,invite_code,status)").eq("user_id",user.id).is("left_at",null).eq("challenges.status","active");
    if(ownError)throw ownError;
    const own=(ownData||[]) as unknown as OwnRow[];
@@ -44,7 +42,7 @@ export default function CrewScreen(){
    const rows=(memberData||[]) as unknown as MemberRow[];
    const mapped=challenges.map(challenge=>({challenge,members:rows.filter(row=>row.challenge_id===challenge.id).map(row=>{const p=Array.isArray(row.profiles)?row.profiles[0]:row.profiles;return {id:row.user_id,name:p?.display_name||"Crew member",username:p?.username||""};})}));
    setGroups(mapped);
-   const {data:cheers,error:cheerError}=await supabase.from("kudos").select("to_user_id").eq("from_user_id",user.id).eq("local_date",todayLocal());
+   const {data:cheers,error:cheerError}=await supabase.from("kudos").select("to_user_id").eq("from_user_id",user.id).eq("local_date",today);
    if(cheerError)throw cheerError;
    setSent(Array.from(new Set((cheers||[]).map(item=>item.to_user_id))));
   }catch(e){setError(e instanceof Error?e.message:"Could not load your crew.");}
@@ -75,7 +73,8 @@ export default function CrewScreen(){
   if(!supabase)return;setBusy(recipientId);
   try{
    const {data,error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!data.user)throw new Error("Please sign in again.");
-   const {error}=await supabase.from("kudos").insert({challenge_id:challengeId,from_user_id:data.user.id,to_user_id:recipientId,local_date:todayLocal()});
+   const timezone=await syncProfileTimeZone(data.user.id);
+   const {error}=await supabase.from("kudos").insert({challenge_id:challengeId,from_user_id:data.user.id,to_user_id:recipientId,local_date:dateInTimeZone(timezone)});
    if(error)throw error;
    setSent(current=>current.includes(recipientId)?current:[...current,recipientId]);
   }catch(e){Alert.alert("Couldn't send a cheer",e instanceof Error?e.message:"Please try again.");}
