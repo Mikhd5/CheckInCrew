@@ -174,13 +174,13 @@ BEGIN
   EXCEPTION WHEN raise_exception THEN denied := true;
   END;
   IF NOT denied THEN RAISE EXCEPTION 'Expected kudos between blocked users to be rejected'; END IF;
-END $;
+END $qa$;
 
 -- The blocked person cannot see the blocker's profile, Stories, media, or Cheer history.
 RESET ROLE;
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', false);
-DO $ BEGIN
+DO $qa$ BEGIN
   IF EXISTS (SELECT 1 FROM public.profiles WHERE id='00000000-0000-4000-8000-000000000002') THEN
     RAISE EXCEPTION 'Blocker profile remains visible to blocked person';
   END IF;
@@ -193,22 +193,40 @@ DO $ BEGIN
   IF EXISTS (SELECT 1 FROM public.kudos WHERE from_user_id='00000000-0000-4000-8000-000000000002' AND to_user_id='00000000-0000-4000-8000-000000000001') THEN
     RAISE EXCEPTION 'Blocked Cheer history remains visible to blocked person';
   END IF;
-END $;
+END $qa$;
 
--- Expired stories are purged together with their private storage object by the trusted cleanup function.
+-- Expired story metadata is listed for the trusted Edge Function.
 RESET ROLE;
 UPDATE public.stories
 SET expires_at=now()-interval '1 minute'
 WHERE id='20000000-0000-4000-8000-000000000001';
 SET ROLE service_role;
-SELECT public.cleanup_expired_stories();
+DO $qa$ BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.list_expired_stories_for_cleanup()
+    WHERE story_id='20000000-0000-4000-8000-000000000001'
+      AND storage_path='00000000-0000-4000-8000-000000000002/20000000-0000-4000-8000-000000000001.jpg'
+  ) THEN
+    RAISE EXCEPTION 'Expired Story was not returned for Storage API cleanup';
+  END IF;
+END $qa$;
+RESET ROLE;
+
+-- Test harness simulation of the successful Storage API remove() call.
+-- Production never deletes from storage.objects with SQL.
+DELETE FROM storage.objects
+WHERE bucket_id='crew-stories'
+  AND name='00000000-0000-4000-8000-000000000002/20000000-0000-4000-8000-000000000001.jpg';
+
+SET ROLE service_role;
+SELECT public.finalize_expired_story_cleanup(ARRAY['20000000-0000-4000-8000-000000000001'::uuid]);
 RESET ROLE;
 DO $qa$ BEGIN
   IF EXISTS (SELECT 1 FROM public.stories WHERE id='20000000-0000-4000-8000-000000000001') THEN
-    RAISE EXCEPTION 'Expired story row was not removed';
+    RAISE EXCEPTION 'Expired Story metadata was not finalized';
   END IF;
-  IF EXISTS (SELECT 1 FROM storage.objects WHERE name='00000000-0000-4000-8000-000000000002/20000000-0000-4000-8000-000000000001.jpg') THEN
-    RAISE EXCEPTION 'Expired story photo was not removed';
+  IF EXISTS (SELECT 1 FROM storage.objects WHERE name='00000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001.jpg') THEN
+    RAISE EXCEPTION 'Expired Story photo was not removed';
   END IF;
 END $qa$;
 
