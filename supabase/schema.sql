@@ -407,11 +407,8 @@ create index if not exists story_reactions_story_idx
 create unique index if not exists kudos_one_per_recipient_per_day
   on public.kudos(from_user_id,to_user_id,local_date);
 
--- Private media bucket. Photos are resized to JPEG in the client before upload.
-insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
-values ('crew-stories','crew-stories',false,5242880,array['image/jpeg'])
-on conflict (id) do update
-set public=false,file_size_limit=5242880,allowed_mime_types=array['image/jpeg'];
+-- Provision the private crew-stories bucket through the Supabase Storage API or dashboard.
+-- Configure it as private, 5 MB maximum, and image/jpeg only. Never write storage.buckets with SQL.
 
 create or replace function public.can_view_story(story_id_input uuid)
 returns boolean
@@ -583,11 +580,6 @@ with check (
   and storage_path = auth.uid()::text || '/' || id::text || '.jpg'
 );
 
-drop policy if exists "authors can delete own stories" on public.stories;
-create policy "authors can delete own stories"
-on public.stories for delete to authenticated
-using (author_id = auth.uid());
-
 drop policy if exists "viewers and authors can read story views" on public.story_views;
 create policy "viewers and authors can read story views"
 on public.story_views for select to authenticated
@@ -647,7 +639,6 @@ on public.story_reactions for delete to authenticated
 using (user_id = auth.uid());
 
 -- The private bucket is readable only when the matching story row is readable.
-alter table storage.objects enable row level security;
 drop policy if exists "crew can read authorized story media" on storage.objects;
 create policy "crew can read authorized story media"
 on storage.objects for select to authenticated
@@ -670,16 +661,7 @@ with check (
   and split_part(name,'/',2) ~ '^[0-9a-fA-F-]{36}\.jpg$'
 );
 
-drop policy if exists "authors can delete own story media" on storage.objects;
-create policy "authors can delete own story media"
-on storage.objects for delete to authenticated
-using (
-  bucket_id = 'crew-stories'
-  and split_part(name,'/',1) = auth.uid()::text
-);
-
-grant select,insert,delete on storage.objects to authenticated;
-grant select,insert,delete on public.stories to authenticated;
+grant select,insert on public.stories to authenticated;
 grant select,insert on public.story_views to authenticated;
 grant select,insert,update,delete on public.story_reactions to authenticated;
 
@@ -699,31 +681,45 @@ using (
 );
 
 
--- Run from a scheduled trusted server task (for example, Supabase Cron).
--- Metadata expiry alone hides media immediately; this removes expired objects and rows.
-create or replace function public.cleanup_expired_stories()
+-- Enumerate expired Story rows for a trusted Edge Function.
+-- The Edge Function must remove their objects through the Storage API first,
+-- then call finalize_expired_story_cleanup. Never delete storage.objects with SQL.
+create or replace function public.list_expired_stories_for_cleanup()
+returns table(story_id uuid, storage_path text)
+language sql stable security definer
+set search_path = pg_catalog, public, pg_temp
+as $story$
+  select s.id, s.storage_path
+  from public.stories s
+  where s.expires_at <= now()
+  order by s.expires_at
+  limit 1000;
+$story$;
+
+revoke all on function public.list_expired_stories_for_cleanup() from public, anon, authenticated;
+grant execute on function public.list_expired_stories_for_cleanup() to service_role;
+
+-- Called only after Storage API removal has succeeded for every listed path.
+create or replace function public.finalize_expired_story_cleanup(p_story_ids uuid[])
 returns integer
 language plpgsql security definer
-set search_path = pg_catalog, public, storage, pg_temp
+set search_path = pg_catalog, public, pg_temp
 as $story$
 declare
   removed_count integer;
 begin
-  with expired as (
-    delete from public.stories
-    where expires_at <= now()
-    returning storage_path
-  )
-  delete from storage.objects o
-  using expired e
-  where o.bucket_id = 'crew-stories'
-    and o.name = e.storage_path;
+  if p_story_ids is null or cardinality(p_story_ids) = 0 then
+    return 0;
+  end if;
+
+  delete from public.stories
+  where id = any(p_story_ids)
+    and expires_at <= now();
 
   get diagnostics removed_count = row_count;
   return removed_count;
 end;
 $story$;
 
-revoke all on function public.cleanup_expired_stories() from public;
-revoke all on function public.cleanup_expired_stories() from authenticated;
-grant execute on function public.cleanup_expired_stories() to service_role;
+revoke all on function public.finalize_expired_story_cleanup(uuid[]) from public, anon, authenticated;
+grant execute on function public.finalize_expired_story_cleanup(uuid[]) to service_role;
