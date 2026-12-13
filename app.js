@@ -289,7 +289,7 @@
     const oldHandle = readLegacy(LEGACY_PROFILE_HANDLE, '@' + oldName.toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,20));
     const oldLanguage = readLegacy(LEGACY_LANGUAGE, 'en');
     const oldTheme = readLegacy(LEGACY_THEME, 'midnight');
-    const validTheme = ['midnight','aurora','daylight'].includes(oldTheme) ? oldTheme : 'midnight';
+    const validTheme = ['midnight','aurora','daylight','rose','ocean','forest'].includes(oldTheme) ? oldTheme : 'midnight';
     const challenges = [
       { id:'read-20', title:'Read 10 pages', category:'Learning', goal:'Read at least 10 pages from a book or article.', description:'Make a little room for reading every day. Ten pages is enough to build a rhythm.', duration:7, startDate:daysAgo(4), ownerId:'mia', isJoined:true, memberIds:['me','mia','sam','jordan'], groupCheckins:18, popularity:94 },
       { id:'move-20', title:'Move for 20 minutes', category:'Activity', goal:'Walk, run, cycle, or stretch for 20 minutes.', description:'Get outside, move your body, and cheer one another on.', duration:14, startDate:daysAgo(6), ownerId:'sam', isJoined:true, memberIds:['me','sam','noah','jordan'], groupCheckins:31, popularity:90 },
