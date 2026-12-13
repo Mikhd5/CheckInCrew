@@ -108,6 +108,7 @@ Keep the browser app as a useful web product and QA surface. Do not assume a web
 
 ### Gate 1 — Browser preview
 - [x] Add dependency-free Node.js smoke tests and GitHub Actions quality gate for syntax, static bindings, navigation, PWA cache, accessibility hooks, and schema security invariants.
+- [x] Apply the schema to disposable PostgreSQL 17 in CI and pass RLS behaviour checks for private challenge reads, invite redemption, check-in timezone/date enforcement, duplicate prevention, direct membership denial, kudos, blocks, and leaving a challenge.
 - [x] Exclude CI-only scripts and workflows from public static assets.
 - [ ] Verify the fixed commit is live on Cloudflare.
 - [x] Make the service worker ignore asset version query strings when matching cached app-shell resources.
@@ -117,7 +118,8 @@ Keep the browser app as a useful web product and QA surface. Do not assume a web
 
 ### Gate 2 — Shared private beta
 - [ ] Supabase Auth and profile provisioning.
-- [ ] RLS tests for owner, active member, former member, unrelated user, moderator.
+- [x] RLS behaviour tests against a disposable PostgreSQL 17 instance for owner, active member, former member, and unrelated user.
+- [ ] Repeat the RLS/RPC test matrix against the actual Supabase project, including moderator/admin identities.
 - [ ] Secure invitation, membership, leave/end, and check-in operations.
 - [ ] Timezone and daylight-saving test suite.
 - [ ] Operational report/block/moderation and published support contact.
@@ -144,10 +146,10 @@ Keep the browser app as a useful web product and QA surface. Do not assume a web
 - Fixed the Service Worker cache lookup so versioned app.js/styles.css requests can reuse unversioned app-shell cache entries.
 - Corrected the SQL dollar-quote syntax defects.
 - Hardened the schema artifact for caller-only membership checks, trusted profile time zones, kudos recipient validation, and block-aware visibility.
-- Added a dependency-free smoke suite and GitHub Actions workflow. The initial workflow run passed; the expanded security-invariant run is pending.
+- Added a dependency-free smoke suite and GitHub Actions workflow. The expanded run now passes: JavaScript syntax, product smoke assertions, schema application on PostgreSQL 17, database contract assertions, and RLS behaviour tests.
 - Added QA issues for live Cloudflare/iPhone verification and backend integration/security.
 
-These are repository-level changes only. The schema has not been applied to Supabase, and the live Cloudflare deployment has not been verified from the current environment.
+These are repository-level changes plus disposable PostgreSQL validation. The schema has not been applied to the production Supabase project, and the live Cloudflare deployment has not been verified from the current environment.
 
 ## Immediate engineering sequence
 1. Complete browser regression QA and verify the fixed Cloudflare deployment.
