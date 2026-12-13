@@ -496,7 +496,6 @@
     const crewAvatars=$('#homeCrewAvatars');
     crewAvatars.innerHTML=crew.slice(1,5).map(function (person) { return avatarHtml(person,true); }).join('') + '<span class="avatar-stack-more">+1</span>';
     setText('#crewPulseCopy',state.settings.language==='uk'?'Команда вже зробила кілька маленьких кроків цього тижня.':'Your crew has already made a few small wins this week.');
-    renderHeader();
   }
 
   const exploreTemplates = [
@@ -597,15 +596,33 @@
     }).join('');
   }
 
+  function renderTask(name, targetSelector, task) {
+    try { task(); }
+    catch (error) {
+      console.error('CheckInCrew render task failed: ' + name, error);
+      const target=$(targetSelector);
+      if (!target) return;
+      let note=$('.render-error-note',target);
+      if (!note) {
+        note=document.createElement('p');
+        note.className='render-error-note';
+        note.setAttribute('role','status');
+        target.prepend(note);
+      }
+      note.textContent=state.settings.language==='uk'
+        ? 'Цей блок тимчасово недоступний. Інші частини застосунку продовжують працювати.'
+        : 'This section is temporarily unavailable. The rest of the app is still working.';
+    }
+  }
   function render() {
-    applyPreferences();
-    renderHeader();
-    renderToday();
-    renderExplore();
-    renderCreatePreview();
-    renderCrew();
-    renderProfile();
-    renderNotifications();
+    renderTask('preferences','#page-today',applyPreferences);
+    renderTask('header','#page-today',renderHeader);
+    renderTask('today','#page-today',renderToday);
+    renderTask('explore','#page-explore',renderExplore);
+    renderTask('create','#page-create',renderCreatePreview);
+    renderTask('crew','#page-crew',renderCrew);
+    renderTask('profile','#page-profile',renderProfile);
+    renderTask('notifications','#notificationsDialog',renderNotifications);
   }
 
   function showPage(page, updateHash) {
