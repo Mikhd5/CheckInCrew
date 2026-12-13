@@ -21,7 +21,8 @@
 
     <section class="legal-section">
       <h2>1. What is stored on this device</h2>
-      <p>CheckInCrew is currently a local browser preview. It stores the information needed to run the demo in your browser's local storage, including a display name, username, optional bio, selected language and theme, reminder preferences, demo challenges, check-ins, optional notes, and preview activity.</p>
+      <p>CheckInCrew is currently a local browser preview. It stores the information needed to run the demo in your browser's local storage, including a display name, username, optional bio, selected language and theme, reminder preferences, demo challenges, check-ins, optional notes, and preview activity. Story captions and story metadata are stored locally; resized story photos are stored in the browser's IndexedDB database on this device.</p>
+      <p>In this preview, story photos are not uploaded to a CheckInCrew server and are not shared with other devices or users. Stories are hidden locally after 24 hours, and expired photo files are removed when the app next processes the local story list. Browser storage is best-effort and may be cleared by the user or browser.</p>
       <p>The browser's configured time zone is read so the preview can display local dates and calculate demo streaks. The preview does not request GPS or precise device location.</p>
     </section>
 
@@ -40,7 +41,7 @@
     <section class="legal-section">
       <h2>4. Offline storage</h2>
       <p>CheckInCrew uses a service worker to cache the app shell so the interface can reopen when the network is unavailable. Your demo data remains in local browser storage. Clearing site data in your browser removes the locally stored preview data and cached app files.</p>
-      <p>Offline preview changes are not uploaded or reconciled with a shared server.</p>
+      <p>Offline preview changes, story photos, and Crew Cheers are not uploaded or reconciled with a shared server. Clearing this site's browser data can remove them.</p>
     </section>
 
     <section class="legal-section">
