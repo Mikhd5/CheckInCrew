@@ -34,6 +34,8 @@ export default function TodayScreen() {
       if (!user) { setChallenges([]); setChecked([]); setLoading(false); return; }
       const timezone = await syncProfileTimeZone(user.id);
       const today = dateInTimeZone(timezone);
+      const { error: lifecycleError } = await supabase.rpc("complete_expired_challenges");
+      if (lifecycleError) throw lifecycleError;
       try { setStories(await fetchCommunityStories()); } catch { setStories([]); }
       const { data, error } = await supabase.from("challenge_members")
         .select("challenge_id, challenges!inner(id,title,daily_action,duration_days,starts_on,category,status,is_community)")
