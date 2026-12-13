@@ -432,6 +432,7 @@
     document.documentElement.lang=state.settings.language || 'en';
     const lang=$('#languageSelect'); if (lang) lang.value=state.settings.language;
     const theme=$('#themeSelect'); if (theme) theme.value=state.settings.theme;
+    $('[data-theme-choice]').forEach(function (button) { const active=button.dataset.themeChoice===state.settings.theme; button.classList.toggle('active',active); button.setAttribute('aria-pressed',String(active)); });
     const motion=$('#reduceMotionToggle'); if (motion) motion.checked=Boolean(state.settings.reduceMotion);
     $$('[data-pref]').forEach(function (input) { input.checked=Boolean(state.settings.preferences[input.dataset.pref]); });
     const visibility=$('#visibilitySelect'); if (visibility) visibility.value=state.settings.visibility || 'private';
@@ -964,6 +965,8 @@
       if(event.target && event.target.id==='editChallengeForm') saveChallengeEdit(event);
     });
     document.addEventListener('click',function(event){
+      const themeChoice=event.target.closest('[data-theme-choice]');
+      if(themeChoice){state.settings.theme=themeChoice.dataset.themeChoice;persist();applyPreferences();toast(t('savedOnDevice'));return;}
       const nav=event.target.closest('[data-page]');
       if(nav){event.preventDefault();showPage(nav.dataset.page);return;}
       const action=event.target.closest('[data-action]');
