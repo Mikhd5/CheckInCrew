@@ -9,12 +9,12 @@ CheckInCrew is a mobile-first social challenge and daily-progress companion. Its
 The repository now contains a modular browser preview:
 - `index.html` — semantic app shell and screen structure.
 - `styles.css` — responsive visual system, six complete colour palettes, desktop sidebar, iOS-style mobile tab bar, accessible states.
-- `app.js` — local demo state, challenge lifecycle, check-ins, ten curated bilingual challenge templates, a weekly quest based on real check-ins, Crew Cheers, grouped Instagram-style Stories with camera/library capture, IndexedDB photo storage, 24-hour local expiry and playback, per-story reactions, a check-in-to-Story shortcut, check-in celebrations, filtering, profile, crew, six visual themes, settings, and mini tools.
+- `app.js` — local preview state for challenges/check-ins plus authenticated Supabase Stories: private JPEG uploads, community feed, per-story reactions, view records, real-time updates with polling fallback, 24-hour expiry, and server-side deletion.
 - `manifest.webmanifest` and `sw.js` — PWA metadata and app-shell caching.
 - `wrangler.jsonc` — Cloudflare Workers Static Assets configuration.
 - `privacy.html` and `terms.html` — notices describing the current browser preview.
 
-The browser preview saves demo information in localStorage. Sample check-ins are excluded from personal progress, streaks and weekly goals. The Today screen includes a weekly mission based on distinct real active days, with a personal 3–7 day goal. Explore includes ten curated challenges with Ukrainian and English content. Two clearly labelled sample Crew Stories are included to preview the feed. Stories, their photos, view markers, reactions, Crew Cheers and check-in celebrations are local preview interactions and do not sync across devices. Story metadata is stored in localStorage and resized photo blobs in IndexedDB; neither is uploaded to a CheckInCrew server. The account menu now includes email/password sign-in, sign-up, password recovery and sign-out, plus Google, Facebook and Apple OAuth buttons. OAuth sign-in initiation is wired to Supabase; each provider still requires its own developer credentials to be enabled in the Supabase dashboard. Supabase Auth and profile provisioning are wired into the browser app, but only become active when `supabase-config.js` contains the project's URL and Publishable key and the SQL schema has been applied. Once Auth is connected, only account identity and the `profiles` record are synced; challenges, check-ins, Stories, Crew Cheers and other activity still remain local until their data adapters are connected. Sample crew members and scores are illustrative.
+The browser preview keeps demo challenges, check-ins, settings, and sample crew scores in localStorage. Sample check-ins are excluded from personal progress, streaks and weekly goals. The Today screen includes a weekly mission based on distinct real active days, with a personal 3–7 day goal. Explore includes ten curated challenges with Ukrainian and English content. Unauthenticated visitors see two clearly labelled sample Stories. After a user signs in and the Supabase setup steps are complete, Stories use the private `crew-stories` Storage bucket and the `stories`, `story_views`, and `story_reactions` tables. Story photos are shared with signed-in CheckInCrew community members, expire from the feed after 24 hours, and use server-side deletion and cleanup functions. The community feed is internal to authenticated accounts, not available to anonymous visitors and not private to a single challenge. Challenges, check-ins, Crew Cheers, and most profile activity are still local preview interactions. The account menu includes email/password sign-in, sign-up, password recovery and sign-out, plus Google, Facebook and Apple OAuth entry points; each social provider still requires separate credentials in Supabase. Sample crew members and scores remain illustrative.
 
 ## Product documentation
 
@@ -23,7 +23,7 @@ The browser preview saves demo information in localStorage. Sample check-ins are
 - [Browser-to-App-Store Roadmap](docs/APP_STORE_ROADMAP_V2.md)
 - [App Store Readiness Audit (2026-12-13)](docs/APP_STORE_READINESS_AUDIT_2026-12-13.md)
 - [Native App Foundation](docs/NATIVE_APP_FOUNDATION.md)
-- [Supabase schema](supabase/schema.sql) — includes private Stories, per-crew access policies, a private media bucket, 24-hour expiry and trusted media cleanup; design artifact only, not connected to the preview.
+- [Supabase schema](supabase/schema.sql) and [Stories community migration](supabase/migrations/20261213_story_community_feed.sql) — private media, authenticated community visibility, expiry, views, reactions, and cleanup.
 
 ## Quality gates
 
