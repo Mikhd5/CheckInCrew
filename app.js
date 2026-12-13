@@ -31,6 +31,8 @@
     crew:'Команда', profile:'Профіль', betterTogether:'Разом легше', inviteFriends:'Маленькі обіцянки легше виконувати, коли поруч є свої люди.',
     inviteCrew:'Запросити команду', previewSaved:'Демо · збережено на цьому пристрої', yourProfile:'Твій профіль', yourSpace:'ТВОЯ ПРОСТІР',
     account:'Акаунт', signIn:'Увійти', signOut:'Вийти', accountConnected:'Акаунт підключено',
+    authWithGoogle:'Продовжити з Google', authWithFacebook:'Продовжити з Facebook', authWithApple:'Продовжити з Apple',
+    authContinueOr:'АБО ПРОДОВЖИТИ З ПОШТОЮ', authProviderNotConfigured:'Цей спосіб входу ще не налаштований у Supabase. Спочатку додай Client ID та Secret провайдера в налаштуваннях Authentication.',
     authEyebrow:'ТВІЙ CHECKINCREW АКАУНТ', authWelcome:'З поверненням!', authWelcomeCopy:'Увійди, щоб зберегти свій профіль у CheckInCrew.',
     authCreateTitle:'Створи акаунт', authCreateCopy:'Приєднуйся до команди та зберігай свій профіль.',
     authTabSignIn:'Увійти', authTabSignUp:'Реєстрація', authEmail:'Електронна пошта', authPassword:'Пароль',
@@ -194,6 +196,8 @@
     crew:'Crew', profile:'Profile', betterTogether:'Better together', inviteFriends:'Small promises are easier to keep with people beside you.',
     inviteCrew:'Invite your crew', previewSaved:'Preview · saved on this device', yourProfile:'Your profile', yourSpace:'YOUR SPACE',
     account:'Account', signIn:'Sign in', signOut:'Sign out', accountConnected:'Account connected',
+    authWithGoogle:'Continue with Google', authWithFacebook:'Continue with Facebook', authWithApple:'Continue with Apple',
+    authContinueOr:'OR CONTINUE WITH EMAIL', authProviderNotConfigured:'This sign-in method is not configured in Supabase yet. Add the provider Client ID and Secret under Authentication settings first.',
     authEyebrow:'YOUR CHECKINCREW ACCOUNT', authWelcome:'Welcome back!', authWelcomeCopy:'Sign in to keep your CheckInCrew profile with you.',
     authCreateTitle:'Create your account', authCreateCopy:'Join your crew and save your profile.',
     authTabSignIn:'Sign in', authTabSignUp:'Create account', authEmail:'Email address', authPassword:'Password',
@@ -1537,12 +1541,17 @@
     const formPanel=$('#authFormPanel');
     const accountPanel=$('#authAccountPanel');
     const tabs=$('#authModeTabs');
+    const socialLogin=$('#authSocialLogin');
     if(configNotice)configNotice.hidden=configured;
     if(configTitle)configTitle.textContent=authSdkUnavailable?t('authSdkMissing'):t('authConfigTitle');
     if(configCopy)configCopy.textContent=authSdkUnavailable?t('authSdkMissing'):t('authConfigCopy');
     if(formPanel)formPanel.hidden=!configured||Boolean(authUser);
     if(accountPanel)accountPanel.hidden=!authUser;
     if(tabs)tabs.hidden=!configured||Boolean(authUser)||authMode==='recovery'||authMode==='update-password';
+    if(socialLogin){
+      socialLogin.hidden=!configured||Boolean(authUser)||authMode==='recovery'||authMode==='update-password';
+      $('#authSocialLogin [data-action^="auth-oauth-"]').forEach(function(button){button.disabled=authBusy;});
+    }
     const nameField=$('#authNameField');
     const passwordField=$('#authPasswordField');
     const emailField=$('#authEmailField');
@@ -1619,6 +1628,33 @@
     renderAuthUi();
     openDialog('authDialog');
   }
+  async function signInWithProvider(provider) {
+    if(!supabaseClient){
+      setAuthMessage(t(authSdkUnavailable?'authSdkMissing':'authConfigCopy'),'error');
+      return;
+    }
+    if(authBusy)return;
+    const buttons=$('#authSocialLogin [data-action^="auth-oauth-"]');
+    authBusy=true;
+    buttons.forEach(function(button){button.disabled=true;});
+    setAuthMessage('');
+    try{
+      const {error}=await supabaseClient.auth.signInWithOAuth({
+        provider:provider,
+        options:{redirectTo:authRedirectUrl()}
+      });
+      if(error)throw error;
+    }catch(error){
+      console.error('Supabase OAuth sign-in failed.',provider,error);
+      const detail=error&&error.message?error.message:t('authGenericError');
+      const providerDisabled=/unsupported provider|provider.{0,30}(not enabled|disabled)/i.test(detail);
+      setAuthMessage(providerDisabled?t('authProviderNotConfigured'):detail,'error');
+    }finally{
+      authBusy=false;
+      buttons.forEach(function(button){button.disabled=false;});
+    }
+  }
+
   async function loadProfileFromSupabase(user) {
     if(!supabaseClient||!user)return;
     const requestId=++authProfileRequest;
@@ -1860,6 +1896,9 @@
       case 'auth-mode-signup':setAuthMode('signup');break;
       case 'auth-forgot':setAuthMode('recovery');break;
       case 'auth-back':setAuthMode('signin');break;
+      case 'auth-oauth-google':signInWithProvider('google');break;
+      case 'auth-oauth-facebook':signInWithProvider('facebook');break;
+      case 'auth-oauth-apple':signInWithProvider('apple');break;
       case 'auth-signout':signOutFromAccount();break;
       case 'kudos':sendKudos(id);break;
       case 'new-story':openStoryCreator();break;
