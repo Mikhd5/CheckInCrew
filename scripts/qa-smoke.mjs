@@ -120,6 +120,8 @@ assert.match(app, /function renderCrewCheers\(\)/, 'Crew Cheers feed renderer is
 assert.match(app, /const visibleCrewFriends=crew\.filter\(function \(person\) \{ return person\.id!=='me' && !state\.blockedUsers\.includes\(person\.id\); \}\)/, 'Blocked people must disappear from the home Crew avatars');
 assert.match(app, /visibleMemberIds=\(challenge\.memberIds\|\|\[\]\)\.filter\(function \(memberId\) \{ return !state\.blockedUsers\.includes\(memberId\); \}\)/, 'Blocked people must disappear from challenge detail counts and lists');
 assert.match(app, /visibleCrewCount=crew\.filter\(function \(person\) \{ return person\.id==='me' \|\| !state\.blockedUsers\.includes\(person\.id\); \}\)\.length/, 'Crew member counts must exclude blocked people');
+assert.match(app, /const visibleMemberIds=\(challenge\.memberIds\|\|\[\]\)\.filter\(function \(memberId\) \{ return !state\.blockedUsers\.includes\(memberId\); \}\)/, 'Blocked people must disappear from challenge detail counts and lists');
+assert.match(app, /value:crew\.filter\(function \(person\) \{ return person\.id==='me' \|\| !state\.blockedUsers\.includes\(person\.id\); \}\)\.length,label:t\('crewMembers'\)/, 'Profile member totals must exclude blocked people');
 assert.match(app, /const cheer=\{id:'cheer-'[\s\S]*?type:'kudos'/, 'A cheer must create a durable support history entry');
 assert.match(app, /state\.activities\.unshift\(cheer\)/, 'A cheer must create a local activity event');
 assert.match(app, /function showCheckinCelebration\(challenge\)/, 'Check-in celebration is missing');
