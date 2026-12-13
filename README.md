@@ -8,8 +8,8 @@ CheckInCrew is a mobile-first social challenge and daily-progress companion. Its
 
 The repository now contains a modular browser preview:
 - `index.html` — semantic app shell and screen structure.
-- `styles.css` — responsive visual system, desktop sidebar, iOS-style mobile tab bar, accessible states.
-- `app.js` — local demo state, challenge lifecycle, check-ins, filtering, profile, crew, settings, and mini tools.
+- `styles.css` — responsive visual system, six complete colour palettes, desktop sidebar, iOS-style mobile tab bar, accessible states.
+- `app.js` — local demo state, challenge lifecycle, check-ins, filtering, profile, crew, six visual themes, settings, and mini tools.
 - `manifest.webmanifest` and `sw.js` — PWA metadata and app-shell caching.
 - `wrangler.jsonc` — Cloudflare Workers Static Assets configuration.
 - `privacy.html` and `terms.html` — notices describing the current browser preview.
