@@ -23,11 +23,11 @@ The schema creates private Stories, views, reactions, crew/block-aware visibilit
 
 Before enabling the Stories flow, the project must also have:
 - Supabase Auth configured and email/account recovery flows tested.
-- A trusted profile-provisioning process that creates `public.profiles` rows, including a validated IANA timezone.
+- The `on_auth_user_created` database trigger provisions `public.profiles` from Auth metadata, creates a collision-resistant default username, and validates the profile timezone through the existing trigger. Users can change their display name and username later through the owner-only profile update policy.
 - A tested invitation/join flow that creates `public.challenge_members` records through the approved server-side functions.
 - RLS tests using owner, active crew member, former member, unrelated user, and both sides of a block relationship.
 
-The current repository does not yet provision profiles or connect the browser UI to Supabase.
+The browser login menu and Auth client are being wired into the preview; add the Project URL and publishable key to `supabase-config.js` after applying the schema. Challenge/check-in/Story data adapters remain a separate production step and are still local in the preview.
 
 ## 3. Production Story upload/read/delete sequence
 
