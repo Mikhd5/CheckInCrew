@@ -5,6 +5,7 @@ export type Story = {
   id: string;
   author_id: string;
   challenge_id: string | null;
+  seen_by_me: boolean;
   caption: string;
   created_at: string;
   expires_at: string;
@@ -32,13 +33,21 @@ export async function fetchCommunityStories(): Promise<Story[]> {
     .gt("expires_at", new Date().toISOString())
     .order("created_at", { ascending: false }).limit(40);
   if (error) throw error;
+  const storyIds=(data||[]).map((row:any)=>row.id);
+  let seenIds=new Set<string>();
+  if(storyIds.length){
+    const {data:views,error:viewError}=await client.from("story_views")
+      .select("story_id").eq("viewer_id",userData.user.id).in("story_id",storyIds);
+    if(viewError)throw viewError;
+    seenIds=new Set((views||[]).map((view:any)=>view.story_id));
+  }
   const stories = await Promise.all((data || []).map(async (row: any) => {
     const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
     const { data: signed, error: signedError } = await client.storage
       .from("crew-stories").createSignedUrl(row.storage_path, 60 * 60);
     if (signedError) throw signedError;
     return {
-      id: row.id, author_id: row.author_id, challenge_id: row.challenge_id, caption: row.caption || "",
+      id: row.id, author_id: row.author_id, challenge_id: row.challenge_id, seen_by_me: seenIds.has(row.id), caption: row.caption || "",
       created_at: row.created_at, expires_at: row.expires_at,
       storage_path: row.storage_path, media_url: signed.signedUrl,
       author_name: profile?.display_name || "Crew member", username: profile?.username || "",
