@@ -34,10 +34,10 @@ The app points to the same Supabase project as the browser version. The native s
 
 Apply the SQL in this order in Supabase SQL Editor:
 1. `supabase/schema.sql`
-2. `supabase/migrations/20261213_challenge_lifecycle.sql`
-3. `supabase/migrations/20261213_oauth_profile_names.sql`
-4. `supabase/migrations/20261213_account_deletion.sql`
-5. `supabase/migrations/20261213_story_community_feed.sql`
+2. `supabase/migrations/20261213_story_community_feed.sql` (adds the `is_community` compatibility column; it no longer creates a shared feed)
+3. `supabase/migrations/20261213_challenge_lifecycle.sql`
+4. `supabase/migrations/20261213_oauth_profile_names.sql`
+5. `supabase/migrations/20261213_account_deletion.sql`
 6. `supabase/migrations/20261213_story_private_challenge_scopes.sql`
 
 Create the private Storage bucket:
