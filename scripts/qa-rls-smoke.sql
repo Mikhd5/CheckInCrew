@@ -158,14 +158,46 @@ DO $qa$ BEGIN
   END;
 END $qa$;
 
+-- Add progress created by the future blocked member before the block is created.
+RESET ROLE;
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', false);
+INSERT INTO public.checkins (challenge_id,user_id,local_date,timezone,note)
+VALUES ('10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001',
+        (now() AT TIME ZONE 'Europe/Stockholm')::date,'Europe/Stockholm','Owner QA check-in');
+RESET ROLE;
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', false);
+DO $qa$ BEGIN
+  IF EXISTS (SELECT 1 FROM public.checkins WHERE user_id='00000000-0000-4000-8000-000000000001') THEN
+    RAISE EXCEPTION 'Shared crew member cannot see the pre-block progress fixture';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.challenge_members WHERE user_id='00000000-0000-4000-8000-000000000001') THEN
+    -- Before blocking, the owner should still be visible as an active member.
+    RAISE EXCEPTION 'Owner membership fixture is missing';
+  END IF;
+END $qa$;
+
 -- Once blocked, the blocker cannot see the blocked user's profile.
 INSERT INTO public.user_blocks (blocker_id, blocked_id)
 VALUES ('00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000001');
-DO $
+DO $qa$
 DECLARE denied boolean := false;
 BEGIN
   IF EXISTS (SELECT 1 FROM public.profiles WHERE id = '00000000-0000-4000-8000-000000000001') THEN
     RAISE EXCEPTION 'Blocked profile remains visible to blocker';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.challenge_members WHERE user_id='00000000-0000-4000-8000-000000000001') THEN
+    RAISE EXCEPTION 'Blocked member remains visible in shared crew member list';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.checkins WHERE user_id='00000000-0000-4000-8000-000000000001') THEN
+    RAISE EXCEPTION 'Blocked member progress remains visible in the crew feed';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.story_views WHERE viewer_id='00000000-0000-4000-8000-000000000001') THEN
+    RAISE EXCEPTION 'Blocked story viewer remains visible';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.story_reactions WHERE user_id='00000000-0000-4000-8000-000000000001') THEN
+    RAISE EXCEPTION 'Blocked story reaction remains visible';
   END IF;
   BEGIN
     INSERT INTO public.kudos (challenge_id, from_user_id, to_user_id, local_date)
@@ -192,6 +224,9 @@ DO $qa$ BEGIN
   END IF;
   IF EXISTS (SELECT 1 FROM public.kudos WHERE from_user_id='00000000-0000-4000-8000-000000000002' AND to_user_id='00000000-0000-4000-8000-000000000001') THEN
     RAISE EXCEPTION 'Blocked Cheer history remains visible to blocked person';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.checkins WHERE user_id='00000000-0000-4000-8000-000000000002') THEN
+    RAISE EXCEPTION 'Blocked person can still see the blocker progress';
   END IF;
 END $qa$;
 
