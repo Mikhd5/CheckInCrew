@@ -1033,3 +1033,11 @@ body[data-theme="daylight"] .cheer-empty{background:#faf8ff}
 .auth-social-divider{display:flex;align-items:center;gap:12px;margin:17px 0 0;color:var(--quiet);font-size:8px;font-weight:800;letter-spacing:1.15px;text-align:center;white-space:nowrap}
 .auth-social-divider:before,.auth-social-divider:after{content:"";height:1px;flex:1;background:var(--line)}
 .auth-provider-apple{width:18px;height:18px}
+
+
+/* 2.16.0 — refined brand and control affordances */
+.brand-mark{width:58px;height:58px}
+.weatherless-mark img{width:54px;height:54px}
+.icon-button{width:46px;height:46px}
+.icon-button svg{width:23px;height:23px;stroke-width:2}
+.story-avatar-fallback{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#9a80e8,#3f8f80);color:#fff;font-size:12px;font-weight:850;letter-spacing:-.3px}
