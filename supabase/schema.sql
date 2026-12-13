@@ -88,7 +88,8 @@ on conflict (id) do nothing;
 
 create table if not exists public.challenges (
   id uuid primary key default gen_random_uuid(),
-  creator_id uuid not null references public.profiles(id) on delete restrict,
+  creator_id uuid references public.profiles(id) on delete restrict,
+  is_community boolean not null default false,
   title text not null check (char_length(title) between 1 and 48),
   daily_action text not null check (char_length(daily_action) between 1 and 140),
   description text not null default '' check (char_length(description) <= 180),
