@@ -58,6 +58,7 @@ export async function publishStory(imageUri: string, caption: string): Promise<v
   );
   const response = await fetch(resized.uri);
   const bytes = await response.arrayBuffer();
+  if (bytes.byteLength > 5 * 1024 * 1024) throw new Error("This Story photo is larger than 5 MB after compression. Choose another photo.");
   const id = uuid();
   const path = `${user.id}/${id}.jpg`;
   const { error: uploadError } = await supabase.storage.from("crew-stories").upload(path, bytes, {
