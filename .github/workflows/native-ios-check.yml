@@ -1,0 +1,35 @@
+name: Native iOS quality gate
+
+on:
+  pull_request:
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/native-ios-check.yml"
+  push:
+    branches:
+      - "native/ios-foundation"
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/native-ios-check.yml"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13
+          cache: npm
+          cache-dependency-path: apps/mobile/package.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Verify Expo SDK compatibility
+        run: npx expo install --check
+      - name: Run Expo Doctor
+        run: npx expo-doctor
+      - name: TypeScript
+        run: npm run typecheck
