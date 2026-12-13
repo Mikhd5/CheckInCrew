@@ -3,4 +3,7 @@
 # Never expose the service-role key to the browser.
 verify_jwt = false
 
-# delete-story keeps the default JWT verification enabled.
+[functions.delete-story]
+# The handler verifies the user's bearer token with auth.getUser().
+# The gateway leaves OPTIONS preflight to the handler's CORS implementation.
+verify_jwt = false
