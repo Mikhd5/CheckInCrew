@@ -114,7 +114,8 @@ assert.match(storyCleanupFunction, /list_expired_stories_for_cleanup/, 'Expired 
 assert.match(storyDeleteFunction, /SUPABASE_SERVICE_ROLE_KEY/, 'Story deletion service key must remain server-side');
 assert.doesNotMatch(schema, /insert\s+into\s+storage\.buckets/i, 'Storage buckets must be provisioned through the Storage API');
 assert.match(app, /function hasCheeredToday\(id\)/, 'Daily cheer guard is missing');
-assert.match(app, /item\.type==='kudos' && item\.toUserId===id && item\.day===localDay\(\)/, 'Cheers must be limited to one per person per day');
+assert.match(app, /state\.cheerHistory\.some\(function \(item\) \{\s*return item\.toUserId===id && item\.day===today;/, 'Daily Cheer limit must use the dedicated support history');
+assert.match(app, /state\.activities\.some\(function \(item\) \{\s*return item\.type==='kudos' && item\.toUserId===id && item\.day===today;/, 'Legacy Cheer activity must also enforce the daily limit');
 assert.match(app, /function renderCrewCheers\(\)/, 'Crew Cheers feed renderer is missing');
 assert.match(app, /const cheer=\{id:'cheer-'[\s\S]*?type:'kudos'/, 'A cheer must create a durable support history entry');
 assert.match(app, /state\.activities\.unshift\(cheer\)/, 'A cheer must create a local activity event');
