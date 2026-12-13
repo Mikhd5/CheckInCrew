@@ -49,29 +49,15 @@ Deno.serve(async (request: Request) => {
   const paths = stories.map((story) => story.storage_path);
   const ids = stories.map((story) => story.story_id);
 
-  // Read only the Storage metadata table to avoid re-removing objects that
-  // a previous overlapping cleanup invocation has already removed.
-  const { data: objects, error: lookupError } = await supabase
-    .from("storage.objects")
-    .select("name")
-    .eq("bucket_id", "crew-stories")
-    .in("name", paths);
+  // Storage API deletion is idempotent for already-absent keys, so a retry
+  // after partial success can safely remove the same paths again.
+  const { error: storageError } = await supabase.storage
+    .from("crew-stories")
+    .remove(paths);
 
-  if (lookupError) {
-    console.error("Could not inspect expired story media:", lookupError.message);
-    return json({ error: "Could not inspect expired story media" }, 502);
-  }
-
-  const existingPaths = (objects ?? []).map((object) => object.name);
-  if (existingPaths.length > 0) {
-    const { error: storageError } = await supabase.storage
-      .from("crew-stories")
-      .remove(existingPaths);
-
-    if (storageError) {
-      console.error("Could not remove expired story media:", storageError.message);
-      return json({ error: "Could not remove expired story media" }, 502);
-    }
+  if (storageError) {
+    console.error("Could not remove expired story media:", storageError.message);
+    return json({ error: "Could not remove expired story media" }, 502);
   }
 
   // Delete relational rows only after Storage API removal succeeds. This
