@@ -98,12 +98,15 @@ DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM public.profiles WHERE id = '00000000-0000-4000-8000-000000000001') THEN
     RAISE EXCEPTION 'Blocked profile remains visible';
   END IF;
+  DECLARE denied boolean := false;
   BEGIN
-    INSERT INTO public.kudos (challenge_id, from_user_id, to_user_id, local_date)
-    VALUES ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002',
-            '00000000-0000-4000-8000-000000000001', (now() AT TIME ZONE 'America/New_York')::date);
-    RAISE EXCEPTION 'Expected kudos between blocked users to be rejected';
-  EXCEPTION WHEN raise_exception THEN NULL;
+    BEGIN
+      INSERT INTO public.kudos (challenge_id, from_user_id, to_user_id, local_date)
+      VALUES ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002',
+              '00000000-0000-4000-8000-000000000001', (now() AT TIME ZONE 'America/New_York')::date);
+    EXCEPTION WHEN raise_exception THEN denied := true;
+    END;
+    IF NOT denied THEN RAISE EXCEPTION 'Expected kudos between blocked users to be rejected'; END IF;
   END;
 END $$;
 
