@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.13.0 — consistent block privacy
+- Hide blocked people from the home Crew avatar stack, visible member counts, challenge detail rosters and team achievements.
+- Keep the block rule consistent across Stories, Cheers, shared progress and member lists.
+
 ## 2.11.0 — Stories preview polish
 - Seed two clearly labelled sample Crew Stories for a first-run preview, with bilingual captions and demo labels.
 - Show the owner reaction counts and view count without allowing self-reactions.
