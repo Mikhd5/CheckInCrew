@@ -798,6 +798,7 @@
         const authorName=profile.display_name||'Crew member';
         return Object.assign({},row,{
           remote:true,
+          authorId:row.author_id,
           createdAt:Date.parse(row.created_at),
           expiresAt:Date.parse(row.expires_at),
           authorName:authorName,
