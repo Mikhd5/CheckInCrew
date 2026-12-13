@@ -63,6 +63,20 @@ assert.doesNotMatch(app, /\$\('\[data-theme-choice\]'\)\.forEach/, 'Single-eleme
 assert.match(app, /\['midnight','aurora','daylight','rose','ocean','forest'\]\.includes\(parsed\.settings\.theme\)/, 'Stored themes must survive reloads');
 assert.match(app, /button\.dataset\.themeChoice===state\.settings\.theme/, 'Theme selection state is not reflected in the gallery');
 
+const weeklyMissionIds = ['weeklyMission','weeklyGoalNumber','weeklyMissionCopy','weeklyMissionRing','weeklyRingValue','weeklyMissionDays','weeklyGoalSelect'];
+for (const id of weeklyMissionIds) assert.ok(idSet.has(id), 'Weekly quest is missing element: ' + id);
+assert.match(app, /function renderWeeklyMission\(\)/, 'Weekly mission renderer is missing');
+assert.match(app, /series\.filter\(function\(day\)\{return day\.count>0;\}\)\.length/, 'Weekly mission must count distinct active days, not individual check-ins');
+assert.match(app, /parsed\.settings\.weeklyGoal=Math\.min\(7,Math\.max\(3,Number\(parsed\.settings\.weeklyGoal\)\|\|4\)\)/, 'Stored weekly goals must be validated');
+assert.match(app, /weeklyGoalSelect'\)\.addEventListener\('change'/, 'Weekly goal control must be interactive');
+assert.deepEqual([...html.matchAll(/<option value="([3-7])" data-i18n="goal[3-7]Days"/g)].map((match) => Number(match[1])), [3,4,5,6,7], 'Weekly goal choices must cover 3 to 7 days');
+assert.equal((app.match(/\\{ id:'explore-/g) || []).length, 10, 'Explore must provide ten curated challenge templates');
+assert.match(app, /titleUk:/, 'Challenge content should support Ukrainian localization');
+assert.match(app, /item\.titleUk/, 'Explore search must include localized challenge names');
+assert.match(css, /\.weekly-mission-ring/, 'Weekly mission needs its visual progress ring');
+assert.match(css, /\.explore-badge/, 'Explore featured labels need styling');
+
+
 
 const shellMatch = sw.match(/const APP_SHELL = \[([\s\S]*?)\];/);
 assert.ok(shellMatch, 'Service worker app shell list is missing');
