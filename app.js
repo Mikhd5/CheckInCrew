@@ -862,7 +862,7 @@
   async function compressStoryImage(file) {
     if (!file || !file.type || !file.type.startsWith('image/')) throw new Error('Not an image');
     if (file.size>STORY_MAX_UPLOAD_BYTES) throw new Error('Image exceeds upload size limit');
-    const bitmap=await createImageBitmap(file,{imageOrientation:'from-image'}).catch(function () { return null; });
+    const bitmap=window.createImageBitmap ? await window.createImageBitmap(file,{imageOrientation:'from-image'}).catch(function () { return null; }) : null;
     let imageSource=bitmap;
     if (!imageSource) {
       imageSource=await new Promise(function (resolve,reject) {
