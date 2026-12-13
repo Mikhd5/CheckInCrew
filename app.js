@@ -814,7 +814,7 @@
     const hasStory=Boolean(story);
     const ownStory=hasStory && story.authorId==='me';
     bar.hidden=!hasStory;
-    $('.story-reaction-button',bar).forEach(function(button){
+    Array.from(bar.querySelectorAll('.story-reaction-button')).forEach(function(button){
       const key=button.dataset.reaction;
       const selected=!ownStory && state.storyReactions.some(function(item){return item.storyId===story.id && item.userId==='me' && item.reaction===key;});
       const count=hasStory?state.storyReactions.filter(function(item){return item.storyId===story.id && item.reaction===key;}).length:0;
