@@ -43,6 +43,11 @@
     crewPulse:'ПУЛЬС КОМАНДИ', goodThingsHappen:'Разом виходить краще', active:'АКТИВНІ',
     seeYourCrew:'Переглянути команду', littleReminder:'МАЛЕНЬКЕ НАГАДУВАННЯ',
     nudgeText:'Регулярність — це не ідеальність. Це вміння повертатися.',
+    weeklyMission:'МІСІЯ ТИЖНЯ', activeDaysThisWeek:'активні дні цього тижня', missionIntro:'Створи власний ритм — один маленький крок за раз.',
+    missionDone:'Ціль виконано! Ти вже відзначився у {days} різні дні цього тижня. Так тримати.',
+    daysDone:'ДНІ', seeYourProgress:'Мій прогрес', weeklyGoal:'Твоя ціль на тиждень', weeklyGoalCopy:'Скільки днів хочеш бути активним?',
+    goal3Days:'3 дні', goal4Days:'4 дні', goal5Days:'5 днів', goal6Days:'6 днів', goal7Days:'7 днів',
+    popularPick:'ПОПУЛЯРНЕ', justAdded:'НОВЕ',
     findYourNext:'ЗНАЙДИ НАСТУПНУ ПЕРЕМОГУ', exploreTitle:'Знайди свій наступний челендж.',
     exploreLead:'Невеликі реалістичні цілі легше виконувати разом.', sortBy:'Сортувати', all:'Усі', activity:'Активність',
     learning:'Навчання', wellness:'Добробут', lifestyle:'Стиль життя', creativity:'Творчість',
@@ -167,6 +172,11 @@
     crewPulse:'CREW PULSE', goodThingsHappen:'Good things happen together', active:'ACTIVE',
     seeYourCrew:'See your crew', littleReminder:'A LITTLE REMINDER',
     nudgeText:"Consistency isn't about being perfect. It's about coming back.",
+    weeklyMission:'WEEKLY QUEST', activeDaysThisWeek:'active days this week', missionIntro:'Build your own rhythm, one small win at a time.',
+    missionDone:'Goal reached! You showed up on {days} different days this week. Keep that feeling going.',
+    daysDone:'DAYS DONE', seeYourProgress:'See my progress', weeklyGoal:'Your weekly goal', weeklyGoalCopy:'How many days would you like to show up?',
+    goal3Days:'3 days', goal4Days:'4 days', goal5Days:'5 days', goal6Days:'6 days', goal7Days:'7 days',
+    popularPick:'POPULAR', justAdded:'JUST ADDED',
     findYourNext:'FIND YOUR NEXT WIN', exploreTitle:'Find your next challenge.',
     exploreLead:'Small, realistic goals are easier to keep together.', sortBy:'Sort', all:'All', activity:'Activity',
     learning:'Learning', wellness:'Wellness', lifestyle:'Lifestyle', creativity:'Creativity',
@@ -302,7 +312,7 @@
     return {
       version:2,
       user:{ id:'me', name:oldName, handle:oldHandle, bio:'Keeping small promises, one day at a time.', timezone:Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' },
-      settings:{ language:oldLanguage==='uk'?'uk':'en', theme:validTheme, reduceMotion:readLegacy('checkincrew-reduce-motion','false')==='true', visibility:'private', preferences:{dailyNudge:false,crewUpdates:true}, onboardingSeen:false },
+      settings:{ language:oldLanguage==='uk'?'uk':'en', theme:validTheme, reduceMotion:readLegacy('checkincrew-reduce-motion','false')==='true', visibility:'private', weeklyGoal:4, preferences:{dailyNudge:false,crewUpdates:true}, onboardingSeen:false },
       challenges, checkins, reports:[], kudos:[], blockedUsers:[], activities:[]
     };
   }
@@ -317,6 +327,7 @@
           parsed.settings.theme=['midnight','aurora','daylight','rose','ocean','forest'].includes(parsed.settings.theme)?parsed.settings.theme:'midnight';
           parsed.settings.reduceMotion=Boolean(parsed.settings.reduceMotion);
           parsed.settings.visibility=parsed.settings.visibility || 'private';
+          parsed.settings.weeklyGoal=Math.min(7,Math.max(3,Number(parsed.settings.weeklyGoal)||4));
           parsed.settings.preferences=Object.assign({dailyNudge:false,crewUpdates:true},parsed.settings.preferences || {});
           parsed.settings.notificationsRead=Boolean(parsed.settings.notificationsRead);
           parsed.settings.onboardingSeen=Boolean(parsed.settings.onboardingSeen);
@@ -364,6 +375,11 @@
   }
   function categoryName(category) {
     return t(({Activity:'categoryActivity',Learning:'categoryLearning',Wellness:'categoryWellness',Lifestyle:'categoryLifestyle',Creativity:'categoryCreativity'})[category] || category);
+  }
+  function challengeText(challenge, field) {
+    if (!challenge) return '';
+    const localized=field+'Uk';
+    return state.settings.language==='uk' && challenge[localized] ? challenge[localized] : (challenge[field] || '');
   }
   function imageFor(category) { return photos[category] || photos.Learning; }
   function iconUse(id) { return '<svg aria-hidden="true"><use href="#' + id + '"></use></svg>'; }
@@ -436,6 +452,7 @@
     const motion=$('#reduceMotionToggle'); if (motion) motion.checked=Boolean(state.settings.reduceMotion);
     $$('[data-pref]').forEach(function (input) { input.checked=Boolean(state.settings.preferences[input.dataset.pref]); });
     const visibility=$('#visibilitySelect'); if (visibility) visibility.value=state.settings.visibility || 'private';
+    const weeklyGoal=$('#weeklyGoalSelect'); if (weeklyGoal) weeklyGoal.value=String(state.settings.weeklyGoal || 4);
     $$('[data-i18n]').forEach(function (el) {
       const key=el.dataset.i18n;
       if (!el.dataset.defaultHtml) el.dataset.defaultHtml=el.innerHTML;
