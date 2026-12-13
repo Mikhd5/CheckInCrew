@@ -457,9 +457,21 @@ returns trigger
 language plpgsql security definer
 set search_path = pg_catalog, public, pg_temp
 as $story$
+declare
+  recent_story_count integer;
 begin
   if auth.uid() is null or new.author_id <> auth.uid() then
     raise exception 'Authentication required';
+  end if;
+
+  -- Serialize per-author inserts so concurrent requests cannot bypass the rolling limit.
+  perform pg_advisory_xact_lock(hashtextextended(auth.uid()::text, 0));
+  select count(*) into recent_story_count
+  from public.stories
+  where author_id = auth.uid()
+    and created_at > now() - interval '24 hours';
+  if recent_story_count >= 10 then
+    raise exception 'Story limit reached for the last 24 hours';
   end if;
 
   if new.storage_path <> auth.uid()::text || '/' || new.id::text || '.jpg' then
