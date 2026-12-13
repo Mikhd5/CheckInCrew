@@ -279,16 +279,35 @@ $$;
 revoke all on function public.end_challenge(uuid) from public;
 grant execute on function public.end_challenge(uuid) to authenticated;
 
-create policy "members can read members in their challenges"
+drop policy if exists "members can read members in their challenges" on public.challenge_members;
+create policy "members can read unblocked members in their challenges"
 on public.challenge_members for select to authenticated
-using (user_id = auth.uid() or public.is_active_member(challenge_id));
+using (
+  user_id = auth.uid()
+  or (
+    public.is_active_member(challenge_id)
+    and not exists (
+      select 1 from public.user_blocks b
+      where (b.blocker_id = auth.uid() and b.blocked_id = challenge_members.user_id)
+         or (b.blocker_id = challenge_members.user_id and b.blocked_id = auth.uid())
+    )
+  )
+);
 
 -- Membership inserts are only allowed through join_challenge(invite_code).
 -- Creator membership is inserted by the trigger above.
 
-create policy "challenge members can read checkins"
+drop policy if exists "challenge members can read checkins" on public.checkins;
+create policy "challenge members can read unblocked checkins"
 on public.checkins for select to authenticated
-using (public.is_active_member(challenge_id));
+using (
+  public.is_active_member(challenge_id)
+  and not exists (
+    select 1 from public.user_blocks b
+    where (b.blocker_id = auth.uid() and b.blocked_id = checkins.user_id)
+       or (b.blocker_id = checkins.user_id and b.blocked_id = auth.uid())
+  )
+);
 
 create policy "member can submit today's own checkin"
 on public.checkins for insert to authenticated
@@ -593,13 +612,20 @@ with check (
 );
 
 drop policy if exists "viewers and authors can read story views" on public.story_views;
-create policy "viewers and authors can read story views"
+create policy "viewers and authors can read unblocked story views"
 on public.story_views for select to authenticated
 using (
-  viewer_id = auth.uid()
-  or exists (
-    select 1 from public.stories s
-    where s.id = story_views.story_id and s.author_id = auth.uid()
+  (
+    viewer_id = auth.uid()
+    or exists (
+      select 1 from public.stories s
+      where s.id = story_views.story_id and s.author_id = auth.uid()
+    )
+  )
+  and not exists (
+    select 1 from public.user_blocks b
+    where (b.blocker_id = auth.uid() and b.blocked_id = story_views.viewer_id)
+       or (b.blocker_id = story_views.viewer_id and b.blocked_id = auth.uid())
   )
 );
 
@@ -616,9 +642,18 @@ with check (
 );
 
 drop policy if exists "crew can read story reactions" on public.story_reactions;
-create policy "crew can read story reactions"
+create policy "crew can read unblocked story reactions"
 on public.story_reactions for select to authenticated
-using (public.can_view_story(story_id));
+using (
+  public.can_view_story(story_id)
+  and not exists (
+    select 1 from public.stories s
+    join public.user_blocks b
+      on (b.blocker_id = auth.uid() and b.blocked_id = story_reactions.user_id)
+      or (b.blocker_id = story_reactions.user_id and b.blocked_id = auth.uid())
+    where s.id = story_reactions.story_id
+  )
+);
 
 drop policy if exists "member can add story reaction" on public.story_reactions;
 create policy "member can add story reaction"
