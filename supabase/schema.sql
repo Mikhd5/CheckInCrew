@@ -100,14 +100,14 @@ create table if not exists public.user_blocks (
 
 -- Validate IANA time zones at profile write time.
 create or replace function public.validate_profile_timezone()
-returns trigger language plpgsql set search_path = pg_catalog, public as $
+returns trigger language plpgsql set search_path = pg_catalog, public as $$
 begin
   if new.timezone is null or not exists (select 1 from pg_catalog.pg_timezone_names tz where tz.name = new.timezone) then
     raise exception 'A valid IANA time zone is required';
   end if;
   return new;
 end;
-$;
+$$;
 drop trigger if exists profiles_validate_timezone on public.profiles;
 create trigger profiles_validate_timezone before insert or update of timezone on public.profiles
 for each row execute function public.validate_profile_timezone();
@@ -197,12 +197,12 @@ grant execute on function public.leave_challenge(uuid) to authenticated;
 -- SECURITY DEFINER helpers avoid recursive row-level policies on challenge_members.
 drop function if exists public.is_active_member(uuid,uuid);
 create or replace function public.is_active_member(challenge_id_input uuid)
-returns boolean language sql stable security definer set search_path = pg_catalog, public, pg_temp as $
+returns boolean language sql stable security definer set search_path = pg_catalog, public, pg_temp as $$
   select auth.uid() is not null and exists (
     select 1 from public.challenge_members cm
     where cm.challenge_id = challenge_id_input and cm.user_id = auth.uid() and cm.left_at is null
   );
-$;
+$$;
 
 create or replace function public.shares_active_challenge(profile_id_input uuid)
 returns boolean language sql stable security definer set search_path = public, pg_temp as $$
@@ -220,7 +220,7 @@ returns boolean language sql stable security definer set search_path = public, p
            or (b.blocker_id = profile_id_input and b.blocked_id = auth.uid())
       )
   );
-$;
+$$;
 
 revoke all on function public.is_active_member(uuid) from public;
 revoke all on function public.shares_active_challenge(uuid) from public;
@@ -314,7 +314,7 @@ on public.kudos for select to authenticated
 using (public.is_active_member(challenge_id));
 
 create or replace function public.validate_kudos_membership()
-returns trigger language plpgsql security definer set search_path = pg_catalog, public, pg_temp as $
+returns trigger language plpgsql security definer set search_path = pg_catalog, public, pg_temp as $$
 declare sender_timezone text;
 begin
   if auth.uid() is null or new.from_user_id <> auth.uid() then raise exception 'Authentication required'; end if;
@@ -331,7 +331,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 drop trigger if exists kudos_validate_membership on public.kudos;
 create trigger kudos_validate_membership before insert on public.kudos for each row execute function public.validate_kudos_membership();
 revoke all on function public.validate_kudos_membership() from public;
