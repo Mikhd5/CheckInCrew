@@ -949,3 +949,11 @@ body[data-theme="daylight"] .cheer-empty{background:#faf8ff}
 .celebration-share-action .button{min-height:43px;justify-content:center}
 .celebration-share-action svg{width:16px;height:16px}
 @media(max-width:420px){.story-reaction-bar{gap:5px}.story-reaction-button{min-width:38px;height:34px;padding:0 7px}.story-view-actions{flex-wrap:wrap}}
+
+.story-view-stats{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 9px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(18,14,29,.48);color:white;backdrop-filter:blur(8px)}
+.story-view-stats[hidden]{display:none}
+.story-view-stats svg{width:14px;height:14px;opacity:.85}
+.story-view-stats strong{font-size:10px;font-weight:850;font-variant-numeric:tabular-nums}
+.story-view-stats small{font-size:8px;letter-spacing:.8px;opacity:.8}
+.story-reaction-button:disabled{opacity:.82;cursor:default}
+.story-reaction-button:disabled.is-selected{transform:none}
