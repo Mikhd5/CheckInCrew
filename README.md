@@ -24,6 +24,10 @@ The browser preview saves demo information in localStorage. It does **not** yet 
 - [App Store Readiness Audit (2026-12-13)](docs/APP_STORE_READINESS_AUDIT_2026-12-13.md)
 - [Initial Supabase schema](supabase/schema.sql) — design artifact only; not connected to the preview.
 
+## Quality gates
+
+A dependency-free Node.js smoke suite checks JavaScript syntax, static event bindings, navigation targets, PWA shell caching, reduced-motion support, and preview/legal-page consistency. Run it with `node scripts/qa-smoke.mjs`. GitHub Actions runs these checks on pushes to `main` and pull requests.
+
 ## Run locally
 
 Serve the repository root with any static HTTP server. Do not open `index.html` directly from the file system, because the service worker and install metadata require an HTTP(S) origin.
