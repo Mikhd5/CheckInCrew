@@ -622,6 +622,7 @@ using (
       where s.id = story_views.story_id and s.author_id = auth.uid()
     )
   )
+  and public.can_view_story(story_id)
   and not exists (
     select 1 from public.user_blocks b
     where (b.blocker_id = auth.uid() and b.blocked_id = story_views.viewer_id)
