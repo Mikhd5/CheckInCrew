@@ -1,6 +1,6 @@
 # Supabase setup for CheckInCrew
 
-This folder contains the database design and setup instructions. The browser now has a Supabase Auth client for email/password sign-in, sign-up, password recovery and local sign-out. It becomes active after configuring `supabase-config.js` with the Project URL and Publishable key and applying `schema.sql`. The app currently syncs only account identity/profile fields. Challenges, check-ins, Stories, reactions, views and Crew Cheers remain in browser storage until their separate data adapters are completed.
+This folder contains the database design and setup instructions. The browser now has Supabase Auth for email/password sign-in, sign-up, password recovery, local sign-out, and OAuth entry points for Google, Facebook and Apple. Social providers require separate provider credentials in Supabase; see [Social sign-in setup](OAUTH_SETUP.md). Auth becomes active after configuring `supabase-config.js` with the Project URL and Publishable key and applying `schema.sql`. The app currently syncs only account identity/profile fields. Challenges, check-ins, Stories, reactions, views and Crew Cheers remain in browser storage until their separate data adapters are completed.
 
 ## 1. Create the private Story bucket
 
