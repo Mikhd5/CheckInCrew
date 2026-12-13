@@ -21,18 +21,19 @@ function uuid() {
 }
 
 export async function fetchCommunityStories(): Promise<Story[]> {
-  if (!supabase) throw new Error("Supabase is not configured.");
-  const { data: userData, error: userError } = await supabase.auth.getUser();
+  const client = supabase;
+  if (!client) throw new Error("Supabase is not configured.");
+  const { data: userData, error: userError } = await client.auth.getUser();
   if (userError) throw userError;
   if (!userData.user) return [];
-  const { data, error } = await supabase.from("stories")
+  const { data, error } = await client.from("stories")
     .select("id,author_id,caption,created_at,expires_at,storage_path,profiles!stories_author_id_fkey(display_name,username)")
     .gt("expires_at", new Date().toISOString())
     .order("created_at", { ascending: false }).limit(40);
   if (error) throw error;
   const stories = await Promise.all((data || []).map(async (row: any) => {
     const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
-    const { data: signed, error: signedError } = await supabase.storage
+    const { data: signed, error: signedError } = await client.storage
       .from("crew-stories").createSignedUrl(row.storage_path, 60 * 60);
     if (signedError) throw signedError;
     return {
