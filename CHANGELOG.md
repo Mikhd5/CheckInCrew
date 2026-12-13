@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.10.0 — Story reactions and share-after-check-in
+- Added one selectable reaction per viewer per Story (heart, fire, muscle, clap), with local reaction counts and an accessible selected state.
+- Reactions are removed when a Story expires, is deleted, or its author is blocked; they use the same reaction vocabulary as the prepared Supabase schema.
+- Added a direct “Share this moment” action after a successful check-in, opening the camera/library Story composer with the completed challenge preselected.
+- Kept the one-Cheer-per-person-per-day rule separate from per-Story reactions.
+- Extended smoke checks for Story reactions, privacy cleanup, and the check-in-to-Story path.
+- Bumped the PWA asset and service-worker cache versions to 2.10.0.
+
 ## v1.4 — Visual refresh and personalization
 - Replaced flat gradient-only blocks with four thematic image backgrounds: mountain, crew run, duel arena, focus desk.
 - Applied image overlays to Home, Explore, Play, Profile and challenge surfaces for stronger visual depth and readable text.
