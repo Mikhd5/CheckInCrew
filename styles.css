@@ -666,3 +666,32 @@ body[data-theme="forest"] .mobile-tabbar,body[data-theme="forest"] .sidebar{back
 .swatch-ocean{background:linear-gradient(110deg,#0d1422 0 42%,#5d8ee8 42% 70%,#c9ddff 70%)}
 .swatch-forest{background:linear-gradient(110deg,#101a15 0 42%,#73b77c 42% 70%,#d1f0ce 70%)}
 @media(max-width:520px){.theme-picker{gap:7px}.theme-choice{padding:7px;font-size:9px}.theme-swatch{height:27px}}
+
+
+/* Mobile information hierarchy: keep profile copy readable instead of squeezing beside badges. */
+@media(max-width:520px){
+  .profile-hero-card{padding:18px;min-height:0}
+  .profile-hero-content{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:12px;min-height:0}
+  .avatar-profile{width:64px;height:64px;font-size:16px}
+  .profile-main-copy{min-width:0}
+  .profile-main-copy h2{font-size:20px;line-height:1.15;overflow-wrap:anywhere}
+  .profile-main-copy p{font-size:10px;line-height:1.45;overflow-wrap:anywhere}
+  .profile-status{grid-column:2;justify-self:start;margin:1px 0 0;padding:7px 9px;font-size:7px}
+  .profile-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .profile-stat{padding:12px}
+  .profile-stat strong{font-size:20px}
+  .profile-columns{gap:12px}
+  .achievement-grid{grid-template-columns:1fr}
+  .achievement{min-width:0}
+  .achievement>span:last-child{min-width:0}
+  .achievement strong,.achievement small{overflow-wrap:anywhere}
+  .app-footer{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:9px 16px;font-size:9px}
+  .app-footer>span{min-width:0}
+  .footer-legal{display:flex;flex-wrap:wrap;gap:13px;align-items:center}
+  .footer-link{font-size:9px}
+}
+.footer-legal{display:inline-flex;flex-wrap:wrap;align-items:center;gap:12px}
+.footer-legal a{white-space:nowrap}
+@media(min-width:521px){
+  .profile-main-copy{flex:1;min-width:120px}
+}
