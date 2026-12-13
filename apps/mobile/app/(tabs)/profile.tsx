@@ -37,7 +37,7 @@ export default function ProfileScreen() {
     setProfile(null);setEmail("");router.replace("/");
   };
   const deleteAccount=()=>{
-    Alert.alert("Delete your account?", "Your profile and personal check-ins will be deleted. Shared challenges will remain for other members. This action cannot be undone.", [
+    Alert.alert("Delete your account?", "Your profile and personal check-ins will be deleted. Shared challenges will pass to an active member; solo challenges will be closed. This action cannot be undone.", [
       {text:"Cancel",style:"cancel"},
       {text:"Continue",style:"destructive",onPress:()=>Alert.alert("Final confirmation", "Are you sure you want to permanently delete your CheckInCrew account?", [
         {text:"Keep account",style:"cancel"},
