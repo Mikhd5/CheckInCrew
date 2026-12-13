@@ -82,7 +82,7 @@ Install and authenticate the Supabase CLI, link the project, then deploy:
 supabase login
 supabase link --project-ref <project-ref>
 openssl rand -hex 32
-supabase secrets set CRON_SECRET=<the-generated-random-value>
+supabase secrets set CRON_SECRET=<the-generated-random-value> APP_ORIGINS=https://<your-production-app-domain>
 supabase functions deploy delete-story
 supabase functions deploy cleanup-expired-stories
 ```
@@ -93,7 +93,7 @@ Both functions have gateway JWT verification disabled in `config.toml` to allow 
 - `delete-story` validates the user's bearer token with `auth.getUser()` and checks Story ownership before deleting.
 - `cleanup-expired-stories` requires `Authorization: Bearer <CRON_SECRET>` and uses the service-role key only server-side.
 
-Restrict CORS origins to the production web app and approved native development origins before public launch. Add rate limits and monitoring for both endpoints.
+Set `APP_ORIGINS` to a comma-separated allowlist of the production web app and approved native development origins before public launch. The wildcard CORS fallback is for development only. Add rate limits and monitoring for both endpoints.
 
 ## 5. Schedule 24-hour cleanup
 
