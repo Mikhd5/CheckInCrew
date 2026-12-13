@@ -31,7 +31,7 @@ export default function CrewScreen(){
    if(!user){setGroups([]);setLoading(false);return;}
    const timezone=await syncProfileTimeZone(user.id);
    const today=dateInTimeZone(timezone);
-   const {data:ownData,error:ownError}=await supabase.from("challenge_members").select("challenge_id,challenges!inner(id,title,invite_code,status)").eq("user_id",user.id).is("left_at",null).eq("challenges.status","active");
+   const {data:ownData,error:ownError}=await supabase.from("challenge_members").select("challenge_id,challenges!inner(id,title,invite_code,status,is_community)").eq("user_id",user.id).is("left_at",null).eq("challenges.status","active").eq("challenges.is_community",false);
    if(ownError)throw ownError;
    const own=(ownData||[]) as unknown as OwnRow[];
    const challenges=own.map(row=>Array.isArray(row.challenges)?row.challenges[0]:row.challenges).filter((item):item is Challenge=>Boolean(item));
