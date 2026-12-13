@@ -104,11 +104,14 @@ assert.match(storyDeleteFunction, /auth\.getUser\(\)/, 'Story deletion must veri
 assert.match(storyDeleteFunction, /storage[\s\S]*?from\("crew-stories"\)[\s\S]*?remove\(\[story\.storage_path\]\)/, 'Manual Story deletion must use the Supabase Storage API');
 assert.match(storyDeleteFunction, /story\.author_id !== user\.id/, 'Members must not delete another author’s Story');
 assert.doesNotMatch(schema, /delete\s+from\s+storage\.objects/i, 'SQL must not delete Storage objects directly');
+assert.doesNotMatch(storyCleanupFunction, /from\(["']storage\.objects["']\)/, 'Cleanup must use Storage API, not Data API queries to internal Storage tables');
+assert.doesNotMatch(storyDeleteFunction, /from\(["']storage\.objects["']\)/, 'Story deletion must use Storage API, not Data API queries to internal Storage tables');
 assert.doesNotMatch(schema, /insert\s+into\s+storage\.buckets/i, 'Storage buckets must be provisioned through the Storage API');
 assert.match(app, /function hasCheeredToday\(id\)/, 'Daily cheer guard is missing');
 assert.match(app, /item\.type==='kudos' && item\.toUserId===id && item\.day===localDay\(\)/, 'Cheers must be limited to one per person per day');
 assert.match(app, /function renderCrewCheers\(\)/, 'Crew Cheers feed renderer is missing');
-assert.match(app, /state\.activities\.unshift\(\{id:'cheer-'[\s\S]*?type:'kudos'/, 'A cheer must create a local activity event');
+assert.match(app, /const cheer=\{id:'cheer-'[\s\S]*?type:'kudos'/, 'A cheer must create a durable support history entry');
+assert.match(app, /state\.activities\.unshift\(cheer\)/, 'A cheer must create a local activity event');
 assert.match(app, /function showCheckinCelebration\(challenge\)/, 'Check-in celebration is missing');
 assert.match(app, /case 'celebrate-crew'/, 'Celebration CTA must navigate to Crew');
 assert.match(app, /item\.demo!==true/, 'Sample check-ins must not count as real progress');
