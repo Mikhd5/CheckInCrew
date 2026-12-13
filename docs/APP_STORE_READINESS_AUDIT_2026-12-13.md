@@ -107,6 +107,8 @@ Keep the browser app as a useful web product and QA surface. Do not assume a web
 ## Verification gates
 
 ### Gate 1 — Browser preview
+- [x] Add dependency-free Node.js smoke tests and GitHub Actions quality gate for syntax, static bindings, navigation, PWA cache, accessibility hooks, and schema security invariants.
+- [x] Exclude CI-only scripts and workflows from public static assets.
 - [ ] Verify the fixed commit is live on Cloudflare.
 - [x] Make the service worker ignore asset version query strings when matching cached app-shell resources.
 - [ ] Exercise every button, menu, dialog, form, filter, tab, and secondary link on a real phone.
@@ -136,6 +138,16 @@ Keep the browser app as a useful web product and QA surface. Do not assume a web
 - [ ] Moderation and support operations are staffed.
 - [ ] Review notes explain the product and test path.
 - [ ] Re-check current Apple guidelines immediately before submission.
+
+## Work completed after this audit was opened
+
+- Fixed the Service Worker cache lookup so versioned app.js/styles.css requests can reuse unversioned app-shell cache entries.
+- Corrected the SQL dollar-quote syntax defects.
+- Hardened the schema artifact for caller-only membership checks, trusted profile time zones, kudos recipient validation, and block-aware visibility.
+- Added a dependency-free smoke suite and GitHub Actions workflow. The initial workflow run passed; the expanded security-invariant run is pending.
+- Added QA issues for live Cloudflare/iPhone verification and backend integration/security.
+
+These are repository-level changes only. The schema has not been applied to Supabase, and the live Cloudflare deployment has not been verified from the current environment.
 
 ## Immediate engineering sequence
 1. Complete browser regression QA and verify the fixed Cloudflare deployment.
