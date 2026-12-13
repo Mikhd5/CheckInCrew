@@ -64,3 +64,4 @@
 - Added a dependency-free Node.js smoke suite and GitHub Actions quality gate for syntax, static bindings, navigation, PWA caching, accessibility hooks, and preview legal notices.
 - Hardened the initial Supabase schema artifact: membership helper checks only the authenticated caller, check-ins use the validated profile time zone, kudos validate both active members and blocks, and shared-profile visibility respects blocks. This schema remains unconnected and requires database integration tests before use.
 - Expanded the automated QA smoke suite to guard Supabase schema invariants: caller-only membership checks, profile-derived local dates, validated time zones, and block-aware kudos.
+- Defined the native application foundation on stable Expo SDK 58 / React Native 0.88 with a separate native app architecture, five-tab navigation, platform accessibility requirements, and release gates.
