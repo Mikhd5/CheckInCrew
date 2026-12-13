@@ -999,19 +999,6 @@
     return remoteStoryChallenges;
   }
 
-  async function loadRemoteStoryChallenges() {
-    if (!authUser || !supabaseClient) { remoteStoryChallenges=[]; return []; }
-    const {data,error}=await supabaseClient.from('challenge_members')
-      .select('challenge_id,challenges!inner(id,title,is_community,status)')
-      .eq('user_id',authUser.id).is('left_at',null)
-      .eq('challenges.status','active').eq('challenges.is_community',false);
-    if(error)throw error;
-    remoteStoryChallenges=(data||[]).map(function(row){
-      const challenge=Array.isArray(row.challenges)?row.challenges[0]:row.challenges;
-      return challenge?{id:challenge.id,title:challenge.title}:null;
-    }).filter(Boolean);
-    return remoteStoryChallenges;
-  }
   function renderStoryRail() {
     const rail=$('#storiesRail');
     if (!rail) return;
@@ -1047,7 +1034,7 @@
         select.value=value;
       }
     }  }
-  function openStoryCreator(challengeId) {
+  async function openStoryCreator(challengeId) {
     const todayPosts=state.stories.filter(function (story) { return story.authorId==='me' && Number(story.createdAt)>Date.now()-24*60*60*1000; }).length;
     if (!authUser && todayPosts>=STORY_MAX_DAILY_POSTS) return toast(t('storyLimit'),'warning');
     $('#storyForm').reset();
@@ -1061,6 +1048,13 @@
       ? (state.settings.language==='uk'?'Історію побачать учасники обраного приватного челенджу протягом 24 годин.':'Your Story will be visible only to members of the selected private challenge for 24 hours.')
       : t('storyExpiryHint');
     if (storyDraftPreviewUrl) { URL.revokeObjectURL(storyDraftPreviewUrl); storyDraftPreviewUrl=null; }
+    if (authUser) {
+      try { await loadRemoteStoryChallenges(); }
+      catch (error) {
+        console.error('Could not load private Story challenges.',error);
+        toast(state.settings.language==='uk'?'Не вдалося завантажити твої команди.':'Could not load your private challenges.','warning');
+      }
+    }
     renderStoryRail();
     if(challengeId)$('#storyChallengeInput').value=challengeId;
     openDialog('storyCreateDialog');
@@ -2247,8 +2241,6 @@
       event.preventDefault();
       const file=selectedStoryFile;
       if (!file) return toast(t('storyPhotoRequired'),'warning');
-      const selectedChallengeId=$('#storyChallengeInput').value;
-      if (authUser && !selectedChallengeId) return toast(state.settings.language==='uk'?'Обери приватний челендж для цієї історії.':'Choose a private challenge for this Story.','warning');
       const selectedChallengeId=$('#storyChallengeInput').value;
       if (authUser && !selectedChallengeId) return toast(state.settings.language==='uk'?'Обери приватний челендж для цієї історії.':'Choose a private challenge for this Story.','warning');
       const todayPosts=state.stories.filter(function (story) { return story.authorId==='me' && Number(story.createdAt)>Date.now()-24*60*60*1000; }).length;
