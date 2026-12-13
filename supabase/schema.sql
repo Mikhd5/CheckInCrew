@@ -31,7 +31,11 @@ declare
   profile_timezone text;
 begin
   profile_display_name := coalesce(
-    nullif(left(btrim(new.raw_user_meta_data ->> 'display_name'),32),''),
+    nullif(left(btrim(coalesce(
+      new.raw_user_meta_data ->> 'display_name',
+      new.raw_user_meta_data ->> 'full_name',
+      new.raw_user_meta_data ->> 'name'
+    )),32),''),
     nullif(left(split_part(coalesce(new.email,''),'@',1),32),''),
     'Crew member'
   );
