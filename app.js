@@ -435,7 +435,7 @@
     const motion=$('#reduceMotionToggle'); if (motion) motion.checked=Boolean(state.settings.reduceMotion);
     $$('[data-pref]').forEach(function (input) { input.checked=Boolean(state.settings.preferences[input.dataset.pref]); });
     const visibility=$('#visibilitySelect'); if (visibility) visibility.value=state.settings.visibility || 'private';
-    $('[data-i18n]').forEach(function (el) {
+    $$('[data-i18n]').forEach(function (el) {
       const key=el.dataset.i18n;
       if (!el.dataset.defaultHtml) el.dataset.defaultHtml=el.innerHTML;
       if (state.settings.language==='en') el.innerHTML=el.dataset.defaultHtml;
