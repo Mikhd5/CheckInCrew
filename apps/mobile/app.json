@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "CheckInCrew",
+    "slug": "checkincrew",
+    "scheme": "checkincrew",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
