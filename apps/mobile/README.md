@@ -12,6 +12,16 @@ React Native + Expo Router foundation for the native iOS-first client.
 
 This runs the React Native app inside Expo Go. It is not a standalone signed CheckInCrew installation.
 
+## Current native screens
+
+- First launch: language and appearance selection.
+- Authentication: sign-in / create-account layout, password visibility, recovery entry point, Google, Apple and Facebook buttons.
+- Main app: Today, Explore, Create, Crew and Profile tabs.
+
+## Honest integration status
+
+The onboarding and authentication screens are native UI only. Email/password, password recovery and social sign-in actions intentionally explain that Supabase Auth is not connected yet; they do not fake a successful login. Preferences are currently passed into the auth screen for preview and are not yet persisted. The five main tabs remain a visual/product foundation with some local-only interactions; challenges, Stories, check-ins, crew membership, moderation, push notifications and account lifecycle still need implementation and backend integration.
+
 ## iOS build profiles
 
 - `development-simulator`: unsigned iOS Simulator development build; no Apple Developer membership required.
@@ -26,7 +36,3 @@ A standalone development build for a physical iPhone requires Apple signing cred
 - Use Supabase public client credentials only. Never ship a service-role key.
 - Connect the native app only after backend RLS/RPC tests pass against the actual Supabase project.
 - Never present sample/demo values as live users or synced data.
-
-## Current status
-
-Foundation only. Screens are native and intentionally label preview/sample content. Authentication, real challenge persistence, crew membership, check-ins, push notifications, and account lifecycle are not connected yet.
