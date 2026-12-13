@@ -1,12 +1,15 @@
 import * as ImageManipulator from "expo-image-manipulator";
 import { supabase } from "../../lib/supabase";
 
+export type StoryReaction = "heart" | "fire" | "muscle" | "clap";
 export type Story = {
   id: string;
   author_id: string;
   challenge_id: string | null;
   seen_by_me: boolean;
   challenge_title: string;
+  my_reaction: StoryReaction | null;
+  reaction_counts: Record<StoryReaction, number>;
   caption: string;
   created_at: string;
   expires_at: string;
@@ -36,11 +39,22 @@ export async function fetchCommunityStories(): Promise<Story[]> {
   if (error) throw error;
   const storyIds=(data||[]).map((row:any)=>row.id);
   let seenIds=new Set<string>();
+  const myReactions=new Map<string,StoryReaction>();
+  const reactionCounts=new Map<string,Record<StoryReaction,number>>();
   if(storyIds.length){
-    const {data:views,error:viewError}=await client.from("story_views")
-      .select("story_id").eq("viewer_id",userData.user.id).in("story_id",storyIds);
-    if(viewError)throw viewError;
-    seenIds=new Set((views||[]).map((view:any)=>view.story_id));
+    const [viewsResult,reactionsResult]=await Promise.all([
+      client.from("story_views").select("story_id").eq("viewer_id",userData.user.id).in("story_id",storyIds),
+      client.from("story_reactions").select("story_id,user_id,reaction").in("story_id",storyIds),
+    ]);
+    if(viewsResult.error)throw viewsResult.error;
+    if(reactionsResult.error)throw reactionsResult.error;
+    seenIds=new Set((viewsResult.data||[]).map((view:any)=>view.story_id));
+    for(const row of reactionsResult.data||[]){
+      const counts=reactionCounts.get(row.story_id)||{heart:0,fire:0,muscle:0,clap:0};
+      if(row.reaction in counts)counts[row.reaction as StoryReaction]++;
+      reactionCounts.set(row.story_id,counts);
+      if(row.user_id===userData.user.id)myReactions.set(row.story_id,row.reaction as StoryReaction);
+    }
   }
   const stories = await Promise.all((data || []).map(async (row: any) => {
     const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
@@ -49,7 +63,7 @@ export async function fetchCommunityStories(): Promise<Story[]> {
       .from("crew-stories").createSignedUrl(row.storage_path, 60 * 60);
     if (signedError) throw signedError;
     return {
-      id: row.id, author_id: row.author_id, challenge_id: row.challenge_id, seen_by_me: seenIds.has(row.id), challenge_title: challenge?.title || "Saved privately", caption: row.caption || "",
+      id: row.id, author_id: row.author_id, challenge_id: row.challenge_id, seen_by_me: seenIds.has(row.id), challenge_title: challenge?.title || "Saved privately", my_reaction: myReactions.get(row.id)||null, reaction_counts: reactionCounts.get(row.id)||{heart:0,fire:0,muscle:0,clap:0}, caption: row.caption || "",
       created_at: row.created_at, expires_at: row.expires_at,
       storage_path: row.storage_path, media_url: signed.signedUrl,
       author_name: profile?.display_name || "Crew member", username: profile?.username || "",
@@ -95,16 +109,19 @@ export async function markStorySeen(storyId: string): Promise<void> {
   if (error && error.code !== "23505") throw error;
 }
 
-export async function reactToStory(storyId: string, reaction: "heart" | "fire" | "muscle" | "clap"): Promise<void> {
+export async function reactToStory(storyId: string, reaction: StoryReaction): Promise<StoryReaction | null> {
   if (!supabase) throw new Error("Supabase is not configured.");
   const { data: userData, error: userError } = await supabase.auth.getUser();
   if (userError) throw userError;
   if (!userData.user) throw new Error("Please sign in again.");
+  const { data: previousRow, error: previousError } = await supabase.from("story_reactions").select("reaction").eq("story_id", storyId).eq("user_id", userData.user.id).maybeSingle();
+  if (previousError) throw previousError;
   const { error } = await supabase.from("story_reactions").upsert(
     { story_id: storyId, user_id: userData.user.id, reaction },
     { onConflict: "story_id,user_id" },
   );
   if (error) throw error;
+  return (previousRow?.reaction as StoryReaction | undefined) || null;
 }
 
 export async function deleteStory(storyId: string): Promise<void> {
