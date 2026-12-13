@@ -111,3 +111,14 @@
 - Synced browser theme colour and light/dark control scheme with the selected appearance.
 - Added smoke-test coverage for the weekly quest, distinct-day logic, goal persistence, ten curated templates and visual card treatment.
 - Bumped app assets and service-worker cache to 2.6.0.
+
+
+## v2.7.0 — Honest progress, Crew Cheers and check-in celebrations
+- Separated seeded preview activity from genuine user check-ins in streaks, challenge completion, weekly totals, charts and profile achievement totals.
+- Kept sample history visibly marked as sample activity rather than letting it inflate personal progress.
+- Added a Crew Cheers wall, with a daily one-cheer-per-person limit, visible sent state, local activity history and a clear device-only preview note.
+- Added a polished check-in celebration sheet with streak, challenge progress and the next milestone.
+- Added reduced-motion support for celebration animation.
+- Improved Ukrainian localization in profile activity and the new Crew Cheers / celebration UI.
+- Added QA coverage for sample-data exclusion, daily cheer limits, activity logging, celebration flows and Crew Cheers UI.
+- Bumped the app assets and service-worker cache to 2.7.0.
