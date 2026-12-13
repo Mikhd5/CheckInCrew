@@ -551,3 +551,98 @@ body[data-theme="daylight"] .settings-row small{color:#756d82}
 
 .activity-private-note{display:flex;align-items:flex-start;gap:6px;margin-top:6px;color:#8f88a3;font-size:8px;line-height:1.55;overflow-wrap:anywhere}
 .activity-private-note svg{width:12px;height:12px;flex:none;color:#b29cff}
+
+
+/* CheckInCrew 2.5 — visual consistency, responsive spacing and complete themes */
+.icon-button{width:44px;height:44px;min-width:44px;min-height:44px}
+.icon-button svg{width:21px;height:21px;overflow:visible}
+.hero-content{max-width:min(660px,78%)}
+.hero-art{right:3.2%;width:150px;height:150px}
+.app-main{padding-bottom:calc(104px + var(--safe-bottom))}
+button,select,input,textarea{accent-color:var(--purple)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+.settings-row select{min-height:44px;max-width:46%;padding:0 34px 0 12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface-2);color:var(--text)}
+.settings-group{border-color:var(--line)}
+.settings-row{gap:18px}
+.settings-row>div{min-width:0}
+.settings-row small{line-height:1.5}
+.button,.checkin-button,.filter-chip,.tab-item,.dialog-close,.challenge-menu-button{touch-action:manipulation}
+@media(max-width:520px){
+  .hero-content{max-width:100%;padding-right:0}
+  .hero-art{display:none}
+  .hero-banner{min-height:290px}
+  .hero-content p{max-width:100%;padding-right:0}
+  .hero-actions{align-items:stretch}
+  .hero-actions .button{min-height:44px}
+  .app-main{padding-bottom:calc(142px + var(--safe-bottom))}
+  .mobile-tabbar{min-height:calc(76px + var(--safe-bottom));padding-top:8px}
+  .tab-item{min-height:58px}
+  .app-header{gap:8px}
+  .header-actions{gap:8px}
+  .icon-button{width:44px;height:44px}
+}
+
+/* Aurora: cool teal night, applied consistently to cards, controls and navigation */
+body[data-theme="aurora"]{
+  --bg:#0b171b;--bg-deep:#081216;--surface:#14262b;--surface-2:#1b3338;--surface-3:#254149;
+  --line:rgba(154,225,216,.13);--line-strong:rgba(154,225,216,.23);
+  --text:#effbf9;--muted:#a9c5c1;--quiet:#789692;--purple:#79dfd0;--purple-2:#42b5a5;
+  --shadow:0 24px 70px rgba(0,0,0,.36);
+  background:radial-gradient(850px 500px at 85% -12%,rgba(53,174,157,.2),transparent 65%),#0b171b;
+}
+body[data-theme="aurora"] .stat-card,body[data-theme="aurora"] .panel-card,body[data-theme="aurora"] .challenge-card,body[data-theme="aurora"] .form-card,body[data-theme="aurora"] .settings-group{background-color:#14262b;border-color:var(--line)}
+body[data-theme="aurora"] .nav-item.active,body[data-theme="aurora"] .tab-item.active{background:rgba(87,207,190,.12);color:#a7f2e7}
+body[data-theme="aurora"] .button-primary,body[data-theme="aurora"] .checkin-button{background:linear-gradient(110deg,#a3f0e5,#58c7b7);color:#092c2b}
+body[data-theme="aurora"] .hero-content h2 span,body[data-theme="aurora"] .welcome-line h1 em,body[data-theme="aurora"] .text-button{color:#8ce8dc}
+body[data-theme="aurora"] .mobile-tabbar,body[data-theme="aurora"] .sidebar{background:rgba(9,24,28,.97)}
+
+/* Daylight: real light surfaces, readable text and legible form controls */
+body[data-theme="daylight"] .hero-banner{border-color:rgba(77,59,111,.18)}
+body[data-theme="daylight"] .challenge-card:after{background:linear-gradient(90deg,rgba(24,19,37,.94),rgba(24,19,37,.72) 58%,rgba(24,19,37,.36))}
+body[data-theme="daylight"] .button-secondary,body[data-theme="daylight"] .icon-button{background:#fff;color:#4a3d60;border-color:rgba(58,43,86,.18)}
+body[data-theme="daylight"] .date-pill,body[data-theme="daylight"] .settings-row select{background:#f4f0fa;color:#4b405e}
+body[data-theme="daylight"] .mobile-tabbar{border-color:rgba(45,34,72,.14);box-shadow:0 -8px 30px rgba(40,28,65,.12)}
+body[data-theme="daylight"] .tab-item{color:#6c647a}
+body[data-theme="daylight"] .tab-item.active{color:#6948b7;background:rgba(141,105,218,.1)}
+body[data-theme="daylight"] .settings-group{background:#fff;border-color:rgba(45,34,72,.12)}
+body[data-theme="daylight"] .settings-row select{border-color:rgba(45,34,72,.18)}
+body[data-theme="daylight"] .app-dialog{background:#fbf9ff;color:#251f36}
+
+/* Rose: warm plum surfaces with a clear rose accent */
+body[data-theme="rose"]{
+  --bg:#1b101b;--bg-deep:#130b15;--surface:#291a2b;--surface-2:#352139;--surface-3:#432a40;
+  --line:rgba(255,185,211,.13);--line-strong:rgba(255,185,211,.23);
+  --text:#fff5fa;--muted:#d0b4c4;--quiet:#9d7f91;--purple:#f3a5c4;--purple-2:#d879a5;
+  background:radial-gradient(850px 500px at 85% -12%,rgba(211,106,158,.22),transparent 65%),#1b101b;
+}
+body[data-theme="rose"] .stat-card,body[data-theme="rose"] .panel-card,body[data-theme="rose"] .form-card,body[data-theme="rose"] .settings-group{background:linear-gradient(145deg,#2c1c30,#211522);border-color:var(--line)}
+body[data-theme="rose"] .nav-item.active,body[data-theme="rose"] .tab-item.active{background:rgba(243,165,196,.12);color:#ffc5dc}
+body[data-theme="rose"] .button-primary,body[data-theme="rose"] .checkin-button{background:linear-gradient(110deg,#ffc0d8,#e88bb4);color:#3a1830}
+body[data-theme="rose"] .hero-content h2 span,body[data-theme="rose"] .welcome-line h1 em,body[data-theme="rose"] .text-button{color:#ffb5d1}
+body[data-theme="rose"] .mobile-tabbar,body[data-theme="rose"] .sidebar{background:rgba(27,14,27,.97)}
+
+/* Ocean: deep blue surfaces with electric sky accents */
+body[data-theme="ocean"]{
+  --bg:#0d1422;--bg-deep:#080e19;--surface:#17243a;--surface-2:#1e304b;--surface-3:#293f5e;
+  --line:rgba(157,198,255,.13);--line-strong:rgba(157,198,255,.23);
+  --text:#f2f7ff;--muted:#b0c1dc;--quiet:#7e91b0;--purple:#8dbbff;--purple-2:#5d8ee8;
+  background:radial-gradient(850px 500px at 85% -12%,rgba(74,132,226,.22),transparent 65%),#0d1422;
+}
+body[data-theme="ocean"] .stat-card,body[data-theme="ocean"] .panel-card,body[data-theme="ocean"] .form-card,body[data-theme="ocean"] .settings-group{background:linear-gradient(145deg,#1b2b45,#121e32);border-color:var(--line)}
+body[data-theme="ocean"] .nav-item.active,body[data-theme="ocean"] .tab-item.active{background:rgba(141,187,255,.13);color:#b9d5ff}
+body[data-theme="ocean"] .button-primary,body[data-theme="ocean"] .checkin-button{background:linear-gradient(110deg,#b7d5ff,#7daaff);color:#142746}
+body[data-theme="ocean"] .hero-content h2 span,body[data-theme="ocean"] .welcome-line h1 em,body[data-theme="ocean"] .text-button{color:#a8cbff}
+body[data-theme="ocean"] .mobile-tabbar,body[data-theme="ocean"] .sidebar{background:rgba(10,19,34,.97)}
+
+/* Forest: calm evergreen surfaces with fresh green accents */
+body[data-theme="forest"]{
+  --bg:#101a15;--bg-deep:#0a120e;--surface:#1a2a21;--surface-2:#24382c;--surface-3:#304a39;
+  --line:rgba(174,222,184,.13);--line-strong:rgba(174,222,184,.23);
+  --text:#f2fbf3;--muted:#b6cdb9;--quiet:#829d87;--purple:#a9dda9;--purple-2:#73b77c;
+  background:radial-gradient(850px 500px at 85% -12%,rgba(99,170,111,.2),transparent 65%),#101a15;
+}
+body[data-theme="forest"] .stat-card,body[data-theme="forest"] .panel-card,body[data-theme="forest"] .form-card,body[data-theme="forest"] .settings-group{background:linear-gradient(145deg,#203427,#15241b);border-color:var(--line)}
+body[data-theme="forest"] .nav-item.active,body[data-theme="forest"] .tab-item.active{background:rgba(169,221,169,.12);color:#c6f0c4}
+body[data-theme="forest"] .button-primary,body[data-theme="forest"] .checkin-button{background:linear-gradient(110deg,#c5efbd,#8acb91);color:#1b3823}
+body[data-theme="forest"] .hero-content h2 span,body[data-theme="forest"] .welcome-line h1 em,body[data-theme="forest"] .text-button{color:#bcebb8}
+body[data-theme="forest"] .mobile-tabbar,body[data-theme="forest"] .sidebar{background:rgba(13,25,17,.97)}
