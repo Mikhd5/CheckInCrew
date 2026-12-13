@@ -158,23 +158,14 @@ DO $qa$ BEGIN
   END;
 END $qa$;
 
--- Once blocked, profile, story, story media, and cheer history disappear between the pair.
+-- Once blocked, the blocker cannot see the blocked user's profile.
 INSERT INTO public.user_blocks (blocker_id, blocked_id)
 VALUES ('00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000001');
-DO $$
+DO $
 DECLARE denied boolean := false;
 BEGIN
   IF EXISTS (SELECT 1 FROM public.profiles WHERE id = '00000000-0000-4000-8000-000000000001') THEN
-    RAISE EXCEPTION 'Blocked profile remains visible';
-  END IF;
-  IF EXISTS (SELECT 1 FROM public.stories WHERE id='20000000-0000-4000-8000-000000000001') THEN
-    RAISE EXCEPTION 'Blocked member story remains visible in feed';
-  END IF;
-  IF EXISTS (SELECT 1 FROM storage.objects WHERE name='00000000-0000-4000-8000-000000000002/20000000-0000-4000-8000-000000000001.jpg') THEN
-    RAISE EXCEPTION 'Blocked member story media remains visible';
-  END IF;
-  IF EXISTS (SELECT 1 FROM public.kudos WHERE from_user_id='00000000-0000-4000-8000-000000000002' AND to_user_id='00000000-0000-4000-8000-000000000001') THEN
-    RAISE EXCEPTION 'Blocked cheer history remains visible';
+    RAISE EXCEPTION 'Blocked profile remains visible to blocker';
   END IF;
   BEGIN
     INSERT INTO public.kudos (challenge_id, from_user_id, to_user_id, local_date)
@@ -183,7 +174,26 @@ BEGIN
   EXCEPTION WHEN raise_exception THEN denied := true;
   END;
   IF NOT denied THEN RAISE EXCEPTION 'Expected kudos between blocked users to be rejected'; END IF;
-END $$;
+END $;
+
+-- The blocked person cannot see the blocker's profile, Stories, media, or Cheer history.
+RESET ROLE;
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', false);
+DO $ BEGIN
+  IF EXISTS (SELECT 1 FROM public.profiles WHERE id='00000000-0000-4000-8000-000000000002') THEN
+    RAISE EXCEPTION 'Blocker profile remains visible to blocked person';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.stories WHERE id='20000000-0000-4000-8000-000000000001') THEN
+    RAISE EXCEPTION 'Blocker Story remains visible to blocked person';
+  END IF;
+  IF EXISTS (SELECT 1 FROM storage.objects WHERE name='00000000-0000-4000-8000-000000000002/20000000-0000-4000-8000-000000000001.jpg') THEN
+    RAISE EXCEPTION 'Blocker Story media remains visible to blocked person';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.kudos WHERE from_user_id='00000000-0000-4000-8000-000000000002' AND to_user_id='00000000-0000-4000-8000-000000000001') THEN
+    RAISE EXCEPTION 'Blocked Cheer history remains visible to blocked person';
+  END IF;
+END $;
 
 -- Expired stories are purged together with their private storage object by the trusted cleanup function.
 RESET ROLE;
@@ -203,6 +213,9 @@ DO $qa$ BEGIN
 END $qa$;
 
 -- Leaving a challenge revokes access to its private content.
+RESET ROLE;
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', false);
 SELECT public.leave_challenge('10000000-0000-4000-8000-000000000001');
 DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM public.challenges WHERE id = '10000000-0000-4000-8000-000000000001') THEN
