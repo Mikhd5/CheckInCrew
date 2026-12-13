@@ -10,6 +10,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 const privacy = read('privacy.html');
 const terms = read('terms.html');
 const schema = read('supabase/schema.sql');
+const supabaseGuide = read('supabase/README.md');
 
 const ids = [...html.matchAll(/\sid=["']([^"']+)["']/g)].map((match) => match[1]);
 assert.equal(new Set(ids).size, ids.length, 'HTML contains duplicate IDs');
@@ -172,6 +173,9 @@ assert.doesNotMatch(schema, /now\(\) at time zone timezone/, 'Check-in policy mu
 
 assert.match(privacy, /Browser preview/, 'Privacy notice must describe the current preview accurately');
 assert.match(terms, /Browser preview|interactive demonstration/, 'Terms must describe the current preview accurately');
+assert.match(supabaseGuide, /Storage API/i, 'Supabase guide must require Storage API for file operations');
+assert.match(supabaseGuide, /cron\.schedule/, 'Supabase guide must include scheduled story expiry cleanup');
+assert.match(supabaseGuide, /SUPABASE_SERVICE_ROLE_KEY/, 'Supabase guide must keep service-role credentials server-side');
 
 console.log('CheckInCrew QA smoke checks passed.');
 console.log('HTML IDs:', ids.length, '| bound static IDs:', new Set(boundIds).size, '| navigation destinations:', new Set(pages).size, '| static actions:', new Set(staticActions).size, '| RLS tables:', tables.length, '| Story media:', 'IndexedDB');
