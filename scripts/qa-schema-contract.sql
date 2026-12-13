@@ -35,8 +35,18 @@ BEGIN
   IF to_regprocedure('public.can_view_story(uuid)') IS NULL OR to_regprocedure('public.prepare_story()') IS NULL THEN
     RAISE EXCEPTION 'Story access or expiry enforcement function is missing';
   END IF;
-  IF to_regprocedure('public.cleanup_expired_stories()') IS NULL THEN
-    RAISE EXCEPTION 'Story media expiry cleanup function is missing';
+  IF to_regprocedure('public.list_expired_stories_for_cleanup()') IS NULL
+     OR to_regprocedure('public.finalize_expired_story_cleanup(uuid[])') IS NULL THEN
+    RAISE EXCEPTION 'Storage API Story cleanup RPCs are missing';
+  END IF;
+  IF has_table_privilege('authenticated','public.stories','DELETE') THEN
+    RAISE EXCEPTION 'Authenticated users must delete Stories through the Edge Function';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM pg_policy
+    WHERE polrelid='public.stories'::regclass AND polcmd='d'
+  ) THEN
+    RAISE EXCEPTION 'Direct Story row deletion policy would bypass Storage API cleanup';
   END IF;
   IF to_regclass('public.kudos_one_per_recipient_per_day') IS NULL THEN
     RAISE EXCEPTION 'Global one-cheer-per-recipient-per-day constraint is missing';
