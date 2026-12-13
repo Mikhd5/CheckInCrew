@@ -112,14 +112,14 @@ VALUES (
 RESET ROLE;
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', false);
-DO $ BEGIN
+DO $qa$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.stories WHERE id='20000000-0000-4000-8000-000000000001') THEN
     RAISE EXCEPTION 'Crew member cannot read an unexpired story';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM storage.objects WHERE name='00000000-0000-4000-8000-000000000002/20000000-0000-4000-8000-000000000001.jpg') THEN
     RAISE EXCEPTION 'Crew member cannot read authorized private story media';
   END IF;
-END $;
+END $qa$;
 INSERT INTO public.story_views (story_id,viewer_id)
 VALUES ('20000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001');
 INSERT INTO public.story_reactions (story_id,user_id,reaction)
@@ -129,14 +129,14 @@ VALUES ('20000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-00000000
 RESET ROLE;
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000003', false);
-DO $ BEGIN
+DO $qa$ BEGIN
   IF EXISTS (SELECT 1 FROM public.stories WHERE id='20000000-0000-4000-8000-000000000001') THEN
     RAISE EXCEPTION 'Unrelated user can read a private story';
   END IF;
   IF EXISTS (SELECT 1 FROM storage.objects WHERE name='00000000-0000-4000-8000-000000000002/20000000-0000-4000-8000-000000000001.jpg') THEN
     RAISE EXCEPTION 'Unrelated user can read private story media';
   END IF;
-END $;
+END $qa$;
 
 -- The global one-cheer-per-recipient rule applies even across separate challenges.
 RESET ROLE;
@@ -148,7 +148,7 @@ RESET ROLE;
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', false);
 SELECT public.join_challenge('qa-invite-second');
-DO $ BEGIN
+DO $qa$ BEGIN
   BEGIN
     INSERT INTO public.kudos (challenge_id,from_user_id,to_user_id,local_date)
     VALUES ('10000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000002',
@@ -156,7 +156,7 @@ DO $ BEGIN
     RAISE EXCEPTION 'Expected cross-challenge daily cheer to be rejected';
   EXCEPTION WHEN unique_violation THEN NULL;
   END;
-END $;
+END $qa$;
 
 -- Once blocked, profile, story, story media, and cheer history disappear between the pair.
 INSERT INTO public.user_blocks (blocker_id, blocked_id)
