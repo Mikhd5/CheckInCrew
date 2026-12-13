@@ -278,7 +278,7 @@
         </div>
         <form id="authForm" novalidate>
           <label class="form-field auth-name-field" id="authNameField" hidden><span data-i18n="authName">What should we call you?</span><input id="authDisplayName" type="text" maxlength="32" autocomplete="name" placeholder="Your name"></label>
-          <label class="form-field"><span data-i18n="authEmail">Email address</span><input id="authEmailInput" type="email" name="email" maxlength="254" autocomplete="email" required placeholder="you@example.com"></label>
+          <label class="form-field" id="authEmailField"><span data-i18n="authEmail">Email address</span><input id="authEmailInput" type="email" name="email" maxlength="254" autocomplete="email" required placeholder="you@example.com"></label>
           <label class="form-field" id="authPasswordField"><span id="authPasswordLabel" data-i18n="authPassword">Password</span><input id="authPasswordInput" type="password" name="password" autocomplete="current-password" minlength="8" required placeholder="••••••••"></label>
           <div class="auth-form-meta"><small data-i18n="authPasswordRule">At least 8 characters.</small><button type="button" class="auth-text-button" id="authForgotButton" data-action="auth-forgot" data-i18n="authForgot">Forgot password?</button></div>
           <button type="button" class="auth-text-button auth-back-button" id="authBackButton" data-action="auth-back" hidden data-i18n="authBackToSignIn">Back to sign in</button>
