@@ -37,7 +37,7 @@ The browser app now follows this authenticated upload/read/delete sequence:
 1. Verify the signed-in user and obtain their profile ID.
 2. Resize the selected image to JPEG (the preview already does this), keeping the upload below the 5 MB bucket limit.
 3. Generate a UUID for the Story and upload the image to the private bucket at `<auth.uid()>/<story-uuid>.jpg` using the user's Supabase client and `upsert: false`.
-4. Insert the matching row into `public.stories`. The trigger verifies that the uploaded object exists, the path belongs to the caller, the user is in an eligible active crew/challenge, and the server-set expiry is 24 hours.
+4. Insert the matching row into `public.stories`. The trigger verifies that the uploaded object exists, the path belongs to the caller, the author is an active member of the selected private challenge, and the server-set expiry is 24 hours.
 5. On metadata insert failure, remove the just-uploaded object through `supabase.storage.from('crew-stories').remove([path])` so no orphaned upload is left behind.
 6. Read only rows allowed by the Stories RLS policy, then fetch each photo with the signed-in user's JWT via `download(path)`, or create a short-lived signed URL from the user's authenticated client. Do not make the bucket public.
 7. Record a view in `public.story_views`; handle the duplicate key as an already-seen event.
@@ -62,7 +62,7 @@ if (uploadError) throw uploadError;
 const { error: insertError } = await supabase.from("stories").insert({
   id: storyId,
   author_id: user.id,
-  challenge_id: challengeId ?? null,
+  challenge_id: challengeId,
   storage_path: path,
   caption,
 });
