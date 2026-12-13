@@ -1,6 +1,6 @@
 -- CheckInCrew v2 — initial Supabase/PostgreSQL schema
 -- Apply only after creating a Supabase project and reviewing the policies with real test accounts.
--- The browser preview does not use this schema yet.
+-- The browser uses Supabase Auth and public.profiles when configured; challenge/story adapters are still local-preview only.
 
 create extension if not exists pgcrypto;
 
@@ -44,7 +44,7 @@ begin
   values (
     new.id,
     profile_display_name,
-    'member_' || substr(replace(new.id::text,'-',''),1,8),
+    'member_' || right(replace(new.id::text,'-',''),8),
     '',
     profile_timezone
   )
