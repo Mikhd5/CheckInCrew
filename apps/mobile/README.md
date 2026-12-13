@@ -23,7 +23,7 @@ This runs React Native inside Expo Go. It is not a standalone signed CheckInCrew
 - Explore: curated challenge ideas, search, category filters, and prefilled challenge creation.
 - Create: validated private challenge form saved to Supabase.
 - Crew: active members, invite-code sharing and redemption, daily Cheers, report and block actions.
-- Stories: camera/library photo capture, image resizing, private Storage upload, signed-media feed, 24-hour expiry display, view records, reactions and Story deletion.
+- Stories: camera/library photo capture, image resizing, private Storage upload, signed-media feed scoped to a selected active private challenge, 24-hour expiry display, view records, reactions, report/block and Story deletion.
 - Profile: account details, profile editing, privacy/block management, sign-out and account deletion entry point.
 
 The Explore catalogue is deliberately editorial and curated; it is not presented as a live popularity ranking. The product keeps private challenges as the default. No sample user scores or fabricated live activity are shown.
@@ -38,6 +38,7 @@ Apply the SQL in this order in Supabase SQL Editor:
 3. `supabase/migrations/20261213_oauth_profile_names.sql`
 4. `supabase/migrations/20261213_account_deletion.sql`
 5. `supabase/migrations/20261213_story_community_feed.sql`
+6. `supabase/migrations/20261213_story_private_challenge_scopes.sql`
 
 Create the private Storage bucket:
 - Name: `crew-stories`
@@ -66,7 +67,7 @@ The following still require configuration and real-device or live-project testin
 - Apply the SQL migrations and verify every RLS policy against the actual Supabase project.
 - Create the private Stories bucket and deploy all three Edge Functions.
 - Configure social-provider credentials and test each provider callback.
-- Test story upload/view/delete with two real accounts and a blocked account.
+- Test Story upload/view/delete with two real accounts in the same private challenge, another account outside that challenge, and a blocked account.
 - Test account deletion, including preservation of challenges shared with other members.
 - Test timezone/DST boundaries and duplicate check-ins on multiple devices.
 - Confirm expired challenges become completed after their final creator-local calendar day; the native Today/detail screens call `complete_expired_challenges` as a safe lifecycle maintenance operation.
