@@ -87,8 +87,54 @@ Deno.serve(async (request: Request) => {
     return json({ error: "Story photos were removed but account cleanup could not continue. Please retry." }, 502, origin);
   }
 
-  // The account-deletion migration changes challenge creator_id to ON DELETE
-  // SET NULL so invited members retain shared challenge history.
+  // Transfer ownership of any surviving shared challenge before the
+  // profile is deleted. This keeps at least one active member able to manage it.
+  const { data: ownedChallenges, error: ownedError } = await admin.from("challenges")
+    .select("id").eq("creator_id", user.id);
+  if (ownedError) {
+    console.error("Could not enumerate owned challenges:", ownedError.message);
+    return json({ error: "Could not prepare shared challenges for account deletion" }, 502, origin);
+  }
+
+  for (const challenge of ownedChallenges ?? []) {
+    const { data: successors, error: successorError } = await admin.from("challenge_members")
+      .select("user_id")
+      .eq("challenge_id", challenge.id)
+      .neq("user_id", user.id)
+      .is("left_at", null)
+      .order("joined_at", { ascending: true })
+      .limit(1);
+    if (successorError) {
+      console.error("Could not find a successor for challenge:", successorError.message);
+      return json({ error: "Could not transfer challenge ownership. The account has not been deleted; please retry." }, 502, origin);
+    }
+
+    const successor = successors?.[0]?.user_id;
+    if (successor) {
+      const { error: challengeError } = await admin.from("challenges")
+        .update({ creator_id: successor }).eq("id", challenge.id);
+      if (challengeError) {
+        console.error("Could not transfer challenge creator:", challengeError.message);
+        return json({ error: "Could not transfer challenge ownership. The account has not been deleted; please retry." }, 502, origin);
+      }
+      const { error: roleError } = await admin.from("challenge_members")
+        .update({ role: "creator" }).eq("challenge_id", challenge.id).eq("user_id", successor);
+      if (roleError) {
+        console.error("Could not promote successor to challenge creator:", roleError.message);
+        return json({ error: "Could not transfer challenge ownership. The account has not been deleted; please retry." }, 502, origin);
+      }
+    } else {
+      // No active crew remains. Keep the challenge record but close it; deleting
+      // it could orphan private Story media owned by former members.
+      const { error: closeError } = await admin.from("challenges")
+        .update({ creator_id: null, status: "ended" }).eq("id", challenge.id);
+      if (closeError) {
+        console.error("Could not close solo challenge:", closeError.message);
+        return json({ error: "Could not close your solo challenges. The account has not been deleted; please retry." }, 502, origin);
+      }
+    }
+  }
+
   const { error: deleteError } = await admin.auth.admin.deleteUser(user.id);
   if (deleteError) {
     console.error("Could not delete Auth user:", deleteError.message);
