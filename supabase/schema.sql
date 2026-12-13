@@ -25,7 +25,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $profile$
 declare
   profile_display_name text;
   profile_timezone text;
@@ -52,7 +52,7 @@ begin
 
   return new;
 end;
-$;
+$profile$;
 
 revoke all on function public.handle_new_auth_user() from public, anon, authenticated;
 
@@ -324,6 +324,9 @@ create policy "profile owner can update"
 on public.profiles for update to authenticated
 using (id = auth.uid())
 with check (id = auth.uid());
+
+-- PostgREST privileges complement the owner-only RLS policies above.
+grant select, insert, update on public.profiles to authenticated;
 
 create policy "members and creator can read private challenges"
 on public.challenges for select to authenticated
