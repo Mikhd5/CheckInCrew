@@ -86,12 +86,79 @@ DO $$ BEGIN
   END;
 END $$;
 
--- Kudos are accepted for active, unblocked members.
+-- Kudos are accepted once per recipient per local day.
 INSERT INTO public.kudos (challenge_id, from_user_id, to_user_id, local_date)
 VALUES ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002',
         '00000000-0000-4000-8000-000000000001', (now() AT TIME ZONE 'America/New_York')::date);
 
--- Once blocked, profile visibility and kudos between the pair are denied.
+-- A private story image is uploaded under the author's own folder before its row is published.
+INSERT INTO storage.objects (bucket_id,name,owner_id,metadata)
+VALUES (
+  'crew-stories',
+  '00000000-0000-4000-8000-000000000002/20000000-0000-4000-8000-000000000001.jpg',
+  '00000000-0000-4000-8000-000000000002',
+  '{"mimetype":"image/jpeg"}'::jsonb
+);
+INSERT INTO public.stories (id,author_id,challenge_id,storage_path,caption)
+VALUES (
+  '20000000-0000-4000-8000-000000000001',
+  '00000000-0000-4000-8000-000000000002',
+  '10000000-0000-4000-8000-000000000001',
+  '00000000-0000-4000-8000-000000000002/20000000-0000-4000-8000-000000000001.jpg',
+  'A little step today'
+);
+
+-- The other active member can see the story and its private media, and can react.
+RESET ROLE;
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', false);
+DO $ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.stories WHERE id='20000000-0000-4000-8000-000000000001') THEN
+    RAISE EXCEPTION 'Crew member cannot read an unexpired story';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM storage.objects WHERE name='00000000-0000-4000-8000-000000000002/20000000-0000-4000-8000-000000000001.jpg') THEN
+    RAISE EXCEPTION 'Crew member cannot read authorized private story media';
+  END IF;
+END $;
+INSERT INTO public.story_views (story_id,viewer_id)
+VALUES ('20000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001');
+INSERT INTO public.story_reactions (story_id,user_id,reaction)
+VALUES ('20000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','heart');
+
+-- An unrelated account cannot read a crew story or its image.
+RESET ROLE;
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000003', false);
+DO $ BEGIN
+  IF EXISTS (SELECT 1 FROM public.stories WHERE id='20000000-0000-4000-8000-000000000001') THEN
+    RAISE EXCEPTION 'Unrelated user can read a private story';
+  END IF;
+  IF EXISTS (SELECT 1 FROM storage.objects WHERE name='00000000-0000-4000-8000-000000000002/20000000-0000-4000-8000-000000000001.jpg') THEN
+    RAISE EXCEPTION 'Unrelated user can read private story media';
+  END IF;
+END $;
+
+-- The global one-cheer-per-recipient rule applies even across separate challenges.
+RESET ROLE;
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', false);
+INSERT INTO public.challenges (id,creator_id,title,daily_action,category,duration_days,invite_code)
+VALUES ('10000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000001','Second QA challenge','Walk ten minutes','Activity',7,'qa-invite-second');
+RESET ROLE;
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', false);
+SELECT public.join_challenge('qa-invite-second');
+DO $ BEGIN
+  BEGIN
+    INSERT INTO public.kudos (challenge_id,from_user_id,to_user_id,local_date)
+    VALUES ('10000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000002',
+            '00000000-0000-4000-8000-000000000001',(now() AT TIME ZONE 'America/New_York')::date);
+    RAISE EXCEPTION 'Expected cross-challenge daily cheer to be rejected';
+  EXCEPTION WHEN unique_violation THEN NULL;
+  END;
+END $;
+
+-- Once blocked, profile, story, story media, and cheer history disappear between the pair.
 INSERT INTO public.user_blocks (blocker_id, blocked_id)
 VALUES ('00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000001');
 DO $$
@@ -99,6 +166,15 @@ DECLARE denied boolean := false;
 BEGIN
   IF EXISTS (SELECT 1 FROM public.profiles WHERE id = '00000000-0000-4000-8000-000000000001') THEN
     RAISE EXCEPTION 'Blocked profile remains visible';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.stories WHERE id='20000000-0000-4000-8000-000000000001') THEN
+    RAISE EXCEPTION 'Blocked member story remains visible in feed';
+  END IF;
+  IF EXISTS (SELECT 1 FROM storage.objects WHERE name='00000000-0000-4000-8000-000000000002/20000000-0000-4000-8000-000000000001.jpg') THEN
+    RAISE EXCEPTION 'Blocked member story media remains visible';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.kudos WHERE from_user_id='00000000-0000-4000-8000-000000000002' AND to_user_id='00000000-0000-4000-8000-000000000001') THEN
+    RAISE EXCEPTION 'Blocked cheer history remains visible';
   END IF;
   BEGIN
     INSERT INTO public.kudos (challenge_id, from_user_id, to_user_id, local_date)
