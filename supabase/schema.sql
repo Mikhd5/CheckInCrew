@@ -426,6 +426,12 @@ as $$
       and (
         s.author_id = auth.uid()
         or (
+          not exists (
+            select 1 from public.user_blocks b
+            where (b.blocker_id = auth.uid() and b.blocked_id = s.author_id)
+               or (b.blocker_id = s.author_id and b.blocked_id = auth.uid())
+          )
+          and (
           case
             when s.challenge_id is not null then exists (
               select 1
@@ -440,10 +446,11 @@ as $$
             )
             else public.shares_active_challenge(s.author_id)
           end
+          )
         )
       )
   );
-$$;
+$;
 
 revoke all on function public.can_view_story(uuid) from public;
 grant execute on function public.can_view_story(uuid) to authenticated;
@@ -683,3 +690,33 @@ using (
        or (b.blocker_id = kudos.from_user_id and b.blocked_id = auth.uid())
   )
 );
+
+
+-- Run from a scheduled trusted server task (for example, Supabase Cron).
+-- Metadata expiry alone hides media immediately; this removes expired objects and rows.
+create or replace function public.cleanup_expired_stories()
+returns integer
+language plpgsql security definer
+set search_path = pg_catalog, public, storage, pg_temp
+as $$
+declare
+  removed_count integer;
+begin
+  with expired as (
+    delete from public.stories
+    where expires_at <= now()
+    returning storage_path
+  )
+  delete from storage.objects o
+  using expired e
+  where o.bucket_id = 'crew-stories'
+    and o.name = e.storage_path;
+
+  get diagnostics removed_count = row_count;
+  return removed_count;
+end;
+$$;
+
+revoke all on function public.cleanup_expired_stories() from public;
+revoke all on function public.cleanup_expired_stories() from authenticated;
+grant execute on function public.cleanup_expired_stories() to service_role;
