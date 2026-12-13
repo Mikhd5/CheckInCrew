@@ -445,7 +445,7 @@
     const now=Date.now();
     state.stories=[
       {id:'sample-story-mia',authorId:'mia',photo:photos.Activity,caption:'A little movement, a little sunshine. ☀️',captionUk:'Трохи руху та сонця. ☀️',challengeId:'move-20',createdAt:now-42*60*1000,demo:true},
-      {id:'sample-story-sam',authorId:'sam',photo:photos.Wellness,caption:'Small steps still move you forward. 💧',captionUk:'Навіть маленькі кроки ведуть уперед. 💧',challengeId:'water-6',createdAt:now-2*60*60*1000,demo:true}
+      {id:'sample-story-sam',authorId:'sam',photo:photos.Crew,caption:'Small steps still move you forward. 💧',captionUk:'Навіть маленькі кроки ведуть уперед. 💧',challengeId:'water-6',createdAt:now-2*60*60*1000,demo:true}
     ];
     state.storyDemoSeeded=true;
     persist();
@@ -799,7 +799,16 @@
     frame.className='story-avatar';
     const image=document.createElement('img');
     image.alt='';
-    image.loading='lazy';
+    image.loading='eager';
+    const showImageFallback=function () {
+      if (!image.isConnected || frame.querySelector('.story-avatar-fallback')) return;
+      image.remove();
+      const fallback=document.createElement('span');
+      fallback.className='story-avatar-fallback';
+      fallback.textContent=initials(person.name);
+      frame.appendChild(fallback);
+    };
+    image.addEventListener('error',showImageFallback,{once:true});
     frame.appendChild(image);
     if (group.items.length>1) {
       const count=document.createElement('span');
@@ -813,7 +822,8 @@
     wrapper.appendChild(button);
     storyPhotoUrl(group.items[group.items.length-1]).then(function (url) {
       if (url && image.isConnected) image.src=url;
-    }).catch(function () {});
+      else showImageFallback();
+    }).catch(showImageFallback);
     if (own) {
       const add=document.createElement('button');
       add.type='button';
@@ -1550,7 +1560,7 @@
     if(tabs)tabs.hidden=!configured||Boolean(authUser)||authMode==='recovery'||authMode==='update-password';
     if(socialLogin){
       socialLogin.hidden=!configured||Boolean(authUser)||authMode==='recovery'||authMode==='update-password';
-      $('#authSocialLogin [data-action^="auth-oauth-"]').forEach(function(button){button.disabled=authBusy;});
+      $$('#authSocialLogin [data-action^="auth-oauth-"]').forEach(function(button){button.disabled=authBusy;});
     }
     const nameField=$('#authNameField');
     const passwordField=$('#authPasswordField');
@@ -1634,7 +1644,7 @@
       return;
     }
     if(authBusy)return;
-    const buttons=$('#authSocialLogin [data-action^="auth-oauth-"]');
+    const buttons=$$('#authSocialLogin [data-action^="auth-oauth-"]');
     authBusy=true;
     buttons.forEach(function(button){button.disabled=true;});
     setAuthMessage('');
