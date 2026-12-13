@@ -311,7 +311,28 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.version===2 && parsed.user && Array.isArray(parsed.challenges) && Array.isArray(parsed.checkins)) return parsed;
+        if (parsed && parsed.version===2 && parsed.user && Array.isArray(parsed.challenges) && Array.isArray(parsed.checkins)) {
+          parsed.settings=parsed.settings || {};
+          parsed.settings.language=parsed.settings.language==='uk'?'uk':'en';
+          parsed.settings.theme=['midnight','aurora','daylight'].includes(parsed.settings.theme)?parsed.settings.theme:'midnight';
+          parsed.settings.reduceMotion=Boolean(parsed.settings.reduceMotion);
+          parsed.settings.visibility=parsed.settings.visibility || 'private';
+          parsed.settings.preferences=Object.assign({dailyNudge:false,crewUpdates:true},parsed.settings.preferences || {});
+          parsed.settings.notificationsRead=Boolean(parsed.settings.notificationsRead);
+          parsed.settings.onboardingSeen=Boolean(parsed.settings.onboardingSeen);
+          parsed.user.bio=parsed.user.bio || '';
+          parsed.user.timezone=parsed.user.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+          parsed.challenges=parsed.challenges.map(function(item){
+            item.memberIds=Array.isArray(item.memberIds)?item.memberIds:[];
+            item.isJoined=Boolean(item.isJoined);
+            return item;
+          });
+          parsed.blockedUsers=Array.isArray(parsed.blockedUsers)?parsed.blockedUsers:[];
+          parsed.kudos=Array.isArray(parsed.kudos)?parsed.kudos:[];
+          parsed.reports=Array.isArray(parsed.reports)?parsed.reports:[];
+          parsed.activities=Array.isArray(parsed.activities)?parsed.activities:[];
+          return parsed;
+        }
       }
     } catch (error) { console.warn('CheckInCrew local data could not be read.', error); }
     return seedState();
@@ -1028,11 +1049,26 @@
     }
   }
   function init() {
-    applyPreferences();
+    // Bind navigation and actions first: a rendering error must never leave the app inert.
     bindEvents();
-    render();
-    showPage(location.hash.replace('#','') || 'today',false);
-    if(!state.settings.onboardingSeen) window.setTimeout(function(){openDialog('welcomeDialog');},450);
+    try {
+      render();
+      showPage(location.hash.replace('#','') || 'today',false);
+      if(!state.settings.onboardingSeen) window.setTimeout(function(){openDialog('welcomeDialog');},450);
+    } catch (error) {
+      console.error('CheckInCrew could not finish rendering. Navigation remains available.',error);
+      const region=$('#toastRegion');
+      if(region) {
+        const notice=document.createElement('div');
+        notice.className='toast';
+        notice.setAttribute('role','alert');
+        notice.textContent=state.settings.language==='uk'
+          ? 'Не вдалося завантажити частину даних. Перейди в інший розділ або онови сторінку.'
+          : 'Some content could not load. You can still navigate or refresh the page.';
+        region.appendChild(notice);
+      }
+      showPage(location.hash.replace('#','') || 'today',false);
+    }
     initServiceWorker();
   }
 
