@@ -2141,6 +2141,28 @@
   }
 
   function bindEvents() {
+    // Handle Story avatar taps at the rail itself. This keeps iOS Safari
+    // activation independent from the document-wide delegated action handler.
+    const storiesRail=$('#storiesRail');
+    if (storiesRail) {
+      storiesRail.addEventListener('click',function(event){
+        const bubble=event.target.closest('.story-bubble[data-action="view-story"]');
+        if (!bubble || !storiesRail.contains(bubble)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const authorId=bubble.dataset.id;
+        if (!authorId) {
+          toast(state.settings.language==='uk'?'Не вдалося визначити автора історії.':'Could not identify this Story author.','warning');
+          return;
+        }
+        try {
+          openStoryForUser(authorId);
+        } catch (error) {
+          console.error('Could not open CheckInCrew Story.',error);
+          toast(state.settings.language==='uk'?'Не вдалося відкрити історію. Спробуй ще раз.':'Could not open this Story. Please try again.','warning');
+        }
+      });
+    }
     document.addEventListener('submit',function(event){
       if(event.target && event.target.id==='profileEditForm') saveProfile(event);
       if(event.target && event.target.id==='editChallengeForm') saveChallengeEdit(event);
