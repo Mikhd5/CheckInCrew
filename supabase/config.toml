@@ -1,0 +1,6 @@
+[functions.cleanup-expired-stories]
+# This endpoint authenticates with its own CRON_SECRET header.
+# Never expose the service-role key to the browser.
+verify_jwt = false
+
+# delete-story keeps the default JWT verification enabled.
