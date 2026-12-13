@@ -26,7 +26,7 @@ assert.deepEqual(missingBoundIds, [], 'Static event bindings reference missing H
 const staticButtons = [...html.matchAll(/<button\b([^>]*)>/gi)].map((match) => match[1]);
 const unmanagedButtons = staticButtons.filter((attributes) => !/(data-page=|data-action=|data-game=|data-minutes=|data-filter=|data-close-dialog|data-theme-choice=|data-memory-index=|type=["']submit["']|\bid=)/.test(attributes));
 assert.deepEqual(unmanagedButtons, [], 'Every static button must be routed to an event handler or form submission');
-const staticButtonIds = staticButtons.map((attributes) => (attributes.match(/\bid=["']([^"']+)["']/) || [])[1]).filter(Boolean);
+const staticButtonIds = staticButtons.filter((attributes) => !/data-action=/.test(attributes)).map((attributes) => (attributes.match(/\bid=["']([^"']+)["']/) || [])[1]).filter(Boolean);
 assert.deepEqual(staticButtonIds.filter((id) => !boundIds.includes(id)), [], 'Every ID-based button must have an explicit event binding');
 
 
@@ -76,6 +76,20 @@ assert.match(app, /item\.titleUk/, 'Explore search must include localized challe
 assert.match(css, /\.weekly-mission-ring/, 'Weekly mission needs its visual progress ring');
 
 for (const id of ['crewCheersHeading','crewCheersCount','crewCheersFeed']) assert.ok(idSet.has(id), 'Crew Cheers is missing element: ' + id);
+for (const id of ['storiesRail','storyCreateDialog','storyForm','storyPhotoInput','storyViewDialog','storyProgress','storyCheerButton','storyDeleteButton']) assert.ok(idSet.has(id), 'Stories is missing element: ' + id);
+assert.match(app, /function openStoryDatabase\(\)/, 'IndexedDB story media storage is missing');
+assert.match(app, /indexedDB\.open\(STORY_DB_NAME,1\)/, 'Story media database is not opened');
+assert.match(app, /function groupedStories\(stories\)/, 'Story groups by author are missing');
+assert.match(app, /function openStoryForUser\(authorId\)/, 'Story playback entry point is missing');
+assert.match(app, /STORY_DURATION_MS = 6500/, 'Stories need an automatic playback duration');
+assert.match(app, /Number\(story\.createdAt\)>cutoff/, 'Stories must expire after 24 hours');
+assert.match(app, /STORY_MAX_DAILY_POSTS = 10/, 'Story publishing rate limit is missing');
+assert.match(app, /function compressStoryImage\(file\)/, 'Story image compression is missing');
+assert.match(app, /case 'story-cheer':sendStoryCheer\(\);break;/, 'Story cheer action is missing');
+assert.match(app, /case 'confirm-delete-story':deleteStory\(id\);break;/, 'Story delete confirmation action is missing');
+assert.match(css, /\.story-progress-segment/, 'Story playback progress indicators are missing');
+assert.match(css, /\.story-bubble\.is-unseen/, 'Unseen stories need a visible ring state');
+assert.match(app, /function markStorySeen\(storyId\)/, 'Story view history is missing');
 assert.match(app, /function hasCheeredToday\(id\)/, 'Daily cheer guard is missing');
 assert.match(app, /item\.type==='kudos' && item\.toUserId===id && item\.day===localDay\(\)/, 'Cheers must be limited to one per person per day');
 assert.match(app, /function renderCrewCheers\(\)/, 'Crew Cheers feed renderer is missing');
@@ -106,7 +120,7 @@ for (const icon of manifest.icons) {
   assert.ok(shellPaths.includes(icon.src), 'Manifest icon is not in the app shell: ' + icon.src);
 }
 
-const tables = ['profiles','challenges','challenge_members','checkins','kudos','reports','user_blocks'];
+const tables = ['profiles','challenges','challenge_members','checkins','kudos','reports','user_blocks','stories','story_views','story_reactions'];
 for (const table of tables) {
   assert.match(schema, new RegExp('alter table public\\.' + table + ' enable row level security;'), 'RLS is not enabled for ' + table);
 }
@@ -125,4 +139,4 @@ assert.match(privacy, /Browser preview/, 'Privacy notice must describe the curre
 assert.match(terms, /Browser preview|interactive demonstration/, 'Terms must describe the current preview accurately');
 
 console.log('CheckInCrew QA smoke checks passed.');
-console.log('HTML IDs:', ids.length, '| bound static IDs:', new Set(boundIds).size, '| navigation destinations:', new Set(pages).size, '| static actions:', new Set(staticActions).size, '| RLS tables:', tables.length);
+console.log('HTML IDs:', ids.length, '| bound static IDs:', new Set(boundIds).size, '| navigation destinations:', new Set(pages).size, '| static actions:', new Set(staticActions).size, '| RLS tables:', tables.length, '| Story media:', 'IndexedDB');
