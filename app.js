@@ -828,7 +828,7 @@
   function showCheckinCelebration(challenge) {
     const streak=currentStreak(challenge.id);
     const progress=progressFor(challenge);
-    const nextMilestone=[3,7,14,30].find(function(value){return value>streak;}) || 30;
+    const nextMilestone=[3,7,14,30,60,100].find(function(value){return value>streak;}) || (streak+10);
     const title=streak>=7?t('weekStreakTitle'):(streak>=3?t('threeDayStreakTitle'):t('checkinCelebrationTitle'));
     const sub=streak>=3
       ? (state.settings.language==='uk'?'Твоя регулярність — це результат маленьких рішень. Продовжуй у власному темпі.':'Your consistency is made of small decisions. Keep moving at your own pace.')
