@@ -935,3 +935,17 @@ body[data-theme="daylight"] .cheer-empty{background:#faf8ff}
 .story-source-actions .button{justify-content:center;min-height:44px;padding:10px 12px;font-size:10px}
 .story-source-actions svg{width:15px;height:15px}
 @media(max-width:390px){.story-source-actions{grid-template-columns:1fr}.story-source-actions .button{width:100%}}
+
+
+/* 2.10 — story reactions and share-after-check-in loop */
+.story-reaction-bar{display:flex;align-items:center;gap:7px;margin-top:12px}
+.story-reaction-bar[hidden]{display:none}
+.story-reaction-button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:42px;height:36px;padding:0 9px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(18,14,29,.46);color:white;backdrop-filter:blur(8px);transition:transform .16s ease,background .16s ease,border-color .16s ease}
+.story-reaction-button span{font-size:17px;line-height:1}
+.story-reaction-button small{min-width:0;font-size:9px;font-weight:850}
+.story-reaction-button.is-selected{border-color:rgba(207,187,255,.8);background:rgba(137,105,235,.68);transform:translateY(-1px)}
+.story-reaction-button:focus-visible{outline:2px solid white;outline-offset:3px}
+.celebration-share-action{margin:0 0 11px}
+.celebration-share-action .button{min-height:43px;justify-content:center}
+.celebration-share-action svg{width:16px;height:16px}
+@media(max-width:420px){.story-reaction-bar{gap:5px}.story-reaction-button{min-width:38px;height:34px;padding:0 7px}.story-view-actions{flex-wrap:wrap}}
