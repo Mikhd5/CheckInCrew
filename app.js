@@ -154,7 +154,11 @@
     'demoInvite':'Це демопосилання. Реальні запрошення між різними пристроями запрацюють після підключення сервера.',
     'demoReset':'Демо повернено до початкового стану.','checkinCrew':'CheckInCrew',
     'weeklyMissionFresh':'Твій тиждень починається тут. Одна маленька відмітка — і ритм уже запущено.',
-    'storiesEyebrow':'СПРАВЖНІ МОМЕНТИ, СПІЛЬНИЙ ПРОГРЕС','storiesTitle':'Історії команди','stories24h':'24 ГОДИНИ','addStory':'Твоя історія','storyMoment':'ПОДІЛИСЯ МОМЕНТОМ','createStory':'Створи історію','storyCreateCopy':'Збережи маленьку перемогу з одного зі своїх челенджів.','choosePhoto':'Обрати фото','storyPhotoHint':'Фото сьогоднішнього моменту · JPG, PNG або WEBP','storyCaption':'Додай підпис','linkChallenge':'Пов’язати з челенджем','storyExpiryHint':'Історія зникне через 24 години. У демо вона зберігається на цьому пристрої.','publishStory':'Опублікувати історію','storyShared':'Історію опубліковано!','storyPhotoRequired':'Спочатку обери фото.','storyExpired':'Історії зникають через 24 години.','storyJustNow':'Щойно',
+    'storiesEyebrow':'СПРАВЖНІ МОМЕНТИ, СПІЛЬНИЙ ПРОГРЕС','storiesTitle':'Історії команди','stories24h':'24 ГОДИНИ','addStory':'Твоя історія',
+    'storyLimit':'Можна публікувати до 10 історій за 24 години.','storyStorageError':'Не вдалося зберегти фото на цьому пристрої. Спробуй ще раз.',
+    'storyFileTooLarge':'Фото завелике. Максимальний розмір — 15 МБ.','storyImageOnly':'Обери фото у форматі JPG, PNG або WebP.',
+    'storyDeleteConfirm':'Цю історію буде видалено назавжди. Продовжити?','deleteStory':'Видалити історію','storyDeleted':'Історію видалено.',
+    'storyOf':'ІСТОРІЯ','storyNoPhoto':'Фото недоступне. Можливо, його вже видалено.','storyMoment':'ПОДІЛИСЯ МОМЕНТОМ','createStory':'Створи історію','storyCreateCopy':'Збережи маленьку перемогу з одного зі своїх челенджів.','choosePhoto':'Обрати фото','storyPhotoHint':'Фото сьогоднішнього моменту · JPG, PNG або WEBP','storyCaption':'Додай підпис','linkChallenge':'Пов’язати з челенджем','storyExpiryHint':'Історія зникне через 24 години. У демо вона зберігається на цьому пристрої.','publishStory':'Опублікувати історію','storyShared':'Історію опубліковано!','storyPhotoRequired':'Спочатку обери фото.','storyExpired':'Історії зникають через 24 години.','storyJustNow':'Щойно',
     'cheersTitle':'Стіна підтримки','cheersEyebrow':'МАЛЕНЬКІ ЖЕСТИ, ВЕЛИКА ПІДТРИМКА',
     'cheersEmpty':'Тут скоро з’явиться підтримка','cheersEmptyCopy':'Надішли перше підбадьорення комусь зі своєї команди.',
     'youCheered':'Ти підтримав','cheerSentToday':'Підтримку вже надіслано сьогодні','cheerSentShort':'Надіслано',
@@ -282,7 +286,11 @@
     savedOnDevice:'Saved on this device.', resetPreview:'Reset demo data', privateByDefault:'Private by default',
     popular:'Popular', shortest:'Shortest', longest:'Longest',
     weeklyMissionFresh:'Your week starts here. One small check-in is all it takes to begin your rhythm.',
-    storiesEyebrow:'REAL MOMENTS, SHARED PROGRESS', storiesTitle:'Crew stories', stories24h:'24 HOURS', addStory:'Your story', storyMoment:'SHARE A MOMENT', createStory:'Create a story', storyCreateCopy:'Capture a little win from one of your challenges.', choosePhoto:'Choose a photo', storyPhotoHint:'A photo from your day · JPG, PNG or WEBP', storyCaption:'Add a caption', linkChallenge:'Link a challenge', storyExpiryHint:'Your story disappears after 24 hours. In this preview it is saved on this device.', publishStory:'Share story', storyShared:'Story published!', storyPhotoRequired:'Choose a photo first.', storyExpired:'Stories disappear after 24 hours.', storyJustNow:'Just now',
+    storiesEyebrow:'REAL MOMENTS, SHARED PROGRESS', storiesTitle:'Crew stories', stories24h:'24 HOURS', addStory:'Your story',
+    storyLimit:'You can post up to 10 stories in 24 hours.', storyStorageError:'Could not save this photo on your device. Please try again.',
+    storyFileTooLarge:'This photo is too large. Maximum size is 15 MB.', storyImageOnly:'Choose a JPG, PNG or WebP photo.',
+    storyDeleteConfirm:'This story will be permanently deleted. Continue?', deleteStory:'Delete story', storyDeleted:'Story deleted.',
+    storyOf:'STORY', storyNoPhoto:'This photo is unavailable. It may have been deleted.', storyMoment:'SHARE A MOMENT', createStory:'Create a story', storyCreateCopy:'Capture a little win from one of your challenges.', choosePhoto:'Choose a photo', storyPhotoHint:'A photo from your day · JPG, PNG or WEBP', storyCaption:'Add a caption', linkChallenge:'Link a challenge', storyExpiryHint:'Your story disappears after 24 hours. In this preview it is saved on this device.', publishStory:'Share story', storyShared:'Story published!', storyPhotoRequired:'Choose a photo first.', storyExpired:'Stories disappear after 24 hours.', storyJustNow:'Just now',
     cheersTitle:'Crew cheers', cheersEyebrow:'SMALL GESTURES, BIG SUPPORT',
     cheersEmpty:'Your wall is ready for its first cheer', cheersEmptyCopy:'Send someone in your crew a little encouragement to get things started.',
     youCheered:'You cheered', cheerSentToday:'You already sent encouragement today', cheerSentShort:'Sent',
@@ -362,6 +370,7 @@
           });
           parsed.blockedUsers=Array.isArray(parsed.blockedUsers)?parsed.blockedUsers:[];
           parsed.stories=Array.isArray(parsed.stories)?parsed.stories:[];
+          parsed.storyViews=Array.isArray(parsed.storyViews)?parsed.storyViews:[];
           parsed.kudos=Array.isArray(parsed.kudos)?parsed.kudos:[];
           parsed.reports=Array.isArray(parsed.reports)?parsed.reports:[];
           parsed.activities=Array.isArray(parsed.activities)?parsed.activities:[];
@@ -373,6 +382,7 @@
   }
   let state = loadState();
   state.stories=Array.isArray(state.stories)?state.stories:[];
+  state.storyViews=Array.isArray(state.storyViews)?state.storyViews:[];
   function persist() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     catch (error) { toast('Storage is full. Export or clear old browser data.', 'warning'); }
@@ -388,6 +398,18 @@
   let memoryState = null;
   let installPrompt = null;
   let toastTimer = null;
+  let storyDbPromise = null;
+  let storyPlaybackTimer = null;
+  let storyPlaybackList = [];
+  let currentStoryIndex = 0;
+  let storyDraftPreviewUrl = null;
+  let pendingDeleteStoryId = null;
+  const storyObjectUrls = new Map();
+  const STORY_DB_NAME = 'checkincrew-media-v1';
+  const STORY_DB_STORE = 'photos';
+  const STORY_DURATION_MS = 6500;
+  const STORY_MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+  const STORY_MAX_DAILY_POSTS = 10;
 
   function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (char) {
@@ -562,31 +584,334 @@
       '<div class="challenge-progress"><div class="progress-line"><span>' + totalChecks(challenge.id) + ' / ' + challenge.duration + ' ' + t('check-ins') + '</span><strong>' + progress + '%</strong></div><div class="progress-track"><div class="progress-fill" style="width:' + progress + '%"></div></div></div></div>' +
       '<div class="challenge-side"><div class="challenge-days"><strong>' + streak + '</strong><small>' + t('day streak') + '</small></div><div class="challenge-actions"><button class="checkin-button ' + (checked?'done':'') + '" type="button" data-action="checkin" data-id="' + escapeHtml(challenge.id) + '" ' + (checked?'disabled':'') + '>' + iconUse('i-check') + '<span>' + (checked?t('checkedIn'):t('checkIn')) + '</span></button><button class="details-button" type="button" data-action="details" data-id="' + escapeHtml(challenge.id) + '">' + t('details') + ' ↗</button></div></div></article>';
   }
+
+  function openStoryDatabase() {
+    if (!window.indexedDB) return Promise.reject(new Error('IndexedDB is unavailable'));
+    if (!storyDbPromise) {
+      storyDbPromise = new Promise(function (resolve,reject) {
+        const request=window.indexedDB.open(STORY_DB_NAME,1);
+        request.onupgradeneeded=function () {
+          const db=request.result;
+          if (!db.objectStoreNames.contains(STORY_DB_STORE)) db.createObjectStore(STORY_DB_STORE,{keyPath:'id'});
+        };
+        request.onsuccess=function () { resolve(request.result); };
+        request.onerror=function () { reject(request.error || new Error('Could not open story media database')); };
+        request.onblocked=function () { reject(new Error('Story media database is blocked')); };
+      });
+    }
+    return storyDbPromise;
+  }
+  function saveStoryPhoto(id,blob) {
+    return openStoryDatabase().then(function (db) {
+      return new Promise(function (resolve,reject) {
+        const transaction=db.transaction(STORY_DB_STORE,'readwrite');
+        transaction.objectStore(STORY_DB_STORE).put({id:id,blob:blob,updatedAt:Date.now()});
+        transaction.oncomplete=function () { resolve(); };
+        transaction.onerror=function () { reject(transaction.error || new Error('Could not store photo')); };
+        transaction.onabort=function () { reject(transaction.error || new Error('Photo storage was aborted')); };
+      });
+    });
+  }
+  function readStoryPhoto(id) {
+    return openStoryDatabase().then(function (db) {
+      return new Promise(function (resolve,reject) {
+        const transaction=db.transaction(STORY_DB_STORE,'readonly');
+        const request=transaction.objectStore(STORY_DB_STORE).get(id);
+        request.onsuccess=function () { resolve(request.result ? request.result.blob : null); };
+        request.onerror=function () { reject(request.error || new Error('Could not read photo')); };
+      });
+    });
+  }
+  function deleteStoryPhoto(id) {
+    if (!id) return Promise.resolve();
+    const url=storyObjectUrls.get(id);
+    if (url) { URL.revokeObjectURL(url); storyObjectUrls.delete(id); }
+    return openStoryDatabase().then(function (db) {
+      return new Promise(function (resolve,reject) {
+        const transaction=db.transaction(STORY_DB_STORE,'readwrite');
+        transaction.objectStore(STORY_DB_STORE).delete(id);
+        transaction.oncomplete=function () { resolve(); };
+        transaction.onerror=function () { reject(transaction.error || new Error('Could not delete photo')); };
+      });
+    }).catch(function () {});
+  }
+  function clearStoryMedia() {
+    storyObjectUrls.forEach(function (url) { URL.revokeObjectURL(url); });
+    storyObjectUrls.clear();
+    return openStoryDatabase().then(function (db) {
+      return new Promise(function (resolve,reject) {
+        const transaction=db.transaction(STORY_DB_STORE,'readwrite');
+        transaction.objectStore(STORY_DB_STORE).clear();
+        transaction.oncomplete=function () { resolve(); };
+        transaction.onerror=function () { reject(transaction.error || new Error('Could not clear story media')); };
+      });
+    }).catch(function () {});
+  }
+  async function storyPhotoUrl(story) {
+    if (story.photo) return story.photo;
+    const key=story.photoKey || story.id;
+    if (storyObjectUrls.has(key)) return storyObjectUrls.get(key);
+    const blob=await readStoryPhoto(key);
+    if (!blob) return null;
+    const url=URL.createObjectURL(blob);
+    storyObjectUrls.set(key,url);
+    return url;
+  }
+  async function migrateLegacyStoryPhotos() {
+    let changed=false;
+    for (const story of state.stories) {
+      if (!story.photo || !story.photo.startsWith('data:image/')) continue;
+      try {
+        const response=await fetch(story.photo);
+        const blob=await response.blob();
+        await saveStoryPhoto(story.id,blob);
+        story.photoKey=story.id;
+        delete story.photo;
+        changed=true;
+      } catch (error) {
+        console.warn('A legacy story photo could not be migrated.',error);
+      }
+    }
+    if (changed) persist();
+  }
   function activeStories() {
     const cutoff=Date.now()-24*60*60*1000;
-    state.stories=state.stories.filter(function(story){return Number(story.createdAt)>cutoff && (story.authorId==='me' || !state.blockedUsers.includes(story.authorId));});
-    return state.stories.slice().sort(function(a,b){return Number(a.createdAt)-Number(b.createdAt);});
+    const active=state.stories.filter(function (story) {
+      return Number(story.createdAt)>cutoff && (story.authorId==='me' || !state.blockedUsers.includes(story.authorId));
+    });
+    const removed=state.stories.filter(function (story) { return !active.includes(story); });
+    if (removed.length) {
+      state.stories=active;
+      const activeIds=new Set(active.map(function (story) { return story.id; }));
+      state.storyViews=state.storyViews.filter(function (view) { return activeIds.has(view.storyId); });
+      removed.forEach(function (story) { deleteStoryPhoto(story.photoKey || story.id); });
+      persist();
+    }
+    return active.slice().sort(function (a,b) { return Number(a.createdAt)-Number(b.createdAt); });
+  }
+  function groupedStories(stories) {
+    const byAuthor=new Map();
+    stories.forEach(function (story) {
+      if (!byAuthor.has(story.authorId)) byAuthor.set(story.authorId,[]);
+      byAuthor.get(story.authorId).push(story);
+    });
+    return Array.from(byAuthor.entries()).map(function (entry) {
+      return {authorId:entry[0],items:entry[1].sort(function (a,b) { return Number(a.createdAt)-Number(b.createdAt); })};
+    }).sort(function (a,b) {
+      if (a.authorId==='me') return -1;
+      if (b.authorId==='me') return 1;
+      return Number(b.items[b.items.length-1].createdAt)-Number(a.items[a.items.length-1].createdAt);
+    });
+  }
+  function groupHasUnseen(group) {
+    const seen=new Set(state.storyViews.map(function (view) { return view.storyId; }));
+    return group.items.some(function (story) { return !seen.has(story.id); });
+  }
+  function makeStoryBubble(group) {
+    const person=group.authorId==='me'?{name:state.user.name}:getMember(group.authorId);
+    const own=group.authorId==='me';
+    const wrapper=document.createElement('div');
+    wrapper.className='story-group';
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='story-bubble '+(groupHasUnseen(group)?'is-unseen':'is-seen');
+    button.dataset.action='view-story';
+    button.dataset.id=group.authorId;
+    button.setAttribute('aria-label',(own?t('addStory'):person.name)+', '+group.items.length+' '+t('storyOf').toLowerCase());
+    const frame=document.createElement('span');
+    frame.className='story-avatar';
+    const image=document.createElement('img');
+    image.alt='';
+    image.loading='lazy';
+    frame.appendChild(image);
+    if (group.items.length>1) {
+      const count=document.createElement('span');
+      count.className='story-bubble-count';
+      count.textContent=String(group.items.length);
+      frame.appendChild(count);
+    }
+    const label=document.createElement('span');
+    label.textContent=own?t('addStory'):person.name.split(' ')[0];
+    button.append(frame,label);
+    wrapper.appendChild(button);
+    storyPhotoUrl(group.items[group.items.length-1]).then(function (url) {
+      if (url && image.isConnected) image.src=url;
+    }).catch(function () {});
+    if (own) {
+      const add=document.createElement('button');
+      add.type='button';
+      add.className='story-add-mini';
+      add.dataset.action='new-story';
+      add.setAttribute('aria-label',t('createStory'));
+      add.innerHTML=iconUse('i-plus');
+      wrapper.appendChild(add);
+    }
+    return wrapper;
   }
   function renderStoryRail() {
-    const rail=$('#storiesRail'); if(!rail)return;
-    const stories=activeStories(),own=stories.find(function(story){return story.authorId==='me';});
-    const add='<button class="story-bubble story-add" type="button" data-action="new-story"><span class="story-avatar"><svg><use href="#i-plus"/></svg></span><span>'+t('addStory')+'</span></button>';
-    const mine=own?'<button class="story-bubble has-story" type="button" data-action="view-story" data-id="'+escapeHtml(own.id)+'"><span class="story-avatar"><img src="'+own.photo+'" alt=""></span><span>'+escapeHtml(state.user.name.split(' ')[0])+'</span></button>':'';
-    const others=stories.filter(function(story){return story.authorId!=='me';}).map(function(story){const person=getMember(story.authorId);return '<button class="story-bubble has-story" type="button" data-action="view-story" data-id="'+escapeHtml(story.id)+'"><span class="story-avatar"><img src="'+story.photo+'" alt=""></span><span>'+escapeHtml(person.name.split(' ')[0])+'</span></button>';}).join('');
-    rail.innerHTML=add+mine+others;
-    const select=$('#storyChallengeInput');if(select){const value=select.value;select.innerHTML='<option value="">'+(state.settings.language==='uk'?'Просто момент':'Just a moment')+'</option>'+state.challenges.filter(function(ch){return ch.isJoined&&!ch.ended;}).map(function(ch){return '<option value="'+escapeHtml(ch.id)+'">'+escapeHtml(challengeText(ch,'title'))+'</option>';}).join('');select.value=value;}
+    const rail=$('#storiesRail');
+    if (!rail) return;
+    const groups=groupedStories(activeStories());
+    rail.replaceChildren();
+    const own=groups.find(function (group) { return group.authorId==='me'; });
+    if (own) rail.appendChild(makeStoryBubble(own));
+    else {
+      const add=document.createElement('button');
+      add.type='button';
+      add.className='story-bubble story-add';
+      add.dataset.action='new-story';
+      add.innerHTML='<span class="story-avatar">'+iconUse('i-plus')+'</span><span>'+escapeHtml(t('addStory'))+'</span>';
+      rail.appendChild(add);
+    }
+    groups.filter(function (group) { return group.authorId!=='me'; }).forEach(function (group) {
+      rail.appendChild(makeStoryBubble(group));
+    });
+    const select=$('#storyChallengeInput');
+    if (select) {
+      const value=select.value;
+      select.innerHTML='<option value="">'+(state.settings.language==='uk'?'Просто момент':'Just a moment')+'</option>'+state.challenges.filter(function (ch) { return ch.isJoined&&!ch.ended; }).map(function (ch) { return '<option value="'+escapeHtml(ch.id)+'">'+escapeHtml(challengeText(ch,'title'))+'</option>'; }).join('');
+      select.value=value;
+    }
   }
   function openStoryCreator() {
-    $('#storyForm').reset();$('#storyPhotoPreview').hidden=true;$('#storyPhotoPreview').removeAttribute('src');$('#storyUploadLabel').textContent=t('choosePhoto');$('#publishStoryButton').disabled=true;renderStoryRail();openDialog('storyCreateDialog');
+    const todayPosts=state.stories.filter(function (story) { return story.authorId==='me' && Number(story.createdAt)>Date.now()-24*60*60*1000; }).length;
+    if (todayPosts>=STORY_MAX_DAILY_POSTS) return toast(t('storyLimit'),'warning');
+    $('#storyForm').reset();
+    $('#storyPhotoPreview').hidden=true;
+    $('#storyPhotoPreview').removeAttribute('src');
+    $('#storyUploadLabel').textContent=t('choosePhoto');
+    $('#publishStoryButton').disabled=true;
+    if (storyDraftPreviewUrl) { URL.revokeObjectURL(storyDraftPreviewUrl); storyDraftPreviewUrl=null; }
+    renderStoryRail();
+    openDialog('storyCreateDialog');
   }
-  function viewStory(id) {
-    const story=activeStories().find(function(item){return item.id===id;});if(!story)return toast(t('storyExpired'));
+  function markStorySeen(storyId) {
+    if (!state.storyViews.some(function (view) { return view.storyId===storyId; })) {
+      state.storyViews.push({storyId:storyId,viewedAt:Date.now()});
+      state.storyViews=state.storyViews.slice(-500);
+      persist();
+    }
+  }
+  function stopStoryPlayback() {
+    if (storyPlaybackTimer) window.clearTimeout(storyPlaybackTimer);
+    storyPlaybackTimer=null;
+  }
+  async function renderCurrentStory() {
+    stopStoryPlayback();
+    while (currentStoryIndex<storyPlaybackList.length && Number(storyPlaybackList[currentStoryIndex].createdAt)<=Date.now()-24*60*60*1000) currentStoryIndex++;
+    if (currentStoryIndex>=storyPlaybackList.length) {
+      closeDialog($('#storyViewDialog'));
+      storyPlaybackList=[];
+      return;
+    }
+    const story=storyPlaybackList[currentStoryIndex];
     const person=story.authorId==='me'?{name:state.user.name}:getMember(story.authorId);
-    $('#storyViewImage').src=story.photo;$('#storyViewAuthor').textContent=person.name+' · '+t('storyJustNow');$('#storyViewCaption').textContent=story.caption||'';
-    const challenge=story.challengeId&&getChallenge(story.challengeId);$('#storyViewChallenge').textContent=challenge?challengeText(challenge,'title'):'';openDialog('storyViewDialog');
+    const image=$('#storyViewImage');
+    image.removeAttribute('src');
+    $('#storyViewAuthor').textContent=person.name+' · '+storyAgeLabel(story.createdAt);
+    $('#storyViewCaption').textContent=story.caption||'';
+    const challenge=story.challengeId&&getChallenge(story.challengeId);
+    $('#storyViewChallenge').textContent=challenge?challengeText(challenge,'title'):'';
+    const own=story.authorId==='me';
+    $('#storyCheerButton').hidden=own;
+    $('#storyCheerButton').disabled=!own&&hasCheeredToday(story.authorId);
+    $('#storyCheerLabel').textContent=!own&&hasCheeredToday(story.authorId)?t('cheerSentShort'):t('kudos');
+    $('#storyDeleteButton').hidden=!own;
+    $('#storyDeleteButton').dataset.id=story.id;
+    $('#storyProgress').innerHTML=storyPlaybackList.map(function (item,index) {
+      return '<span class="story-progress-segment '+(index<currentStoryIndex?'is-complete':index===currentStoryIndex?'is-current':'')+'"><i></i></span>';
+    }).join('');
+    const fill=$('.is-current i',$('#storyProgress'));
+    if (fill) {
+      fill.style.animationDuration=STORY_DURATION_MS+'ms';
+      if (state.settings.reduceMotion || (window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)) fill.style.width='100%';
+    }
+    markStorySeen(story.id);
+    renderStoryRail();
+    storyPhotoUrl(story).then(function (url) {
+      if (url && storyPlaybackList[currentStoryIndex]===story) image.src=url;
+    }).catch(function () { toast(t('storyNoPhoto'),'warning'); });
+    storyPlaybackTimer=window.setTimeout(function () { nextStory(); },STORY_DURATION_MS);
   }
-  function compressStoryImage(file) {
-    return new Promise(function(resolve,reject){const reader=new FileReader();reader.onerror=reject;reader.onload=function(){const img=new Image();img.onerror=reject;img.onload=function(){const max=1500,scale=Math.min(1,max/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.78));};img.src=reader.result;};reader.readAsDataURL(file);});
+  function storyAgeLabel(createdAt) {
+    const minutes=Math.max(0,Math.floor((Date.now()-Number(createdAt))/60000));
+    if (minutes<1) return state.settings.language==='uk'?'Щойно':'Just now';
+    if (minutes<60) return state.settings.language==='uk'?minutes+' хв тому':minutes+'m ago';
+    const hours=Math.floor(minutes/60);
+    return state.settings.language==='uk'?hours+' год тому':hours+'h ago';
+  }
+  function openStoryForUser(authorId) {
+    const groups=groupedStories(activeStories());
+    const start=groups.findIndex(function (group) { return group.authorId===authorId; });
+    if (start<0) return toast(t('storyExpired'));
+    storyPlaybackList=groups.slice(start).reduce(function (all,group) { return all.concat(group.items); },[]);
+    currentStoryIndex=0;
+    openDialog('storyViewDialog');
+    renderCurrentStory();
+  }
+  function nextStory() {
+    stopStoryPlayback();
+    currentStoryIndex++;
+    renderCurrentStory();
+  }
+  function previousStory() {
+    stopStoryPlayback();
+    if (currentStoryIndex>0) currentStoryIndex--;
+    renderCurrentStory();
+  }
+  async function compressStoryImage(file) {
+    if (!file || !file.type || !file.type.startsWith('image/')) throw new Error('Not an image');
+    if (file.size>STORY_MAX_UPLOAD_BYTES) throw new Error('Image exceeds upload size limit');
+    const bitmap=await createImageBitmap(file,{imageOrientation:'from-image'}).catch(function () { return null; });
+    let imageSource=bitmap;
+    if (!imageSource) {
+      imageSource=await new Promise(function (resolve,reject) {
+        const reader=new FileReader();
+        reader.onerror=function () { reject(reader.error || new Error('Could not read photo')); };
+        reader.onload=function () {
+          const img=new Image();
+          img.onload=function () { resolve(img); };
+          img.onerror=function () { reject(new Error('Could not decode photo')); };
+          img.src=reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    const width=imageSource.width||imageSource.naturalWidth;
+    const height=imageSource.height||imageSource.naturalHeight;
+    if (!width || !height) throw new Error('Photo has invalid dimensions');
+    const max=1440,scale=Math.min(1,max/Math.max(width,height));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(width*scale));
+    canvas.height=Math.max(1,Math.round(height*scale));
+    const context=canvas.getContext('2d',{alpha:false});
+    if (!context) throw new Error('Canvas is unavailable');
+    context.drawImage(imageSource,0,0,canvas.width,canvas.height);
+    if (bitmap) bitmap.close();
+    return new Promise(function (resolve,reject) {
+      canvas.toBlob(function (blob) { if (blob) resolve(blob); else reject(new Error('Could not compress photo')); },'image/jpeg',.82);
+    });
+  }
+  function deleteStory(id) {
+    const story=state.stories.find(function (item) { return item.id===id; });
+    if (!story || story.authorId!=='me') return;
+    state.stories=state.stories.filter(function (item) { return item.id!==id; });
+    state.storyViews=state.storyViews.filter(function (view) { return view.storyId!==id; });
+    persist();
+    deleteStoryPhoto(story.photoKey||story.id);
+    closeDialog($('#quickDialog'));
+    closeDialog($('#storyViewDialog'));
+    render();
+    toast(t('storyDeleted'));
+  }
+  function confirmDeleteStory(id) {
+    pendingDeleteStoryId=id;
+    showQuick(t('deleteStory'),'<p>'+t('storyDeleteConfirm')+'</p>','<button class="button button-secondary" type="button" data-action="close-quick">'+t('cancel')+'</button><button class="button button-primary" type="button" data-action="confirm-delete-story" data-id="'+escapeHtml(id)+'">'+t('deleteStory')+'</button>');
+  }
+  function sendStoryCheer() {
+    const story=storyPlaybackList[currentStoryIndex];
+    if (!story || story.authorId==='me') return;
+    sendKudos(story.authorId);
   }
   function renderToday() {
     const list=$('#todayChallengeList'), empty=$('#todayEmpty');
