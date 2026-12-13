@@ -216,7 +216,7 @@ export default function StoriesScreen() {
     <Card><View style={s.infoRow}><Ionicons name="time-outline" size={17} color={colors.purpleLight}/><Text style={s.body}>Stories disappear from the feed after 24 hours. Only active members of the selected private challenge can see each Story.</Text></View></Card>
     <Modal visible={composerOpen} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => setComposerOpen(false)}>
       <ScrollView style={s.modalScreen} contentContainerStyle={s.modalContent} keyboardShouldPersistTaps="handled">
-        <View style={s.modalHeader}><Pressable onPress={() => setComposerOpen(false)}><Ionicons name="close" size={25} color={colors.text}/></Pressable><Text style={s.modalTitle}>New Story</Text><View style={{ width: 25 }}/></View>
+        <View style={s.modalHeader}><Pressable onPress={() => setComposerOpen(false)} hitSlop={12}><Ionicons name="close" size={25} color={colors.text}/></Pressable><Text style={s.modalTitle}>New Story</Text><View style={{ width: 25 }}/></View>
         {photoUri ? <Image source={{ uri: photoUri }} style={s.previewPhoto} contentFit="cover"/> : null}
         <View style={s.challengePicker}>
           <Text style={s.label}>SHARE WITH A PRIVATE CREW</Text>
@@ -239,11 +239,11 @@ export default function StoriesScreen() {
         <View style={s.viewerShade}/>
         <View style={s.progressTrack}>{stories.map((story, index) => <View key={story.id} style={[s.progressSegment,index <= (activeIndex || 0) ? s.progressActive : null]}/>)}</View>
         <View style={s.viewerHeader}><View style={s.viewerAvatar}><Text style={s.viewerInitial}>{currentStory.author_name.slice(0,1).toUpperCase()}</Text></View><View style={s.viewerIdentity}><Text style={s.viewerName}>{currentStory.author_name}</Text><Text style={s.viewerMeta}>{remainingLabel(currentStory.expires_at)}</Text></View>
-          {currentStory.author_id === userId ? <Pressable onPress={remove} style={s.viewerIcon}><Ionicons name="trash-outline" size={20} color="#fff"/></Pressable> : <Pressable onPress={() => manageStoryAuthor(currentStory)} style={s.viewerIcon}><Ionicons name="ellipsis-horizontal" size={21} color="#fff"/></Pressable>}
-          <Pressable onPress={() => setActiveIndex(null)} style={s.viewerIcon}><Ionicons name="close" size={24} color="#fff"/></Pressable>
+          {currentStory.author_id === userId ? <Pressable onPress={remove} style={s.viewerIcon} hitSlop={10}><Ionicons name="trash-outline" size={20} color="#fff"/></Pressable> : <Pressable onPress={() => manageStoryAuthor(currentStory)} style={s.viewerIcon} hitSlop={10}><Ionicons name="ellipsis-horizontal" size={21} color="#fff"/></Pressable>}
+          <Pressable onPress={() => setActiveIndex(null)} style={s.viewerIcon} hitSlop={10}><Ionicons name="close" size={24} color="#fff"/></Pressable>
         </View>
         <View style={s.viewerCaption}><Text style={s.viewerCaptionText}>{currentStory.caption || "A little moment from today."}</Text><Text style={s.viewerHandle}>@{currentStory.username}</Text><Text style={s.viewerCrew}>{currentStory.challenge_title}</Text></View>
-        <View style={s.viewerActions}><Pressable onPress={() => { void moveStory(-1); }} style={s.viewerNav}><Ionicons name="chevron-back" size={22} color="#fff"/></Pressable><View style={s.reactions}>
+        <View style={s.viewerActions}><Pressable onPress={() => { void moveStory(-1); }} style={s.viewerNav} hitSlop={10}><Ionicons name="chevron-back" size={22} color="#fff"/></Pressable><View style={s.reactions}>
             {(["heart","fire","muscle","clap"] as const).map((reaction) => <Pressable key={reaction} onPress={() => { void sendReaction(reaction); }} style={[s.reaction,currentStory.my_reaction===reaction&&s.reactionSelected]} hitSlop={6}>
               <Text style={s.reactionText}>{reaction==="heart"?"❤️":reaction==="fire"?"🔥":reaction==="muscle"?"💪":"👏"}</Text>
               <Text style={s.reactionCount}>{currentStory.reaction_counts[reaction]||""}</Text>
