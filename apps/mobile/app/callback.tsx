@@ -13,10 +13,15 @@ export default function AuthCallbackScreen() {
     let active = true;
     const finish = async (url?: string | null) => {
       if (!supabase) { setMessage("Sign-in is not configured on this device."); return; }
-      const parsed = url ? Linking.parse(url) : { queryParams: params, fragment: "" };
-      const query = parsed.queryParams || {};
-      const fragment = typeof parsed.fragment === "string" ? new URLSearchParams(parsed.fragment) : null;
-      const read = (key: string) => { const value = query[key] ?? fragment?.get(key); return typeof value === "string" ? value : null; };
+      const parsed = url ? Linking.parse(url) : null;
+      const query = (parsed?.queryParams || params) as Record<string, string | string[] | undefined>;
+      const fragmentText = url?.includes("#") ? url.split("#").slice(1).join("#") : "";
+      const fragment = new URLSearchParams(fragmentText);
+      const read = (key: string) => {
+        const value = query[key];
+        const queryValue = Array.isArray(value) ? value[0] : value;
+        return typeof queryValue === "string" ? queryValue : fragment.get(key);
+      };
       const code = read("code") || params.code;
       const tokenHash = read("token_hash") || params.token_hash;
       const otpType = read("type") || params.type;
