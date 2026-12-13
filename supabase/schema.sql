@@ -469,6 +469,13 @@ begin
     raise exception 'Story media path must belong to the author and story';
   end if;
 
+  if not exists (
+    select 1 from storage.objects
+    where bucket_id='crew-stories' and name=new.storage_path
+  ) then
+    raise exception 'The private story photo must be uploaded before publishing';
+  end if;
+
   if new.challenge_id is not null then
     if not exists (
       select 1
