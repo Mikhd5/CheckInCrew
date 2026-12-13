@@ -73,7 +73,7 @@ if (insertError) {
 }
 ```
 
-The `delete-story` function is intentionally the only supported user-facing Story deletion route. Do not grant direct authenticated DELETE access to `public.stories`, because that would bypass physical media removal. The `delete-account` function validates the current user's bearer token and explicit confirmation, removes every Story photo through the Storage API, removes Story rows, and then deletes the Auth user. The account-deletion migration preserves the creator's shared challenges by nulling the creator reference while personal membership and check-in rows cascade with the profile. Deploy this function only after applying `20261213_account_deletion.sql`.
+The `delete-story` function is intentionally the only supported user-facing Story deletion route. Do not grant direct authenticated DELETE access to `public.stories`, because that would bypass physical media removal. The `delete-account` function validates the current user's bearer token and explicit confirmation, removes every Story photo through the Storage API, removes Story rows, and then deletes the Auth user. The account-deletion migration transfers each shared challenge to the longest-standing active member who is not blocked with the departing creator; challenges with no eligible member are closed. This ownership handoff runs in a BEFORE DELETE trigger inside the Auth deletion transaction, while personal membership, check-ins, and profile-linked data cascade with the profile. Deploy this function only after applying `20261213_account_deletion.sql`.
 
 ## 4. Deploy the Edge Functions
 
