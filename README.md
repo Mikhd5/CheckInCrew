@@ -21,6 +21,7 @@ The browser preview saves demo information in localStorage. It does **not** yet 
 - [Product Blueprint v2](docs/PRODUCT_BLUEPRINT_V2.md)
 - [Core User Flows v2](docs/USER_FLOWS_V2.md)
 - [Browser-to-App-Store Roadmap](docs/APP_STORE_ROADMAP_V2.md)
+- [App Store Readiness Audit (2026-12-13)](docs/APP_STORE_READINESS_AUDIT_2026-12-13.md)
 - [Initial Supabase schema](supabase/schema.sql) — design artifact only; not connected to the preview.
 
 ## Run locally
