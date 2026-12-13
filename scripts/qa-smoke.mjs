@@ -70,7 +70,7 @@ assert.match(app, /series\.filter\(function\(day\)\{return day\.count>0;\}\)\.le
 assert.match(app, /parsed\.settings\.weeklyGoal=Math\.min\(7,Math\.max\(3,Number\(parsed\.settings\.weeklyGoal\)\|\|4\)\)/, 'Stored weekly goals must be validated');
 assert.match(app, /weeklyGoalSelect'\)\.addEventListener\('change'/, 'Weekly goal control must be interactive');
 assert.deepEqual([...html.matchAll(/<option value="([3-7])" data-i18n="goal[3-7]Days"/g)].map((match) => Number(match[1])), [3,4,5,6,7], 'Weekly goal choices must cover 3 to 7 days');
-assert.equal((app.match(/\\{ id:'explore-/g) || []).length, 10, 'Explore must provide ten curated challenge templates');
+assert.equal((app.match(/\{ id:'explore-/g) || []).length, 10, 'Explore must provide ten curated challenge templates');
 assert.match(app, /titleUk:/, 'Challenge content should support Ukrainian localization');
 assert.match(app, /item\.titleUk/, 'Explore search must include localized challenge names');
 assert.match(css, /\.weekly-mission-ring/, 'Weekly mission needs its visual progress ring');
