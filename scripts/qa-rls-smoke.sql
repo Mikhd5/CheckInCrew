@@ -42,14 +42,14 @@ RESET ROLE;
 -- A community member can read community profiles but cannot read another user's private challenge.
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000003', false);
-DO $ BEGIN
+DO $community$ BEGIN
   IF EXISTS (SELECT 1 FROM public.challenges WHERE id = '10000000-0000-4000-8000-000000000001') THEN
     RAISE EXCEPTION 'Community member can read a private challenge without joining it';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id = '00000000-0000-4000-8000-000000000001') THEN
     RAISE EXCEPTION 'Signed-in community member cannot read another member profile';
   END IF;
-END $;
+END $community$;
 RESET ROLE;
 
 -- Invite redemption grants membership; a valid local-day check-in succeeds.
