@@ -865,7 +865,7 @@ body[data-theme="daylight"] .cheer-empty{background:#faf8ff}
 .stories-expiry{color:var(--quiet);font-size:8px;font-weight:850;letter-spacing:1.2px}
 .stories-rail{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;padding:2px 1px 5px;scrollbar-width:none}
 .stories-rail::-webkit-scrollbar{display:none}
-.story-bubble{display:grid;justify-items:center;gap:6px;flex:none;width:62px;padding:0;border:0;background:transparent;color:var(--muted);font:650 9px inherit;cursor:pointer}
+.story-bubble{display:grid;justify-items:center;gap:6px;flex:none;width:62px;padding:0;border:0;background:transparent;color:var(--muted);font:650 9px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
 .story-bubble>span:last-child{max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .story-avatar{display:grid;place-items:center;width:58px;height:58px;padding:3px;border:2px solid #9a7cff;border-radius:50%;background:var(--surface-2);box-shadow:0 0 0 3px color-mix(in srgb,var(--purple) 13%,transparent);overflow:hidden}
 .story-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
