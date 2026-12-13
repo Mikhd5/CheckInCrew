@@ -17,6 +17,18 @@ jobs:
   browser-preview-smoke:
     name: Browser preview smoke checks
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: checkincrew
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -30,3 +42,17 @@ jobs:
           node --check sw.js
       - name: Run product smoke checks
         run: node scripts/qa-smoke.mjs
+      - name: Prepare disposable Supabase-compatible PostgreSQL roles
+        env:
+          PGPASSWORD: checkincrew
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then sudo apt-get update && sudo apt-get install -y postgresql-client; fi
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f scripts/qa-supabase-mock.sql
+      - name: Apply schema to disposable PostgreSQL
+        env:
+          PGPASSWORD: checkincrew
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/schema.sql
+      - name: Verify database security contracts
+        env:
+          PGPASSWORD: checkincrew
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f scripts/qa-schema-contract.sql
