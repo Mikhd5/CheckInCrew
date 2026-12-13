@@ -75,3 +75,13 @@
 - Fixed the small-screen hero artwork overlap by removing the decorative mascot from the narrow layout.
 - Increased mobile content clearance below the fixed tab bar and accounted for the iOS safe area.
 - Standardised icon-button hit areas to 44×44 CSS pixels and improved focus-visible states.
+
+
+## v2.5.1 — Rendering recovery and responsive profile fixes
+- Fixed a fatal single-element selector misuse in theme preference rendering that prevented initial page content from mounting.
+- Ensured all six themes survive reloads and remain selected in the appearance gallery.
+- Restored the symmetrical settings gear icon.
+- Reworked the mobile profile hero into a two-column layout so the status badge no longer compresses profile text.
+- Improved footer legal-link spacing and increased the mobile scroll clearance below the fixed tab bar.
+- Bumped the PWA shell and asset versions so existing installs fetch the corrected JavaScript and styles.
+- Added regression checks for the theme picker selector and stored theme validation.
