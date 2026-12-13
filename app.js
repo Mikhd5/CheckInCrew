@@ -412,7 +412,7 @@
   function checkinsFor(id) { return state.checkins.filter(function (item) { return item.challengeId===id && item.demo!==true; }); }
   function hasCheckedInToday(id) {
     const today=localDay();
-    return state.checkins.some(function (item) { return item.challengeId===id && item.day===today; });
+    return state.checkins.some(function (item) { return item.demo!==true && item.challengeId===id && item.day===today; });
   }
   function allDaysFor(id) {
     return new Set(state.checkins.filter(function (item) { return item.challengeId===id && item.demo!==true; }).map(function (item) { return item.day; }));
@@ -645,7 +645,7 @@
       const last=me?(state.settings.language==='uk'?'Ти':'You'):person.status;
       const cheered=!me && hasCheeredToday(person.id);
       return '<div class="member-item">' + avatarHtml(person,true) + '<div class="member-info"><strong>' + escapeHtml(me?state.user.name:person.name) + '</strong><small>' + escapeHtml(me?state.user.handle:person.handle) + '</small></div><span class="member-state">' + escapeHtml(last) + '</span>' +
-        (me?'':'<div class="member-actions"><button class="member-kudos '+(cheered?'is-sent':'')+'" type="button" data-action="kudos" data-id="' + person.id + '" '+(cheered?'disabled':'')+' aria-label="' + t('sendKudos') + ' to ' + escapeHtml(person.name) + '">' + iconUse('i-spark') + '<span>' + (cheered?t('cheerSentToday'):t('kudos')) + '</span></button><button class="member-block" type="button" data-action="block" data-id="' + person.id + '" aria-label="' + t('blockUser') + ' ' + escapeHtml(person.name) + '" title="' + t('blockUser') + '">' + iconUse('i-lock') + '</button></div>') + '</div>';
+        (me?'':'<div class="member-actions"><button class="member-kudos '+(cheered?'is-sent':'')+'" type="button" data-action="kudos" data-id="' + person.id + '" '+(cheered?'disabled':'')+' aria-label="' + t('sendKudos') + ': ' + escapeHtml(person.name) + '">' + iconUse('i-spark') + '<span>' + (cheered?t('cheerSentToday'):t('kudos')) + '</span></button><button class="member-block" type="button" data-action="block" data-id="' + person.id + '" aria-label="' + t('blockUser') + ' ' + escapeHtml(person.name) + '" title="' + t('blockUser') + '">' + iconUse('i-lock') + '</button></div>') + '</div>';
     }).join('');
     const ranking=[
       {id:'mia',score:18},{id:'me',score:16},{id:'sam',score:14},{id:'jordan',score:12},{id:'noah',score:9}
@@ -678,7 +678,7 @@
     const latest=state.checkins.slice().sort(function (a,b) { return b.day.localeCompare(a.day); }).slice(0,4);
     $('#profileActivity').innerHTML=latest.length?latest.map(function (entry) {
       const challenge=getChallenge(entry.challengeId) || exploreTemplates.find(function (item) { return item.id===entry.challengeId; });
-      return '<div class="activity-item"><span class="activity-icon">' + iconUse('i-check') + '</span><span><strong>' + escapeHtml(challenge?challenge.title:t('dailyCheckin')) + '</strong><small>' + dateLabel(new Date(entry.day+'T12:00:00')) + (entry.demo?' · '+t('sampleActivity'):' · '+t('youCheckedIn')) + '</small>' + (entry.note?'<small class="activity-private-note">' + iconUse('i-lock') + escapeHtml(entry.note) + '</small>':'') + '</span></div>';
+      return '<div class="activity-item"><span class="activity-icon">' + iconUse('i-check') + '</span><span><strong>' + escapeHtml(challenge?challengeText(challenge,'title'):t('dailyCheckin')) + '</strong><small>' + dateLabel(new Date(entry.day+'T12:00:00')) + (entry.demo?' · '+t('sampleActivity'):' · '+t('youCheckedIn')) + '</small>' + (entry.note?'<small class="activity-private-note">' + iconUse('i-lock') + escapeHtml(entry.note) + '</small>':'') + '</span></div>';
     }).join(''):'<p class="dialog-hint">' + t('noRecentActivity') + '</p>';
   }
   function renderNotifications() {
