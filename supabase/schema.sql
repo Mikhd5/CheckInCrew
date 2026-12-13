@@ -98,6 +98,20 @@ create table if not exists public.user_blocks (
   primary key (blocker_id,blocked_id)
 );
 
+-- Validate IANA time zones at profile write time.
+create or replace function public.validate_profile_timezone()
+returns trigger language plpgsql set search_path = pg_catalog, public as $
+begin
+  if new.timezone is null or not exists (select 1 from pg_catalog.pg_timezone_names tz where tz.name = new.timezone) then
+    raise exception 'A valid IANA time zone is required';
+  end if;
+  return new;
+end;
+$;
+drop trigger if exists profiles_validate_timezone on public.profiles;
+create trigger profiles_validate_timezone before insert or update of timezone on public.profiles
+for each row execute function public.validate_profile_timezone();
+
 -- Keep profile timestamps current.
 create or replace function public.set_updated_at()
 returns trigger language plpgsql as $$
@@ -181,15 +195,14 @@ revoke all on function public.leave_challenge(uuid) from public;
 grant execute on function public.leave_challenge(uuid) to authenticated;
 
 -- SECURITY DEFINER helpers avoid recursive row-level policies on challenge_members.
-create or replace function public.is_active_member(challenge_id_input uuid, user_id_input uuid default auth.uid())
-returns boolean language sql stable security definer set search_path = public, pg_temp as $$
-  select exists (
+drop function if exists public.is_active_member(uuid,uuid);
+create or replace function public.is_active_member(challenge_id_input uuid)
+returns boolean language sql stable security definer set search_path = pg_catalog, public, pg_temp as $
+  select auth.uid() is not null and exists (
     select 1 from public.challenge_members cm
-    where cm.challenge_id = challenge_id_input
-      and cm.user_id = user_id_input
-      and cm.left_at is null
+    where cm.challenge_id = challenge_id_input and cm.user_id = auth.uid() and cm.left_at is null
   );
-$$;
+$;
 
 create or replace function public.shares_active_challenge(profile_id_input uuid)
 returns boolean language sql stable security definer set search_path = public, pg_temp as $$
@@ -201,12 +214,17 @@ returns boolean language sql stable security definer set search_path = public, p
       and mine.left_at is null
       and theirs.user_id = profile_id_input
       and theirs.left_at is null
+      and not exists (
+        select 1 from public.user_blocks b
+        where (b.blocker_id = auth.uid() and b.blocked_id = profile_id_input)
+           or (b.blocker_id = profile_id_input and b.blocked_id = auth.uid())
+      )
   );
-$$;
+$;
 
-revoke all on function public.is_active_member(uuid,uuid) from public;
+revoke all on function public.is_active_member(uuid) from public;
 revoke all on function public.shares_active_challenge(uuid) from public;
-grant execute on function public.is_active_member(uuid,uuid) to authenticated;
+grant execute on function public.is_active_member(uuid) to authenticated;
 grant execute on function public.shares_active_challenge(uuid) to authenticated;
 
 alter table public.profiles enable row level security;
@@ -233,7 +251,7 @@ with check (id = auth.uid());
 
 create policy "members and creator can read private challenges"
 on public.challenges for select to authenticated
-using (creator_id = auth.uid() or public.is_active_member(id,auth.uid()));
+using (creator_id = auth.uid() or public.is_active_member(id));
 
 create policy "authenticated user can create own private challenge"
 on public.challenges for insert to authenticated
@@ -263,20 +281,24 @@ grant execute on function public.end_challenge(uuid) to authenticated;
 
 create policy "members can read members in their challenges"
 on public.challenge_members for select to authenticated
-using (user_id = auth.uid() or public.is_active_member(challenge_id,auth.uid()));
+using (user_id = auth.uid() or public.is_active_member(challenge_id));
 
 -- Membership inserts are only allowed through join_challenge(invite_code).
 -- Creator membership is inserted by the trigger above.
 
 create policy "challenge members can read checkins"
 on public.checkins for select to authenticated
-using (public.is_active_member(challenge_id,auth.uid()));
+using (public.is_active_member(challenge_id));
 
 create policy "member can submit today's own checkin"
 on public.checkins for insert to authenticated
 with check (
   user_id = auth.uid()
-  and local_date = (now() at time zone timezone)::date
+  and exists (
+    select 1 from public.profiles p where p.id = auth.uid()
+      and checkins.timezone = p.timezone
+      and checkins.local_date = (now() at time zone p.timezone)::date
+  )
   and exists (
     select 1 from public.challenge_members cm
     join public.challenges c on c.id = cm.challenge_id
@@ -289,15 +311,34 @@ with check (
 
 create policy "members can read crew kudos"
 on public.kudos for select to authenticated
-using (public.is_active_member(challenge_id,auth.uid()));
+using (public.is_active_member(challenge_id));
+
+create or replace function public.validate_kudos_membership()
+returns trigger language plpgsql security definer set search_path = pg_catalog, public, pg_temp as $
+declare sender_timezone text;
+begin
+  if auth.uid() is null or new.from_user_id <> auth.uid() then raise exception 'Authentication required'; end if;
+  select p.timezone into sender_timezone from public.profiles p where p.id = auth.uid();
+  if sender_timezone is null or new.local_date <> (now() at time zone sender_timezone)::date then
+    raise exception 'Kudos must use the sender current local date';
+  end if;
+  if not exists (select 1 from public.challenge_members cm where cm.challenge_id = new.challenge_id and cm.user_id = new.from_user_id and cm.left_at is null)
+     or not exists (select 1 from public.challenge_members cm where cm.challenge_id = new.challenge_id and cm.user_id = new.to_user_id and cm.left_at is null) then
+    raise exception 'Both users must be active members of the challenge';
+  end if;
+  if exists (select 1 from public.user_blocks b where (b.blocker_id = new.from_user_id and b.blocked_id = new.to_user_id) or (b.blocker_id = new.to_user_id and b.blocked_id = new.from_user_id)) then
+    raise exception 'Kudos are unavailable between blocked users';
+  end if;
+  return new;
+end;
+$;
+drop trigger if exists kudos_validate_membership on public.kudos;
+create trigger kudos_validate_membership before insert on public.kudos for each row execute function public.validate_kudos_membership();
+revoke all on function public.validate_kudos_membership() from public;
 
 create policy "member can send one kudos per day"
 on public.kudos for insert to authenticated
-with check (
-  from_user_id = auth.uid()
-  and public.is_active_member(challenge_id,from_user_id)
-  and public.is_active_member(challenge_id,to_user_id)
-);
+with check (from_user_id = auth.uid() and public.is_active_member(challenge_id));
 
 create policy "reporter can create report"
 on public.reports for insert to authenticated
