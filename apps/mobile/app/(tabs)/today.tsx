@@ -1,11 +1,13 @@
 import { useCallback, useState } from "react";
 import { router, useFocusEffect } from "expo-router";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { Screen, Card } from "../../src/components/Screen";
 import { colors } from "../../src/design/tokens";
 import { supabase } from "../../src/lib/supabase";
 import { dateInTimeZone, syncProfileTimeZone } from "../../src/lib/dates";
+import { fetchCommunityStories, type Story } from "../../src/features/stories/api";
 
 type Challenge = { id: string; title: string; daily_action: string; duration_days: number; starts_on: string; category: string };
 type Membership = { challenge_id: string; challenges: Challenge | Challenge[] };
@@ -23,6 +25,8 @@ export default function TodayScreen() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [signedIn, setSignedIn] = useState(false);
   const [loadError, setLoadError] = useState("");
+  const [stories, setStories] = useState<Story[]>([]);
+  const [userId, setUserId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!supabase) { setLoading(false); setLoadError("Connect the Supabase project to load your real challenges."); return; }
@@ -32,9 +36,11 @@ export default function TodayScreen() {
       if (userError) throw userError;
       const user = userData.user;
       setSignedIn(Boolean(user));
+      setUserId(user?.id || null);
       if (!user) { setChallenges([]); setChecked([]); setLoading(false); return; }
       const timezone = await syncProfileTimeZone(user.id);
       const today = dateInTimeZone(timezone);
+      try { setStories(await fetchCommunityStories()); } catch { setStories([]); }
       const { data, error } = await supabase.from("challenge_members")
         .select("challenge_id, challenges!inner(id,title,daily_action,duration_days,starts_on,category,status)")
         .eq("user_id", user.id).is("left_at", null).eq("challenges.status", "active");
@@ -80,6 +86,13 @@ export default function TodayScreen() {
       <View style={styles.brandLine}><View style={styles.brandMark}><Text style={styles.brandLetters}>cc</Text></View><Text style={styles.brand}>CHECKINCREW</Text></View>
       <Text style={styles.eyebrow}>{date.toUpperCase()}</Text><Text style={styles.title}>Show up today.</Text><Text style={styles.subtitle}>Small steps feel bigger together.</Text>
     </View>
+    {signedIn && <View style={styles.storySection}>
+      <View style={styles.storyHeader}><Text style={styles.sectionTitle}>Stories</Text><Pressable onPress={() => router.push("/stories")}><Text style={styles.storyLink}>See community</Text></Pressable></View>
+      {stories.length === 0 ? <Pressable onPress={() => router.push("/stories")} style={styles.storyEmpty}><View style={styles.storyAdd}><Ionicons name="add" size={22} color={colors.purpleLight}/></View><View style={{flex:1}}><Text style={styles.storyEmptyTitle}>Share a moment</Text><Text style={styles.body}>Stories are a simple way to encourage your crew.</Text></View><Ionicons name="chevron-forward" size={18} color={colors.muted}/></Pressable> : <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.storyList}>
+        {stories.slice(0,8).map((story) => <Pressable key={story.id} onPress={() => router.push({pathname:"/stories",params:{storyId:story.id}})} style={styles.storyItem}><View style={[styles.storyRing,story.author_id === userId && styles.storyOwnRing]}><Image source={{uri:story.media_url}} style={styles.storyThumb} contentFit="cover"/></View><Text style={styles.storyName} numberOfLines={1}>{story.author_id===userId?"Your Story":story.author_name}</Text></Pressable>)}
+        <Pressable onPress={() => router.push("/stories")} style={styles.storyItem}><View style={styles.storyAdd}><Ionicons name="add" size={22} color={colors.purpleLight}/></View><Text style={styles.storyName}>Add Story</Text></Pressable>
+      </ScrollView>}
+    </View>}
     {loading ? <Card><ActivityIndicator color={colors.purple}/><Text style={styles.body}>Loading your crew progress…</Text></Card> : loadError ? <Card><Text style={styles.emptyTitle}>We couldn't load your progress.</Text><Text style={styles.body}>{loadError}</Text><Pressable onPress={load} style={styles.secondary}><Text style={styles.secondaryText}>Try again</Text></Pressable></Card> : !signedIn ? <Card>
       <View style={styles.cardTop}><Text style={styles.cardLabel}>YOUR NEXT SMALL WIN</Text><Ionicons name="sparkles" size={18} color={colors.yellow}/></View>
       <Text style={styles.heroTitle}>A good habit is easier with your people.</Text><Text style={styles.body}>Sign in to keep your progress, or explore challenge ideas before creating an account.</Text>
