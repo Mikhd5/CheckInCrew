@@ -11,6 +11,7 @@ const privacy = read('privacy.html');
 const terms = read('terms.html');
 const schema = read('supabase/schema.sql');
 const supabaseGuide = read('supabase/README.md');
+const supabaseConfig = read('supabase-config.js');
 
 const ids = [...html.matchAll(/\sid=["']([^"']+)["']/g)].map((match) => match[1]);
 assert.equal(new Set(ids).size, ids.length, 'HTML contains duplicate IDs');
@@ -135,6 +136,21 @@ assert.match(css, /\.explore-badge/, 'Explore featured labels need styling');
 
 
 
+assert.match(html, /id=["']accountButton["']/, 'Account menu trigger is missing');
+assert.match(html, /id=["']authDialog["']/, 'Sign-in dialog is missing');
+assert.match(html, /id=["']authForm["']/, 'Sign-in form is missing');
+assert.match(html, /supabase-js@2\.120\.0/, 'Pinned Supabase browser SDK is missing');
+assert.match(html, /supabase-config\.js/, 'Browser Supabase config file is not loaded');
+assert.match(app, /function initSupabaseAuth\(\)/, 'Supabase Auth client is not initialized');
+assert.match(app, /auth\.signInWithPassword|\.signInWithPassword/, 'Email/password sign-in is missing');
+assert.match(app, /auth\.signUp|\.signUp\(/, 'Email/password registration is missing');
+assert.match(app, /resetPasswordForEmail/, 'Password recovery is missing');
+assert.match(app, /auth\.signOut\(\{scope:'local'\}\)/, 'Local sign-out is missing');
+assert.match(supabaseConfig, /supabasePublishableKey/, 'Publishable key configuration is missing');
+assert.doesNotMatch(supabaseConfig, /service_role|sb_secret/, 'Server-only Supabase secrets must never be in the browser config');
+assert.match(css, /\.account-button/, 'Account menu button needs styling');
+assert.match(css, /\.auth-tabs/, 'Auth tabs need styling');
+
 assert.match(app, /function renderStoryReactions\(story\)/, 'Story reaction renderer is missing');
 assert.match(app, /function seedDemoStorySamples\(\)/, 'Preview should include clearly labelled sample Crew Stories');
 assert.match(app, /demo:true/, 'Sample Crew Stories must be identified as preview content');
@@ -156,7 +172,7 @@ assert.match(css, /\.story-reaction-button\.is-selected/, 'Selected Story reacti
 const shellMatch = sw.match(/const APP_SHELL = \[([\s\S]*?)\];/);
 assert.ok(shellMatch, 'Service worker app shell list is missing');
 const shellPaths = [...shellMatch[1].matchAll(/['"]([^'"]+)['"]/g)].map((match) => match[1]);
-for (const required of ['/','/index.html','/styles.css','/app.js','/manifest.webmanifest','/privacy.html','/terms.html','/logo.png']) {
+for (const required of ['/','/index.html','/styles.css','/app.js','/supabase-config.js','/manifest.webmanifest','/privacy.html','/terms.html','/logo.png']) {
   assert.ok(shellPaths.includes(required), 'App shell does not cache ' + required);
 }
 assert.match(sw, /cache\.match\(request, \{\s*ignoreSearch:\s*true\s*\}\)/, 'Versioned assets will miss the offline cache');
@@ -176,7 +192,7 @@ assert.match(schema, /function public\.is_blocked_between\(user_a uuid, user_b u
 assert.match(schema, /auth\.uid\(\) in \(user_a, user_b\)/, 'Block helper must only inspect pairs involving the current user');
 assert.match(schema, /function public\.handle_new_auth_user\(\)[\s\S]*?security definer/, 'New Auth accounts must receive a server-provisioned profile');
 assert.match(schema, /create trigger on_auth_user_created[\s\S]*?after insert on auth\.users/, 'Auth profile provisioning trigger is missing');
-assert.match(schema, /'member_' \|\| substr\(replace\(new\.id::text,'-',''\),1,8\)/, 'Profile usernames must be collision-resistant by default');
+assert.match(schema, /'member_' \|\| right\(replace\(new\.id::text,'-',''\),8\)/, 'Profile usernames must be collision-resistant by default');
 assert.match(schema, /function public\.is_active_member\(challenge_id_input uuid\)/, 'Membership helper must only accept a challenge ID');
 assert.doesNotMatch(schema, /function public\.is_active_member\([^)]*,/, 'Membership helper must not accept an arbitrary user ID');
 assert.match(schema, /cm\.user_id = auth\.uid\(\)/, 'Membership helper must bind access to auth.uid()');
