@@ -14,7 +14,10 @@ const corsHeadersFor = (origin: string | null) => {
     "Cache-Control": "no-store",
     "Vary": "Origin",
   };
-  if (origin && allowedOrigins.has(origin)) {
+  if (origin && allowedOrigins.size === 0) {
+    // Development fallback only. Set APP_ORIGINS before production deployment.
+    headers["Access-Control-Allow-Origin"] = "*";
+  } else if (origin && allowedOrigins.has(origin)) {
     headers["Access-Control-Allow-Origin"] = origin;
   }
   return headers;
