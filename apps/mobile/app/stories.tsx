@@ -75,6 +75,51 @@ export default function StoriesScreen() {
     setActiveIndex(next); const item = stories[next];
     if (item && item.author_id !== userId) { try { await markStorySeen(item.id); } catch { /* View tracking does not block playback. */ } }
   };
+  useEffect(() => {
+    if (activeIndex === null || !currentStory) return;
+    const timer = setTimeout(() => { void moveStory(1); }, 5000);
+    return () => clearTimeout(timer);
+  }, [activeIndex, stories.length]);
+
+  const manageStoryAuthor = (story: Story) => {
+    Alert.alert(story.author_name, "Choose an action for this account.", [
+      { text: "Report Story", onPress: () => Alert.alert("Report this Story?", "This report will be sent for review.", [
+        { text: "Cancel", style: "cancel" },
+        { text: "Report", style: "destructive", onPress: async () => {
+          try {
+            const { data: userData, error: userError } = await supabase!.auth.getUser();
+            if (userError) throw userError;
+            if (!userData.user) throw new Error("Please sign in again.");
+            const { error } = await supabase!.from("reports").insert({
+              reporter_id: userData.user.id,
+              reported_user_id: story.author_id,
+              reason: "Inappropriate content",
+              details: `Story ID: ${story.id}`,
+            });
+            if (error) throw error;
+            Alert.alert("Report submitted", "Thank you. The report has been recorded for review.");
+          } catch (e) { Alert.alert("Could not submit report", e instanceof Error ? e.message : "Please try again."); }
+        } },
+      ]) },
+      { text: "Block account", style: "destructive", onPress: () => Alert.alert("Block this account?", "Their Stories and crew content will be hidden from you.", [
+        { text: "Cancel", style: "cancel" },
+        { text: "Block", style: "destructive", onPress: async () => {
+          try {
+            const { data: userData, error: userError } = await supabase!.auth.getUser();
+            if (userError) throw userError;
+            if (!userData.user) throw new Error("Please sign in again.");
+            const { error } = await supabase!.from("user_blocks").insert({ blocker_id: userData.user.id, blocked_id: story.author_id });
+            if (error && error.code !== "23505") throw error;
+            setStories((items) => items.filter((item) => item.author_id !== story.author_id));
+            setActiveIndex(null);
+            Alert.alert("Account blocked", "You can manage blocked accounts in Profile → Privacy & Safety.");
+          } catch (e) { Alert.alert("Could not block account", e instanceof Error ? e.message : "Please try again."); }
+        } },
+      ]) },
+      { text: "Cancel", style: "cancel" },
+    ]);
+  };
+
   const sendReaction = async (reaction: "heart" | "fire" | "muscle" | "clap") => {
     if (!currentStory) return;
     try { await reactToStory(currentStory.id, reaction); Alert.alert("Reaction sent", "A little encouragement goes a long way."); }
@@ -120,7 +165,7 @@ export default function StoriesScreen() {
         <View style={s.viewerShade}/>
         <View style={s.progressTrack}>{stories.map((story, index) => <View key={story.id} style={[s.progressSegment,index <= (activeIndex || 0) ? s.progressActive : null]}/>)}</View>
         <View style={s.viewerHeader}><View style={s.viewerAvatar}><Text style={s.viewerInitial}>{currentStory.author_name.slice(0,1).toUpperCase()}</Text></View><View style={s.viewerIdentity}><Text style={s.viewerName}>{currentStory.author_name}</Text><Text style={s.viewerMeta}>{remainingLabel(currentStory.expires_at)}</Text></View>
-          {currentStory.author_id === userId ? <Pressable onPress={remove} style={s.viewerIcon}><Ionicons name="trash-outline" size={20} color="#fff"/></Pressable> : <Pressable onPress={() => { void shareStory(currentStory); }} style={s.viewerIcon}><Ionicons name="share-outline" size={20} color="#fff"/></Pressable>}
+          {currentStory.author_id === userId ? <Pressable onPress={remove} style={s.viewerIcon}><Ionicons name="trash-outline" size={20} color="#fff"/></Pressable> : <Pressable onPress={() => manageStoryAuthor(currentStory)} style={s.viewerIcon}><Ionicons name="ellipsis-horizontal" size={21} color="#fff"/></Pressable>}
           <Pressable onPress={() => setActiveIndex(null)} style={s.viewerIcon}><Ionicons name="close" size={24} color="#fff"/></Pressable>
         </View>
         <View style={s.viewerCaption}><Text style={s.viewerCaptionText}>{currentStory.caption || "A little moment from today."}</Text><Text style={s.viewerHandle}>@{currentStory.username}</Text></View>
