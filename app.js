@@ -155,6 +155,7 @@
     'demoReset':'Демо повернено до початкового стану.','checkinCrew':'CheckInCrew',
     'weeklyMissionFresh':'Твій тиждень починається тут. Одна маленька відмітка — і ритм уже запущено.',
     'storiesEyebrow':'СПРАВЖНІ МОМЕНТИ, СПІЛЬНИЙ ПРОГРЕС','storiesTitle':'Історії команди','stories24h':'24 ГОДИНИ','addStory':'Твоя історія',
+    'takePhoto':'Зробити фото','chooseFromLibrary':'Обрати з галереї',
     'storyLimit':'Можна публікувати до 10 історій за 24 години.','storyStorageError':'Не вдалося зберегти фото на цьому пристрої. Спробуй ще раз.',
     'storyFileTooLarge':'Фото завелике. Максимальний розмір — 15 МБ.','storyImageOnly':'Обери фото у форматі JPG, PNG або WebP.',
     'storyDeleteConfirm':'Цю історію буде видалено назавжди. Продовжити?','deleteStory':'Видалити історію','storyDeleted':'Історію видалено.',
@@ -287,6 +288,7 @@
     popular:'Popular', shortest:'Shortest', longest:'Longest',
     weeklyMissionFresh:'Your week starts here. One small check-in is all it takes to begin your rhythm.',
     storiesEyebrow:'REAL MOMENTS, SHARED PROGRESS', storiesTitle:'Crew stories', stories24h:'24 HOURS', addStory:'Your story',
+    takePhoto:'Take a photo', chooseFromLibrary:'Choose from library',
     storyLimit:'You can post up to 10 stories in 24 hours.', storyStorageError:'Could not save this photo on your device. Please try again.',
     storyFileTooLarge:'This photo is too large. Maximum size is 15 MB.', storyImageOnly:'Choose a JPG, PNG or WebP photo.',
     storyDeleteConfirm:'This story will be permanently deleted. Continue?', deleteStory:'Delete story', storyDeleted:'Story deleted.',
@@ -1440,6 +1442,8 @@
       case 'edit-profile':openEditProfile();break;
       case 'kudos':sendKudos(id);break;
       case 'new-story':openStoryCreator();break;
+      case 'story-camera':$('#storyPhotoInput').click();break;
+      case 'story-library':$('#storyLibraryInput').click();break;
       case 'view-story':openStoryForUser(id);break;
       case 'story-next':nextStory();break;
       case 'story-prev':previousStory();break;
@@ -1490,7 +1494,7 @@
     $('#settingsButton')?.addEventListener('click',function(){openDialog('settingsDialog');});
     $('#checkinForm').addEventListener('submit',saveCheckin);
 
-    $('#storyPhotoInput').addEventListener('change',function () {
+    const handleStoryPhotoSelection=function () {
       const file=this.files&&this.files[0];
       if (!file) return;
       if (!file.type.startsWith('image/')) { this.value=''; return toast(t('storyImageOnly'),'warning'); }
@@ -1502,10 +1506,12 @@
       preview.src=storyDraftPreviewUrl;
       preview.hidden=false;
       $('#publishStoryButton').disabled=false;
-    });
+    };
+    $('#storyPhotoInput').addEventListener('change',handleStoryPhotoSelection);
+    $('#storyLibraryInput').addEventListener('change',handleStoryPhotoSelection);
     $('#storyForm').addEventListener('submit',async function (event) {
       event.preventDefault();
-      const file=$('#storyPhotoInput').files&&$('#storyPhotoInput').files[0];
+      const file=$('#storyPhotoInput').files&&$('#storyPhotoInput').files[0] || ($('#storyLibraryInput').files&&$('#storyLibraryInput').files[0]);
       if (!file) return toast(t('storyPhotoRequired'),'warning');
       const todayPosts=state.stories.filter(function (story) { return story.authorId==='me' && Number(story.createdAt)>Date.now()-24*60*60*1000; }).length;
       if (todayPosts>=STORY_MAX_DAILY_POSTS) return toast(t('storyLimit'),'warning');
