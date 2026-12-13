@@ -162,7 +162,8 @@
     'streakLabel':'ДНІ ПОСПІЛЬ','challengeProgressLabel':'ПРОГРЕС ЧЕЛЕНДЖУ',
     'nextMilestoneLabel':'НАСТУПНА ВІХА','continueLabel':'Продовжити','seeCrewLabel':'До команди',
     'cheerDeviceNote':'У демоверсії підтримка зберігається лише на цьому пристрої.',
-    'freshWeekLabel':'ПОЧНИ СВОЮ СЕРІЮ',
+    'freshWeekLabel':'ПОЧНИ СВОЮ СЕРІЮ'
+  });
 
   const en = {
     workspace:'WORKSPACE', today:'Today', explore:'Explore', create:'Create challenge', createChallenge:'Create challenge',
