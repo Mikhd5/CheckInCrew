@@ -703,3 +703,6 @@ body[data-theme="forest"] .mobile-tabbar,body[data-theme="forest"] .sidebar{back
   .header-actions .icon-button{width:42px;min-width:42px;height:42px;min-height:42px}
   .avatar-button .avatar{width:40px;height:40px}
 }
+
+.render-error-note{margin:12px 0;padding:12px 14px;border:1px solid rgba(244,199,120,.2);border-radius:12px;background:rgba(244,199,120,.07);color:#e8c98d;font-size:10px;line-height:1.55}
+body[data-theme="daylight"] .render-error-note{color:#785820;background:#fff8e9}
