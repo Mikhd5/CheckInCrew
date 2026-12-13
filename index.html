@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="/logo.png">
   <link rel="icon" type="image/png" href="/logo.png">
   <link rel="preconnect" href="https://images.pexels.com">
-  <link rel="stylesheet" href="/styles.css?v=2.13.0">
+  <link rel="stylesheet" href="/styles.css?v=2.14.0">
   <title>CheckInCrew — Show up. Level up. Together.</title>
 </head>
 <body>
@@ -95,10 +95,10 @@
           <div class="header-title" id="headerGreeting">Good morning, Alex</div>
         </div>
         <div class="header-actions">
-          <span class="preview-chip"><span class="status-dot"></span><span data-i18n="preview">Preview</span></span>
+          <span class="preview-chip"><span class="status-dot"></span><span id="authConnectionLabel" data-i18n="preview">Preview</span></span>
           <button class="icon-button" type="button" id="settingsButton" aria-label="Settings" title="Settings"><svg><use href="#i-settings"/></svg></button>
           <button class="icon-button" type="button" id="notificationsButton" aria-label="Notifications" title="Notifications"><svg><use href="#i-bell"/></svg><i class="notification-dot" id="notificationDot"></i></button>
-          <button class="avatar-button" type="button" id="headerProfileButton" aria-label="Open profile"><span class="avatar" id="headerAvatar">AM</span></button>
+          <button class="account-button" type="button" id="accountButton" aria-label="Sign in" title="Sign in"><span class="avatar" id="headerAvatar">CC</span><span class="account-button-label" id="accountButtonLabel">Sign in</span></button>
         </div>
       </header>
 
@@ -222,10 +222,10 @@
 
         <section class="page-section" id="page-profile" data-page-view="profile" aria-labelledby="profileHeading" hidden>
           <div class="page-topline"><div><span class="eyebrow" data-i18n="yourJourney">YOUR JOURNEY</span><h1 id="profileHeading" data-i18n="profileTitle">Your progress, your pace.</h1><p class="page-lead" data-i18n="profileLead">Every check-in is a promise you kept to yourself.</p></div><button class="button button-secondary" type="button" data-action="edit-profile"><svg><use href="#i-user"/></svg><span data-i18n="editProfile">Edit profile</span></button></div>
-          <section class="profile-hero-card"><div class="profile-hero-photo"></div><div class="profile-hero-content"><span class="avatar avatar-profile" id="profileAvatar">AM</span><div class="profile-main-copy"><h2 id="profileName">Alex Morgan</h2><p id="profileHandle">@alexmorgan · <span data-i18n="crewMember">Crew member</span></p><p id="profileBio" data-i18n="profileBioDefault">Keeping small promises, one day at a time.</p></div><span class="profile-status"><i></i><span data-i18n="previewProfile">PREVIEW PROFILE</span></span></div></section>
+          <section class="profile-hero-card"><div class="profile-hero-photo"></div><div class="profile-hero-content"><span class="avatar avatar-profile" id="profileAvatar">AM</span><div class="profile-main-copy"><h2 id="profileName">Alex Morgan</h2><p id="profileHandle">@alexmorgan · <span data-i18n="crewMember">Crew member</span></p><p id="profileBio" data-i18n="profileBioDefault">Keeping small promises, one day at a time.</p></div><span class="profile-status"><i></i><span id="profileStatusLabel" data-i18n="previewProfile">PREVIEW PROFILE</span></span></div></section>
           <div class="profile-stats" id="profileStats"></div>
           <div class="profile-columns"><section class="panel-card"><div class="section-heading section-heading-tight"><div><span class="eyebrow" data-i18n="earnedAlongTheWay">EARNED ALONG THE WAY</span><h2 data-i18n="yourAchievements">Your achievements</h2></div></div><div class="achievement-grid" id="achievementGrid"></div></section><section class="panel-card"><div class="section-heading section-heading-tight"><div><span class="eyebrow" data-i18n="recentSmallWins">RECENT SMALL WINS</span><h2 data-i18n="recentActivity">Recent activity</h2></div></div><div class="activity-list" id="profileActivity"></div></section></div>
-          <div class="preview-disclaimer"><svg><use href="#i-lock"/></svg><span data-i18n="localDataNotice">This preview keeps your profile and check-ins on this device only. Sign-in and cross-device sync are part of the next release.</span></div>
+          <div class="preview-disclaimer"><svg><use href="#i-lock"/></svg><span id="profileLocalDataNotice" data-i18n="localDataNotice">This preview keeps your profile and check-ins on this device only. Sign-in and cross-device sync are part of the next release.</span></div>
         </section>
       </main>
 
@@ -254,12 +254,49 @@
     <section class="settings-group settings-about"><h3 data-i18n="about">About</h3><p data-i18n="aboutCopy">CheckInCrew helps people keep small promises together. You are using the interactive browser preview.</p><div class="about-links"><button type="button" data-action="install-help" data-i18n="installApp">Install the app</button><button type="button" data-action="help" data-i18n="helpAndFeedback">Help & feedback</button><button type="button" data-action="reset-demo" data-i18n="resetPreview">Reset demo data</button></div></section>
   </div><div class="settings-bottom-note"><span class="status-dot"></span><span data-i18n="localPreview">Local preview · no account or payment required</span></div></div></dialog>
   <dialog class="app-dialog" id="notificationsDialog" aria-labelledby="notificationsTitle"><div class="dialog-shell dialog-narrow"><button class="dialog-close" type="button" data-close-dialog aria-label="Close"><svg><use href="#i-close"/></svg></button><span class="eyebrow" data-i18n="yourPeople">YOUR PEOPLE</span><h2 id="notificationsTitle" data-i18n="notifications">Notifications</h2><div id="notificationList" class="notification-list"></div><p class="dialog-hint" data-i18n="notificationsDemo">These are sample updates in the local preview. Live notifications will be connected after accounts and a backend are added.</p></div></dialog>
+
+  <dialog class="app-dialog auth-dialog" id="authDialog" aria-labelledby="authDialogTitle">
+    <div class="dialog-shell auth-shell">
+      <button class="dialog-close" type="button" data-close-dialog aria-label="Close"><svg><use href="#i-close"/></svg></button>
+      <div class="auth-brand"><span class="auth-brand-mark"><img src="/logo.png" alt=""></span><div><span class="eyebrow" data-i18n="authEyebrow">YOUR CHECKINCREW ACCOUNT</span><strong>CheckInCrew</strong></div></div>
+      <h2 id="authDialogTitle">Welcome back!</h2>
+      <p class="dialog-lead" id="authDialogLead">Sign in to keep your CheckInCrew profile with you.</p>
+      <div class="auth-config-notice" id="authConfigNotice">
+        <span class="auth-config-icon"><svg><use href="#i-lock"/></svg></span>
+        <div><strong id="authConfigTitle">Supabase needs to be connected</strong><p id="authConfigCopy">Add your Project URL and Publishable key to supabase-config.js.</p></div>
+      </div>
+      <div class="auth-account-panel" id="authAccountPanel" hidden>
+        <span class="auth-account-avatar" id="authAccountAvatar">CC</span>
+        <div><strong id="authAccountName">Your account</strong><small id="authAccountEmail"></small></div>
+        <span class="auth-connected-mark"><svg><use href="#i-check"/></svg></span>
+        <button class="button button-secondary button-full" type="button" data-action="auth-signout"><span data-i18n="signOut">Sign out</span></button>
+      </div>
+      <div id="authFormPanel" hidden>
+        <div class="auth-tabs" id="authModeTabs">
+          <button type="button" class="auth-tab is-active" data-action="auth-mode-signin" aria-pressed="true" data-i18n="authTabSignIn">Sign in</button>
+          <button type="button" class="auth-tab" data-action="auth-mode-signup" aria-pressed="false" data-i18n="authTabSignUp">Create account</button>
+        </div>
+        <form id="authForm" novalidate>
+          <label class="form-field auth-name-field" id="authNameField" hidden><span data-i18n="authName">What should we call you?</span><input id="authDisplayName" type="text" maxlength="32" autocomplete="name" placeholder="Your name"></label>
+          <label class="form-field"><span data-i18n="authEmail">Email address</span><input id="authEmailInput" type="email" name="email" maxlength="254" autocomplete="email" required placeholder="you@example.com"></label>
+          <label class="form-field" id="authPasswordField"><span id="authPasswordLabel" data-i18n="authPassword">Password</span><input id="authPasswordInput" type="password" name="password" autocomplete="current-password" minlength="8" required placeholder="••••••••"></label>
+          <div class="auth-form-meta"><small data-i18n="authPasswordRule">At least 8 characters.</small><button type="button" class="auth-text-button" id="authForgotButton" data-action="auth-forgot" data-i18n="authForgot">Forgot password?</button></div>
+          <button type="button" class="auth-text-button auth-back-button" id="authBackButton" data-action="auth-back" hidden data-i18n="authBackToSignIn">Back to sign in</button>
+          <p class="auth-message" id="authMessage" role="status" aria-live="polite" hidden></p>
+          <button class="button button-primary button-full auth-submit" type="submit"><span id="authSubmitLabel">Sign in</span><svg><use href="#i-arrow"/></svg></button>
+        </form>
+        <p class="auth-legal" data-i18n="authLegal">By continuing, you agree to our Terms and Privacy notice.</p>
+      </div>
+    </div>
+  </dialog>
   <dialog class="app-dialog" id="quickDialog" aria-labelledby="quickDialogTitle"><div class="dialog-shell dialog-narrow"><button class="dialog-close" type="button" data-close-dialog aria-label="Close"><svg><use href="#i-close"/></svg></button><div id="quickDialogContent"></div></div></dialog>
   <dialog class="app-dialog" id="gameDialog" aria-labelledby="gameDialogTitle"><div class="dialog-shell"><button class="dialog-close" type="button" data-close-dialog aria-label="Close"><svg><use href="#i-close"/></svg></button><div id="gameDialogContent"></div></div></dialog>
   <dialog class="app-dialog" id="welcomeDialog" aria-labelledby="welcomeTitle"><div class="dialog-shell welcome-dialog"><div class="welcome-logo"><img src="/logo.png" alt="CheckInCrew"></div><span class="eyebrow" data-i18n="welcomeTo">WELCOME TO</span><h2 id="welcomeTitle">CheckInCrew</h2><p class="dialog-lead" data-i18n="welcomeCopy">A small daily promise feels lighter when your people are right there with you.</p><div class="welcome-points"><span><svg><use href="#i-check"/></svg><b data-i18n="chooseOne">Choose one simple challenge</b></span><span><svg><use href="#i-users"/></svg><b data-i18n="bringYourCrew">Bring your people along</b></span><span><svg><use href="#i-spark"/></svg><b data-i18n="celebrateProgress">Celebrate showing up</b></span></div><button class="button button-primary button-full" type="button" id="startPreviewButton"><span data-i18n="explorePreview">Explore the preview</span><svg><use href="#i-arrow"/></svg></button><p class="welcome-footnote" data-i18n="welcomeFootnote">No sign-up needed for this preview. Your demo data stays on this device.</p></div></dialog>
   <dialog class="app-dialog" id="timerDialog" aria-labelledby="timerTitle"><div class="dialog-shell dialog-narrow timer-dialog"><button class="dialog-close" type="button" data-close-dialog aria-label="Close"><svg><use href="#i-close"/></svg></button><span class="eyebrow" data-i18n="quietMomentum">QUIET MOMENTUM</span><h2 id="timerTitle" data-i18n="focusSprint">Focus Sprint</h2><p class="dialog-lead" data-i18n="timerCopy">Choose a focus block. Keep one promise to your attention.</p><div class="timer-presets"><button type="button" data-minutes="15">15 min</button><button type="button" class="selected" data-minutes="25">25 min</button><button type="button" data-minutes="45">45 min</button></div><div class="timer-face" id="timerFace">25:00</div><p class="timer-status" id="timerStatus" data-i18n="readyWhenYouAre">Ready when you are.</p><div class="timer-actions"><button class="button button-secondary" type="button" id="timerResetButton" data-i18n="reset">Reset</button><button class="button button-primary" type="button" id="timerStartButton" data-i18n="startFocus">Start focus</button></div></div></dialog>
 
   <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
-  <script src="/app.js?v=2.13.0" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" defer></script>
+  <script src="/supabase-config.js?v=2.14.0" defer></script>
+  <script src="/app.js?v=2.14.0" defer></script>
 </body>
 </html>
