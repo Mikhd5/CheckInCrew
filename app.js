@@ -480,6 +480,7 @@
   let previewUserSnapshot = null;
   const storyObjectUrls = new Map();
   let remoteStories = [];
+  let remoteStoryChallenges = [];
   let remoteStoryViews = [];
   let remoteStoryReactions = [];
   let remoteStoriesLoaded = false;
@@ -762,6 +763,7 @@
     if (!authUser || !supabaseClient) return;
     const requestId=++storyLoadRequest;
     try {
+      await loadRemoteStoryChallenges();
       const {data:rows,error}=await supabaseClient.from('stories')
         .select('id,author_id,challenge_id,storage_path,caption,created_at,expires_at')
         .gt('expires_at',new Date().toISOString())
@@ -978,6 +980,25 @@
     }
     return wrapper;
   }
+  async function loadRemoteStoryChallenges() {
+    if (!authUser || !supabaseClient) {
+      remoteStoryChallenges=[];
+      return [];
+    }
+    const {data,error}=await supabaseClient.from('challenge_members')
+      .select('challenge_id,challenges!inner(id,title,is_community,status)')
+      .eq('user_id',authUser.id)
+      .is('left_at',null)
+      .eq('challenges.status','active')
+      .eq('challenges.is_community',false);
+    if(error)throw error;
+    remoteStoryChallenges=(data||[]).map(function(row){
+      const challenge=Array.isArray(row.challenges)?row.challenges[0]:row.challenges;
+      return challenge?{id:challenge.id,title:challenge.title}:null;
+    }).filter(Boolean);
+    return remoteStoryChallenges;
+  }
+
   function renderStoryRail() {
     const rail=$('#storiesRail');
     if (!rail) return;
@@ -999,12 +1020,16 @@
     const select=$('#storyChallengeInput');
     if (select) {
       const field=select.closest('label');
+      if (field) field.hidden=false;
+      const value=select.value;
       if (authUser) {
-        if (field) field.hidden=true;
-        select.value='';
+        select.innerHTML='<option value="">'+(state.settings.language==='uk'?'Обери приватну команду':'Choose a private crew')+'</option>'+remoteStoryChallenges.map(function (ch) {
+          return '<option value="'+escapeHtml(ch.id)+'">'+escapeHtml(ch.title)+'</option>';
+        }).join('');
+        select.value=remoteStoryChallenges.some(function (ch) { return ch.id===value; })?value:'';
+        select.disabled=remoteStoryChallenges.length===0;
       } else {
-        if (field) field.hidden=false;
-        const value=select.value;
+        select.disabled=false;
         select.innerHTML='<option value="">'+(state.settings.language==='uk'?'Просто момент':'Just a moment')+'</option>'+state.challenges.filter(function (ch) { return ch.isJoined&&!ch.ended; }).map(function (ch) { return '<option value="'+escapeHtml(ch.id)+'">'+escapeHtml(challengeText(ch,'title'))+'</option>'; }).join('');
         select.value=value;
       }
@@ -1021,7 +1046,7 @@
     $('#publishStoryButton').disabled=true;
     const expiryHint=$('#storyExpiryHint');
     if (expiryHint) expiryHint.textContent=authUser
-      ? (state.settings.language==='uk'?'Історія буде видима всім користувачам спільноти CheckInCrew протягом 24 годин.':'Your story will be visible to signed-in CheckInCrew community members for 24 hours.')
+      ? (state.settings.language==='uk'?'Історію побачать учасники обраного приватного челенджу протягом 24 годин.':'Your Story will be visible only to members of the selected private challenge for 24 hours.')
       : t('storyExpiryHint');
     if (storyDraftPreviewUrl) { URL.revokeObjectURL(storyDraftPreviewUrl); storyDraftPreviewUrl=null; }
     renderStoryRail();
@@ -2210,6 +2235,8 @@
       event.preventDefault();
       const file=selectedStoryFile;
       if (!file) return toast(t('storyPhotoRequired'),'warning');
+      const selectedChallengeId=$('#storyChallengeInput').value;
+      if (authUser && !selectedChallengeId) return toast(state.settings.language==='uk'?'Обери приватний челендж для цієї історії.':'Choose a private challenge for this Story.','warning');
       const todayPosts=state.stories.filter(function (story) { return story.authorId==='me' && Number(story.createdAt)>Date.now()-24*60*60*1000; }).length;
       if (!authUser && todayPosts>=STORY_MAX_DAILY_POSTS) return toast(t('storyLimit'),'warning');
       const button=$('#publishStoryButton');
@@ -2224,7 +2251,7 @@
           const {error:uploadError}=await supabaseClient.storage.from('crew-stories').upload(storagePath,blob,{contentType:'image/jpeg',cacheControl:'300',upsert:false});
           if (uploadError) throw uploadError;
           const {error:insertError}=await supabaseClient.from('stories').insert({
-            id:id,author_id:authUser.id,challenge_id:null,storage_path:storagePath,caption:$('#storyCaptionInput').value.trim()
+            id:id,author_id:authUser.id,challenge_id:selectedChallengeId,storage_path:storagePath,caption:$('#storyCaptionInput').value.trim()
           });
           if (insertError) {
             await supabaseClient.storage.from('crew-stories').remove([storagePath]);
@@ -2248,7 +2275,7 @@
         console.error('Story publishing failed.',error);
         button.disabled=false;
         const detail=error&&error.message?error.message:'';
-        toast(detail.toLowerCase().includes('size')?t('storyFileTooLarge'):detail.toLowerCase().includes('decode')?t('storyImageOnly'):detail.includes('active crew')?'Спочатку перевір приєднання до спільноти CheckInCrew.':detail||t('storyStorageError'),'warning');
+        toast(detail.toLowerCase().includes('size')?t('storyFileTooLarge'):detail.toLowerCase().includes('decode')?t('storyImageOnly'):detail.includes('active private challenge')?'Join an active private challenge before sharing a Story.':detail.includes('choose a private challenge')?'Choose a private challenge before sharing a Story.':detail||t('storyStorageError'),'warning');
       } finally {
         button.classList.remove('is-loading');
       }
