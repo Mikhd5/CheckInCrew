@@ -52,6 +52,7 @@ Settings, notifications, help, installation instructions, and account controls a
 **Today**
 - Greeting and local date.
 - A single hero statement and one high-value CTA.
+- A horizontal Crew Stories rail immediately below the greeting, with a create affordance, unseen rings, 24-hour expiry and full-screen playback.
 - Four derived stats: active streak, weekly check-ins, active challenges, crew position.
 - Active challenge cards with status, progress, daily CTA, and details.
 - Weekly activity chart.
@@ -131,7 +132,7 @@ Settings, notifications, help, installation instructions, and account controls a
 - The interface must show the relevant local date and avoid ambiguous midnight behaviour.
 - Creator may edit an active challenge only before its first member check-in; after progress begins, goal and duration are locked.
 - Members can leave at any time. The creator can end the challenge.
-- No public challenge discovery, chat, photo proof, automatic health integrations, or payment mechanics in the MVP.
+- No public challenge discovery, chat, check-in photo proof, automatic health integrations, or payment mechanics in the MVP. Optional 24-hour private-crew Stories are separate social moments; they never verify a check-in.
 
 ### Leaderboard
 1. Total completed check-ins, descending.
@@ -162,7 +163,7 @@ The current web preview is a local interactive prototype:
 - They do not sync across devices and do not create real accounts.
 - Crew members and leaderboard data are illustrative.
 - Invite/share actions share a preview URL and message; they do not yet create a secure, redeemable server invitation.
-- Reports and privacy preferences are stored locally only.
+- Stories, story views, photo blobs, reports, privacy preferences, and Crew Cheers are stored locally only; Stories do not sync across devices and do not upload photos to a server.
 - Browser reminders are not scheduled push notifications.
 - Pexels photography loads from its CDN and therefore needs a network connection.
 - PWA shell caching can keep the interface available offline, but offline submissions are not uploaded or reconciled with a server.
