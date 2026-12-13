@@ -94,7 +94,7 @@ VALUES ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000
 -- Once blocked, profile visibility and kudos between the pair are denied.
 INSERT INTO public.user_blocks (blocker_id, blocked_id)
 VALUES ('00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000001');
-DO $
+DO $$
 DECLARE denied boolean := false;
 BEGIN
   IF EXISTS (SELECT 1 FROM public.profiles WHERE id = '00000000-0000-4000-8000-000000000001') THEN
@@ -107,7 +107,7 @@ BEGIN
   EXCEPTION WHEN raise_exception THEN denied := true;
   END;
   IF NOT denied THEN RAISE EXCEPTION 'Expected kudos between blocked users to be rejected'; END IF;
-END $;
+END $$;
 
 -- Leaving a challenge revokes access to its private content.
 SELECT public.leave_challenge('10000000-0000-4000-8000-000000000001');
