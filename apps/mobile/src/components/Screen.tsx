@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, space, typeScale } from "../theme";
 
 export function Screen({ eyebrow, title, subtitle, children }: {
   eyebrow?: string; title: string; subtitle?: string; children: ReactNode;
 }) {
   return (
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
     <ScrollView
       style={styles.root}
       contentContainerStyle={styles.content}
@@ -27,6 +29,7 @@ export function Screen({ eyebrow, title, subtitle, children }: {
       {children}
       <View style={{ height: 20 }} />
     </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -60,6 +63,7 @@ export function BodyText({ children }: { children: string }) {
 }
 
 const styles = StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: colors.background },
   root: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: space.lg, paddingTop: 14, gap: space.lg },
   brandRow: { flexDirection: "row", alignItems: "center", gap: 11, paddingBottom: 17, borderBottomWidth: 1, borderBottomColor: colors.border },
