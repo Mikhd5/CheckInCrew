@@ -33,11 +33,12 @@ export default function StoriesScreen() {
   }, []);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   useEffect(() => {
-    if (!supabase || !userId) return;
-    const channel = supabase.channel("checkincrew-native-stories")
+    const client = supabase;
+    if (!client || !userId) return;
+    const channel = client.channel("checkincrew-native-stories")
       .on("postgres_changes", { event: "*", schema: "public", table: "stories" }, () => { void load(); })
       .subscribe();
-    return () => { void supabase.removeChannel(channel); };
+    return () => { void client.removeChannel(channel); };
   }, [load, userId]);
   const openPicker = async (source: "camera" | "library") => {
     try {
