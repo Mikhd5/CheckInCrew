@@ -44,7 +44,7 @@ begin
   values (
     new.id,
     profile_display_name,
-    'member_' || right(replace(new.id::text,'-',''),8),
+    'member_' || right(replace(new.id::text,'-',''),16),
     '',
     profile_timezone
   )
@@ -60,6 +60,21 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
 after insert on auth.users
 for each row execute function public.handle_new_auth_user();
+
+-- Backfill Auth accounts that already existed before the profile trigger was installed.
+insert into public.profiles(id,display_name,username,bio,timezone)
+select
+  u.id,
+  coalesce(
+    nullif(left(btrim(u.raw_user_meta_data ->> 'display_name'),32),''),
+    nullif(left(split_part(coalesce(u.email,''),'@',1),32),''),
+    'Crew member'
+  ),
+  'member_' || right(replace(u.id::text,'-',''),16),
+  '',
+  coalesce(nullif(u.raw_user_meta_data ->> 'timezone',''),'UTC')
+from auth.users u
+on conflict (id) do nothing;
 
 create table if not exists public.challenges (
   id uuid primary key default gen_random_uuid(),
