@@ -30,6 +30,24 @@
     workspace:'РОБОЧИЙ ПРОСТІР', today:'Сьогодні', explore:'Огляд', create:'Створити', createChallenge:'Створити челендж',
     crew:'Команда', profile:'Профіль', betterTogether:'Разом легше', inviteFriends:'Маленькі обіцянки легше виконувати, коли поруч є свої люди.',
     inviteCrew:'Запросити команду', previewSaved:'Демо · збережено на цьому пристрої', yourProfile:'Твій профіль', yourSpace:'ТВОЯ ПРОСТІР',
+    account:'Акаунт', signIn:'Увійти', signOut:'Вийти', accountConnected:'Акаунт підключено',
+    authEyebrow:'ТВІЙ CHECKINCREW АКАУНТ', authWelcome:'З поверненням!', authWelcomeCopy:'Увійди, щоб зберегти свій профіль у CheckInCrew.',
+    authCreateTitle:'Створи акаунт', authCreateCopy:'Приєднуйся до команди та зберігай свій профіль.',
+    authTabSignIn:'Увійти', authTabSignUp:'Реєстрація', authEmail:'Електронна пошта', authPassword:'Пароль',
+    authName:'Як до тебе звертатися?', authNewPassword:'Новий пароль', authForgot:'Забув пароль?', authSendReset:'Надіслати посилання',
+    authBackToSignIn:'Повернутися до входу', authSubmitSignIn:'Увійти', authSubmitSignUp:'Створити акаунт',
+    authPasswordRule:'Щонайменше 8 символів.', authLegal:'Продовжуючи, ти погоджуєшся з нашими Умовами та Політикою приватності.',
+    authConfigTitle:'Потрібно підключити Supabase', authConfigCopy:'Додай Project URL і Publishable key у файл supabase-config.js. Після цього вхід та реєстрація запрацюють.',
+    authSdkMissing:'Не вдалося завантажити Supabase SDK. Перевір підключення до інтернету та онови сторінку.',
+    authCheckEmail:'Перевір пошту — надіслали лист для підтвердження акаунта.',
+    authResetSent:'Якщо акаунт із цією адресою існує, на пошту надійде посилання для відновлення пароля.',
+    authPasswordUpdated:'Пароль оновлено. Тепер можеш користуватися акаунтом.',
+    authSignedIn:'Ти успішно увійшов.', authSignedOut:'Ти вийшов з акаунта на цьому пристрої.',
+    authGenericError:'Не вдалося виконати дію. Перевір дані та спробуй ще раз.',
+    authProfileError:'Акаунт підключено, але профіль не завантажився. Перевір SQL-схему Supabase.',
+    authSignedInAs:'Ти увійшов як', authLocalDataNote:'Акаунт підключено. Поки що челенджі, відмітки та Stories у цій версії залишаються на цьому пристрої.',
+    previewOnlyNote:'Профіль і демодані зберігаються на цьому пристрої. Увійди, щоб підключити акаунт.',
+    
     preview:'ДЕМО', letsMake:'Зробімо сьогодні', count:'особливим.', todayLead:'Маленький прогрес разом із людьми, які тебе підтримують.',
     yourCrewIsHere:'ТВОЯ КОМАНДА ПОРУЧ', showUpTogether:'Будь поруч із собою.<br><span>І будь поруч з командою.</span>',
     heroCopy:'Обери одну невелику обіцянку на сьогодні. Твої люди поруч, щоб підтримати тебе.',
@@ -175,6 +193,24 @@
     workspace:'WORKSPACE', today:'Today', explore:'Explore', create:'Create challenge', createChallenge:'Create challenge',
     crew:'Crew', profile:'Profile', betterTogether:'Better together', inviteFriends:'Small promises are easier to keep with people beside you.',
     inviteCrew:'Invite your crew', previewSaved:'Preview · saved on this device', yourProfile:'Your profile', yourSpace:'YOUR SPACE',
+    account:'Account', signIn:'Sign in', signOut:'Sign out', accountConnected:'Account connected',
+    authEyebrow:'YOUR CHECKINCREW ACCOUNT', authWelcome:'Welcome back!', authWelcomeCopy:'Sign in to keep your CheckInCrew profile with you.',
+    authCreateTitle:'Create your account', authCreateCopy:'Join your crew and save your profile.',
+    authTabSignIn:'Sign in', authTabSignUp:'Create account', authEmail:'Email address', authPassword:'Password',
+    authName:'What should we call you?', authNewPassword:'New password', authForgot:'Forgot password?', authSendReset:'Send reset link',
+    authBackToSignIn:'Back to sign in', authSubmitSignIn:'Sign in', authSubmitSignUp:'Create account',
+    authPasswordRule:'At least 8 characters.', authLegal:'By continuing, you agree to our Terms and Privacy notice.',
+    authConfigTitle:'Supabase needs to be connected', authConfigCopy:'Add your Project URL and Publishable key to supabase-config.js. Sign-in and sign-up will be available after that.',
+    authSdkMissing:'The Supabase SDK could not be loaded. Check your internet connection and refresh the page.',
+    authCheckEmail:'Check your inbox — we sent you an email to confirm your account.',
+    authResetSent:'If an account exists for this address, a password reset link will arrive by email.',
+    authPasswordUpdated:'Your password has been updated. You can keep using your account.',
+    authSignedIn:'You are signed in.', authSignedOut:'You have signed out on this device.',
+    authGenericError:'Something went wrong. Check your details and try again.',
+    authProfileError:'Your account is connected, but the profile could not be loaded. Check the Supabase SQL schema.',
+    authSignedInAs:'Signed in as', authLocalDataNote:'Your account is connected. Challenges, check-ins and Stories in this preview are still stored on this device.',
+    previewOnlyNote:'Your profile and demo data are stored on this device. Sign in to connect your account.',
+    
     preview:'PREVIEW', letsMake:"Let's make today", count:'count.', todayLead:'A little progress, shared with the people who keep you going.',
     yourCrewIsHere:'YOUR CREW IS HERE', showUpTogether:'Show up for yourself.<br><span>Show up together.</span>',
     heroCopy:'Pick one small promise for today. Your people are right here to cheer you on.',
@@ -429,6 +465,15 @@
   let storyDraftPreviewUrl = null;
   let selectedStoryFile = null;
   let pendingDeleteStoryId = null;
+  let supabaseClient = null;
+  let authSession = null;
+  let authUser = null;
+  let authMode = 'signin';
+  let authBusy = false;
+  let authProfileRequest = 0;
+  let authSdkUnavailable = false;
+  let authSubscription = null;
+  let previewUserSnapshot = null;
   const storyObjectUrls = new Map();
   const STORY_DB_NAME = 'checkincrew-media-v1';
   const STORY_DB_STORE = 'photos';
@@ -1156,6 +1201,7 @@
     renderTask('crew','#page-crew',renderCrew);
     renderTask('profile','#page-profile',renderProfile);
     renderTask('notifications','#notificationsDialog',renderNotifications);
+    renderAuthUi();
   }
 
   function showPage(page, updateHash) {
@@ -1348,12 +1394,22 @@
     $('#quickDialogContent').innerHTML=html;
     openDialog('quickDialog');
   }
-  function saveProfile(event) {
+  async function saveProfile(event) {
     event.preventDefault();
     const name=$('#editName').value.trim(), handle=$('#editHandle').value.trim(), bio=$('#editBio').value.trim();
     if (!name || !handle) return toast(t('profileFieldsRequired'),'warning');
     const normalizedHandle=handle.charAt(0)==='@'?handle.slice(1):handle;
     if(!/^[A-Za-z0-9._]{2,23}$/.test(normalizedHandle)) return toast(t('invalidUsername'),'warning');
+    if(authUser&&supabaseClient){
+      const {error}=await supabaseClient.from('profiles').update({
+        display_name:name,username:normalizedHandle,bio:bio
+      }).eq('id',authUser.id);
+      if(error){
+        console.error('Supabase profile update failed.',error);
+        toast(error.code==='23505'?t('invalidUsername'):t('authGenericError'),'warning');
+        return;
+      }
+    }
     state.user.name=name;
     state.user.handle='@'+normalizedHandle;
     state.user.bio=bio;
@@ -1447,6 +1503,282 @@
     } else installHelp();
   }
 
+
+  function supabaseConfig() {
+    const config=window.CHECKINCREW_CONFIG || {};
+    return {
+      url:String(config.supabaseUrl || '').trim(),
+      key:String(config.supabasePublishableKey || config.supabaseAnonKey || '').trim()
+    };
+  }
+  function authRedirectUrl() {
+    return window.location.origin + window.location.pathname;
+  }
+  function setAuthMessage(message,kind) {
+    const node=$('#authMessage');
+    if(!node)return;
+    node.textContent=message || '';
+    node.hidden=!message;
+    node.className='auth-message'+(kind?' is-'+kind:'');
+  }
+  function setAuthMode(mode) {
+    authMode=mode;
+    setAuthMessage('');
+    const password=$('#authPasswordInput');
+    if(password)password.value='';
+    renderAuthDialog();
+  }
+  function renderAuthDialog() {
+    const configured=Boolean(supabaseClient);
+    const config=supabaseConfig();
+    const configNotice=$('#authConfigNotice');
+    const configTitle=$('#authConfigTitle');
+    const configCopy=$('#authConfigCopy');
+    const formPanel=$('#authFormPanel');
+    const accountPanel=$('#authAccountPanel');
+    const tabs=$('#authModeTabs');
+    if(configNotice)configNotice.hidden=configured;
+    if(configTitle)configTitle.textContent=authSdkUnavailable?t('authSdkMissing'):t('authConfigTitle');
+    if(configCopy)configCopy.textContent=authSdkUnavailable?t('authSdkMissing'):t('authConfigCopy');
+    if(formPanel)formPanel.hidden=!configured||Boolean(authUser);
+    if(accountPanel)accountPanel.hidden=!authUser;
+    if(tabs)tabs.hidden=!configured||Boolean(authUser)||authMode==='recovery'||authMode==='update-password';
+    const nameField=$('#authNameField');
+    const passwordField=$('#authPasswordField');
+    const forgot=$('#authForgotButton');
+    const back=$('#authBackButton');
+    const title=$('#authDialogTitle');
+    const lead=$('#authDialogLead');
+    const passwordLabel=$('#authPasswordLabel');
+    const submitLabel=$('#authSubmitLabel');
+    const nameInput=$('#authDisplayName');
+    const passwordInput=$('#authPasswordInput');
+    if(nameField)nameField.hidden=authMode!=='signup';
+    if(passwordField)passwordField.hidden=authMode==='recovery';
+    if(nameInput)nameInput.required=authMode==='signup';
+    if(passwordInput){
+      passwordInput.required=authMode!=='recovery';
+      passwordInput.minLength=(authMode==='signup'||authMode==='update-password')?8:0;
+      passwordInput.autocomplete=authMode==='signup'||authMode==='update-password'?'new-password':'current-password';
+    }
+    if(forgot)forgot.hidden=authMode!=='signin';
+    if(back)back.hidden=authMode!=='recovery'&&authMode!=='update-password';
+    if(title)title.textContent=authUser?t('account'):authMode==='signup'?t('authCreateTitle'):authMode==='recovery'?t('authForgot'):authMode==='update-password'?t('authNewPassword'):t('authWelcome');
+    if(lead)lead.textContent=authUser?t('authSignedInAs')+' '+(authUser.email||''):authMode==='signup'?t('authCreateCopy'):authMode==='recovery'?t('authResetSent'):authMode==='update-password'?t('authNewPassword'):t('authWelcomeCopy');
+    if(passwordLabel)passwordLabel.textContent=t(authMode==='update-password'?'authNewPassword':'authPassword');
+    if(submitLabel)submitLabel.textContent=authMode==='signup'?t('authSubmitSignUp'):authMode==='recovery'?t('authSendReset'):authMode==='update-password'?t('authNewPassword'):t('authSubmitSignIn');
+    if(configured&&configNotice)configNotice.hidden=true;
+    const signInTab=$('[data-action="auth-mode-signin"]');
+    const signUpTab=$('[data-action="auth-mode-signup"]');
+    if(signInTab){signInTab.classList.toggle('is-active',authMode==='signin');signInTab.setAttribute('aria-pressed',String(authMode==='signin'));}
+    if(signUpTab){signUpTab.classList.toggle('is-active',authMode==='signup');signUpTab.setAttribute('aria-pressed',String(authMode==='signup'));}
+    const accountName=$('#authAccountName');
+    const accountEmail=$('#authAccountEmail');
+    const accountAvatar=$('#authAccountAvatar');
+    if(accountName)accountName.textContent=state.user.name||t('account');
+    if(accountEmail)accountEmail.textContent=authUser&&authUser.email?authUser.email:'';
+    if(accountAvatar)accountAvatar.textContent=initials(state.user.name);
+  }
+  function renderAuthUi() {
+    const button=$('#accountButton');
+    const label=$('#accountButtonLabel');
+    const avatar=$('#headerAvatar');
+    const stateLabel=$('#authConnectionLabel');
+    const config=supabaseConfig();
+    const ready=Boolean(supabaseClient);
+    if(button){
+      button.classList.toggle('is-connected',Boolean(authUser));
+      button.setAttribute('aria-label',authUser?t('account'):t('signIn'));
+      button.title=authUser?t('account'):t('signIn');
+    }
+    if(label)label.textContent=authUser?t('account'):t('signIn');
+    if(avatar)avatar.textContent=authUser?initials(state.user.name):'CC';
+    if(stateLabel)stateLabel.textContent=authUser?t('accountConnected'):t('preview');
+    const profileStatus=$('#profileStatusLabel');
+    if(profileStatus)profileStatus.textContent=authUser?t('accountConnected'):t('previewProfile');
+    const localNotice=$('#profileLocalDataNotice');
+    if(localNotice)localNotice.textContent=authUser?t('authLocalDataNote'):t('previewOnlyNote');
+    const notice=$('#authConfigNotice');
+    if(notice&&!ready){
+      const title=$('#authConfigTitle');
+      const copy=$('#authConfigCopy');
+      if(title)title.textContent=authSdkUnavailable?t('authSdkMissing'):t('authConfigTitle');
+      if(copy)copy.textContent=authSdkUnavailable?t('authSdkMissing'):t('authConfigCopy');
+      notice.hidden=false;
+    }
+    renderAuthDialog();
+    return Boolean(config.url&&config.key);
+  }
+  function openAccountMenu() {
+    authMode='signin';
+    setAuthMessage('');
+    renderAuthUi();
+    openDialog('authDialog');
+  }
+  async function loadProfileFromSupabase(user) {
+    if(!supabaseClient||!user)return;
+    const requestId=++authProfileRequest;
+    let {data,error}=await supabaseClient.from('profiles')
+      .select('id,display_name,username,bio,avatar_url,timezone')
+      .eq('id',user.id)
+      .maybeSingle();
+    if(requestId!==authProfileRequest||!authUser||authUser.id!==user.id)return;
+    if(error){
+      console.error('Could not load Supabase profile.',error);
+      toast(t('authProfileError'),'warning');
+      return;
+    }
+    if(!data){
+      const metadata=user.user_metadata||{};
+      const displayName=String(metadata.display_name||user.email||'Crew member').split('@')[0].trim().slice(0,32)||'Crew member';
+      const username='member_'+String(user.id).replace(/-/g,'').slice(0,8);
+      const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+      const created=await supabaseClient.from('profiles')
+        .insert({id:user.id,display_name:displayName,username:username,bio:'',timezone:timezone})
+        .select('id,display_name,username,bio,avatar_url,timezone')
+        .single();
+      if(requestId!==authProfileRequest||!authUser||authUser.id!==user.id)return;
+      if(created.error){
+        console.error('Could not provision missing Supabase profile.',created.error);
+        toast(t('authProfileError'),'warning');
+        return;
+      }
+      data=created.data;
+    }
+    if(!previewUserSnapshot)previewUserSnapshot=Object.assign({},state.user);
+    state.user.id=data.id;
+    state.user.name=data.display_name;
+    state.user.handle='@'+data.username;
+    state.user.bio=data.bio||'';
+    state.user.timezone=data.timezone||state.user.timezone;
+    try{
+      localStorage.setItem(LEGACY_PROFILE_NAME,state.user.name);
+      localStorage.setItem(LEGACY_PROFILE_HANDLE,state.user.handle);
+    }catch(_){}
+    persist();
+    render();
+  }
+  function initSupabaseAuth() {
+    const config=supabaseConfig();
+    if(!config.url||!config.key){
+      renderAuthUi();
+      return;
+    }
+    if(!window.supabase||typeof window.supabase.createClient!=='function'){
+      authSdkUnavailable=true;
+      renderAuthUi();
+      return;
+    }
+    try{
+      supabaseClient=window.supabase.createClient(config.url,config.key,{
+        auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+      });
+      const listener=supabaseClient.auth.onAuthStateChange(function(event,session){
+        authSession=session||null;
+        authUser=session&&session.user?session.user:null;
+        if(event==='PASSWORD_RECOVERY'){
+          authMode='update-password';
+          window.setTimeout(function(){
+            renderAuthUi();
+            openDialog('authDialog');
+          },0);
+        }else{
+          renderAuthUi();
+        }
+        if(authUser && ['INITIAL_SESSION','SIGNED_IN','USER_UPDATED'].includes(event)){
+          const user=authUser;
+          window.setTimeout(function(){loadProfileFromSupabase(user);},0);
+        }else if(event==='SIGNED_OUT'){
+          authProfileRequest++;
+        }
+      });
+      authSubscription=listener&&listener.data?listener.data.subscription:null;
+      renderAuthUi();
+    }catch(error){
+      console.error('Supabase client initialization failed.',error);
+      supabaseClient=null;
+      authSdkUnavailable=true;
+      renderAuthUi();
+    }
+  }
+  async function submitAuthForm(event) {
+    event.preventDefault();
+    if(!supabaseClient){
+      setAuthMessage(t(authSdkUnavailable?'authSdkMissing':'authConfigCopy'),'error');
+      return;
+    }
+    if(authBusy)return;
+    const form=$('#authForm');
+    if(form&&!form.reportValidity())return;
+    const email=$('#authEmailInput').value.trim().toLowerCase();
+    const password=$('#authPasswordInput').value;
+    const displayName=$('#authDisplayName').value.trim();
+    const button=$('#authSubmitButton');
+    authBusy=true;
+    if(button){button.disabled=true;button.classList.add('is-loading');}
+    try{
+      if(authMode==='signin'){
+        const {error}=await supabaseClient.auth.signInWithPassword({email:email,password:password});
+        if(error)throw error;
+        setAuthMessage(t('authSignedIn'),'success');
+      }else if(authMode==='signup'){
+        const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+        const {data,error}=await supabaseClient.auth.signUp({
+          email:email,
+          password:password,
+          options:{
+            data:{display_name:displayName,timezone:timezone},
+            emailRedirectTo:authRedirectUrl()
+          }
+        });
+        if(error)throw error;
+        if(data&&data.session){
+          setAuthMessage(t('authSignedIn'),'success');
+        }else{
+          authMode='signin';
+          renderAuthDialog();
+          setAuthMessage(t('authCheckEmail'),'success');
+        }
+      }else if(authMode==='recovery'){
+        const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:authRedirectUrl()});
+        if(error)throw error;
+        setAuthMessage(t('authResetSent'),'success');
+      }else if(authMode==='update-password'){
+        const {error}=await supabaseClient.auth.updateUser({password:password});
+        if(error)throw error;
+        setAuthMessage(t('authPasswordUpdated'),'success');
+        authMode='signin';
+        renderAuthDialog();
+      }
+    }catch(error){
+      console.error('Supabase Auth request failed.',error);
+      setAuthMessage(error&&error.message?error.message:t('authGenericError'),'error');
+    }finally{
+      authBusy=false;
+      if(button){button.disabled=false;button.classList.remove('is-loading');}
+    }
+  }
+  async function signOutFromAccount() {
+    if(!supabaseClient||!authUser)return;
+    const {error}=await supabaseClient.auth.signOut({scope:'local'});
+    if(error){
+      console.error('Supabase sign-out failed.',error);
+      setAuthMessage(error.message||t('authGenericError'),'error');
+      return;
+    }
+    authUser=null;
+    authSession=null;
+    authProfileRequest++;
+    if(previewUserSnapshot){
+      state.user=Object.assign({},previewUserSnapshot);
+      previewUserSnapshot=null;
+    }
+    persist();
+    closeDialog($('#authDialog'));
+    render();
+    toast(t('authSignedOut'));
+  }
+
   function startFocusGame() {
     clearInterval(timerInterval);
     timerRunning=false;timerInitialSeconds=25*60;timerSeconds=timerInitialSeconds;
@@ -1520,6 +1852,11 @@
       case 'confirm-report':confirmReport(id);break;
       case 'invite':inviteCrew();break;
       case 'edit-profile':openEditProfile();break;
+      case 'auth-mode-signin':setAuthMode('signin');break;
+      case 'auth-mode-signup':setAuthMode('signup');break;
+      case 'auth-forgot':setAuthMode('recovery');break;
+      case 'auth-back':setAuthMode('signin');break;
+      case 'auth-signout':signOutFromAccount();break;
       case 'kudos':sendKudos(id);break;
       case 'new-story':openStoryCreator();break;
       case 'story-camera':$('#storyPhotoInput').click();break;
@@ -1555,6 +1892,7 @@
     document.addEventListener('submit',function(event){
       if(event.target && event.target.id==='profileEditForm') saveProfile(event);
       if(event.target && event.target.id==='editChallengeForm') saveChallengeEdit(event);
+      if(event.target && event.target.id==='authForm') submitAuthForm(event);
     });
     document.addEventListener('click',function(event){
       const themeChoice=event.target.closest('[data-theme-choice]');
@@ -1571,7 +1909,7 @@
       if(memory){selectMemoryTile(Number(memory.dataset.memoryIndex));return;}
     });
     $('#notificationsButton').addEventListener('click',function(){state.settings.notificationsRead=true;persist();$('#notificationDot').hidden=true;openDialog('notificationsDialog');});
-    $('#headerProfileButton').addEventListener('click',openEditProfile);
+    $('#accountButton').addEventListener('click',openAccountMenu);
     $('#sidebarProfileButton').addEventListener('click',function(){showPage('profile');});
     $('#settingsButton')?.addEventListener('click',function(){openDialog('settingsDialog');});
     $('#checkinForm').addEventListener('submit',saveCheckin);
@@ -1708,6 +2046,7 @@
     bindEvents();
     try {
       render();
+      initSupabaseAuth();
       migrateLegacyStoryPhotos().then(function(){renderStoryRail();}).catch(function(){});
       showPage(location.hash.replace('#','') || 'today',false);
       if(!state.settings.onboardingSeen) window.setTimeout(function(){openDialog('welcomeDialog');},450);
