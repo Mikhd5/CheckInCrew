@@ -1,0 +1,18 @@
+import { useState } from "react";
+import { Alert, ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { Screen, Card } from "../src/components/Screen";
+import { colors } from "../src/design/tokens";
+import { supabase } from "../src/lib/supabase";
+const reasons=["Spam or scam","Harassment or bullying","Inappropriate content","Other"];
+export default function ReportScreen(){
+ const params=useLocalSearchParams<{userId?:string;challengeId?:string;name?:string}>();
+ const [reason,setReason]=useState(reasons[0]);const [details,setDetails]=useState("");const [busy,setBusy]=useState(false);
+ const submit=async()=>{if(!params.userId&&!params.challengeId)return Alert.alert("Nothing to report","The item you selected is not available.");if(!supabase)return;setBusy(true);try{const {data:userData,error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!userData.user)throw new Error("Please sign in again.");const {error}=await supabase.from("reports").insert({reporter_id:userData.user.id,reported_user_id:params.userId||null,challenge_id:params.challengeId||null,reason,details:details.trim()});if(error)throw error;Alert.alert("Report submitted","Thank you. Your report has been recorded for review.",[{text:"Done",onPress:()=>router.back()}]);}catch(e){Alert.alert("Could not submit report",e instanceof Error?e.message:"Please try again.");}finally{setBusy(false);}};
+ return <Screen><Text style={s.eyebrow}>KEEP THE COMMUNITY SAFE</Text><Text style={s.title}>Report {params.name||"content"}</Text><Text style={s.subtitle}>Tell us what happened. Reports are private.</Text><Card>
+  <Text style={s.label}>WHY ARE YOU REPORTING THIS?</Text><View style={s.choices}>{reasons.map(item=><Pressable key={item} onPress={()=>setReason(item)} style={[s.choice,reason===item&&s.choiceActive]}><Text style={[s.choiceText,reason===item&&s.choiceTextActive]}>{item}</Text></Pressable>)}</View>
+  <Text style={s.label}>MORE DETAILS · OPTIONAL</Text><TextInput value={details} onChangeText={setDetails} multiline maxLength={1000} placeholder="Share any context that will help us review this report." placeholderTextColor="#777080" style={s.input}/><Text style={s.counter}>{details.length}/1000</Text>
+  <Pressable onPress={submit} disabled={busy} style={s.primary}>{busy?<ActivityIndicator color="#171020"/>:<Text style={s.primaryText}>Submit report</Text>}</Pressable>
+ </Card><Text style={s.note}>Submitting a report does not automatically block the account. You can block someone from the Crew screen.</Text></Screen>;
+}
+const s=StyleSheet.create({eyebrow:{color:colors.purpleLight,fontSize:10,fontWeight:"900",letterSpacing:1.2},title:{color:colors.text,fontSize:29,fontWeight:"900"},subtitle:{color:colors.muted,fontSize:13,marginTop:-8},label:{color:colors.muted,fontSize:9,fontWeight:"900",letterSpacing:1.2,marginTop:8},choices:{gap:8},choice:{borderWidth:1,borderColor:colors.border,borderRadius:12,padding:12,backgroundColor:"#100D17"},choiceActive:{borderColor:colors.purple,backgroundColor:"#302344"},choiceText:{color:colors.muted,fontSize:12,fontWeight:"700"},choiceTextActive:{color:"#E5D8FF"},input:{minHeight:110,textAlignVertical:"top",borderWidth:1,borderColor:colors.border,borderRadius:13,padding:13,color:colors.text,backgroundColor:"#100D17"},counter:{color:colors.muted,fontSize:9,textAlign:"right"},primary:{minHeight:50,backgroundColor:colors.purple,borderRadius:14,alignItems:"center",justifyContent:"center",marginTop:12},primaryText:{color:"#171020",fontSize:13,fontWeight:"900"},note:{color:colors.muted,fontSize:10,lineHeight:16,textAlign:"center"}});
