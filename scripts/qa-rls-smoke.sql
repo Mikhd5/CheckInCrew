@@ -211,7 +211,7 @@ RESET ROLE;
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', false);
 DO $qa$ BEGIN
-  IF EXISTS (SELECT 1 FROM public.checkins WHERE user_id='00000000-0000-4000-8000-000000000001') THEN
+  IF NOT EXISTS (SELECT 1 FROM public.checkins WHERE user_id='00000000-0000-4000-8000-000000000001') THEN
     RAISE EXCEPTION 'Shared crew member cannot see the pre-block progress fixture';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.challenge_members WHERE user_id='00000000-0000-4000-8000-000000000001') THEN
@@ -260,6 +260,9 @@ DO $qa$ BEGIN
   END IF;
   IF EXISTS (SELECT 1 FROM public.stories WHERE id='20000000-0000-4000-8000-000000000001') THEN
     RAISE EXCEPTION 'Blocker Story remains visible to blocked person';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.story_views WHERE story_id='20000000-0000-4000-8000-000000000001') THEN
+    RAISE EXCEPTION 'Story view history remains visible when the Story is blocked';
   END IF;
   IF EXISTS (SELECT 1 FROM storage.objects WHERE name='00000000-0000-4000-8000-000000000002/20000000-0000-4000-8000-000000000001.jpg') THEN
     RAISE EXCEPTION 'Blocker Story media remains visible to blocked person';
