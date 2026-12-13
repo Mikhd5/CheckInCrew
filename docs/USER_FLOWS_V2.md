@@ -77,7 +77,7 @@ The preview uses sample crew members and scores; production must load only membe
 
 ## 7. Stories on Today
 
-1. Open the Stories rail near the top of Today.
+1. Open the Stories rail near the top of Today. The preview starts with two clearly labelled sample Stories so the viewing, Cheer and reaction flows can be explored before real accounts are connected.
 2. Tap **Your story** and choose **Take a photo** or **Choose from library**.
 3. Review the photo, add an optional caption, and optionally link an active challenge.
 4. Publish; resize the photo before storing it and keep photo bytes outside the main app-state record. Allow up to 15 MB input and 10 posts per rolling 24-hour period in the preview.
