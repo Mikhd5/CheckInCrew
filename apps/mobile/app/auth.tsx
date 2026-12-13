@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -9,10 +9,11 @@ import { colors, radius } from "../src/design/tokens";
 import { isSupabaseConfigured, supabase } from "../src/lib/supabase";
 
 WebBrowser.maybeCompleteAuthSession();
-type Mode = "signin" | "signup" | "recovery";
+type Mode = "signin" | "signup" | "recovery" | "update-password";
 
 export default function AuthScreen() {
-  const [mode, setMode] = useState<Mode>("signin");
+  const params = useLocalSearchParams<{ mode?: string }>();
+  const [mode, setMode] = useState<Mode>(params.mode === "update-password" ? "update-password" : "signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -38,7 +39,12 @@ export default function AuthScreen() {
     if (mode === "signup" && displayName.trim().length < 2) { notice("Add your name so your crew knows it is you.", true); return; }
     setBusy(true); notice("");
     try {
-      if (mode === "signin") {
+      if (mode === "update-password") {
+        const { error: authError } = await supabase.auth.updateUser({ password });
+        if (authError) throw authError;
+        notice("Your password has been updated.");
+        router.replace("/(tabs)");
+      } else if (mode === "signin") {
         const { error: authError } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
         if (authError) throw authError;
         router.replace("/(tabs)");
@@ -83,14 +89,14 @@ export default function AuthScreen() {
       <Pressable onPress={() => router.back()} style={s.back}><Ionicons name="chevron-back" size={20} color={colors.text}/><Text style={s.backText}>Back</Text></Pressable>
       <View style={s.heading}><View style={s.brandMark}><Text style={s.brandLetters}>cc</Text></View><Text style={s.eyebrow}>YOUR PEOPLE. YOUR PACE.</Text><Text style={s.title}>{mode === "signin" ? "Good to see you." : mode === "signup" ? "Let's get you started." : "Let's get you back in."}</Text><Text style={s.subtitle}>{mode === "signin" ? "Sign in and pick up where your crew left off." : mode === "signup" ? "Create your account. Your next small win starts here." : "We'll send you a secure link to reset your password."}</Text></View>
       <View style={s.form}>
-        {mode !== "recovery" && <View style={s.tabs}><Pressable onPress={() => { setMode("signin"); notice(""); }} style={[s.tab, mode === "signin" && s.activeTab]}><Text style={[s.tabText, mode === "signin" && s.activeTabText]}>Sign in</Text></Pressable><Pressable onPress={() => { setMode("signup"); notice(""); }} style={[s.tab, mode === "signup" && s.activeTab]}><Text style={[s.tabText, mode === "signup" && s.activeTabText]}>Create account</Text></Pressable></View>}
+        {mode !== "recovery" && mode !== "update-password" && <View style={s.tabs}><Pressable onPress={() => { setMode("signin"); notice(""); }} style={[s.tab, mode === "signin" && s.activeTab]}><Text style={[s.tabText, mode === "signin" && s.activeTabText]}>Sign in</Text></Pressable><Pressable onPress={() => { setMode("signup"); notice(""); }} style={[s.tab, mode === "signup" && s.activeTab]}><Text style={[s.tabText, mode === "signup" && s.activeTabText]}>Create account</Text></Pressable></View>}
         {mode === "signup" && <><Text style={s.label}>YOUR NAME</Text><TextInput value={displayName} onChangeText={setDisplayName} placeholder="How should we call you?" placeholderTextColor="#777080" autoCapitalize="words" returnKeyType="next" style={s.input}/></>}
         <Text style={s.label}>EMAIL ADDRESS</Text><TextInput value={email} onChangeText={setEmail} placeholder="you@example.com" placeholderTextColor="#777080" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="emailAddress" returnKeyType="next" style={s.input}/>
-        {mode !== "recovery" && <><Text style={s.label}>PASSWORD</Text><View style={s.passwordField}><TextInput value={password} onChangeText={setPassword} placeholder="At least 8 characters" placeholderTextColor="#777080" secureTextEntry={!showPassword} autoCapitalize="none" autoComplete={mode === "signin" ? "current-password" : "new-password"} textContentType={mode === "signin" ? "password" : "newPassword"} returnKeyType="go" onSubmitEditing={submit} style={s.passwordInput}/><Pressable onPress={() => setShowPassword(!showPassword)} hitSlop={12}><Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={20} color={colors.muted}/></Pressable></View>{mode === "signin" && <Pressable onPress={() => { setMode("recovery"); notice(""); }} style={s.forgot}><Text style={s.forgotText}>Forgot password?</Text></Pressable>}</>}
+        {mode !== "recovery" && <><Text style={s.label}>PASSWORD</Text><View style={s.passwordField}><TextInput value={password} onChangeText={setPassword} placeholder="At least 8 characters" placeholderTextColor="#777080" secureTextEntry={!showPassword} autoCapitalize="none" autoComplete={mode === "signin" ? "current-password" : "new-password"} textContentType={mode === "signin" ? "password" : "newPassword"} returnKeyType="go" onSubmitEditing={submit} style={s.passwordInput}/><Pressable onPress={() => setShowPassword(!showPassword)} hitSlop={12}><Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={20} color={colors.muted}/></Pressable></View>{mode === "signin" && <Pressable onPress={() => { setMode("recovery"); notice(""); }} style={s.forgot}><Text style={s.forgotText}>Forgot password?</Text></Pressable>}{mode === "update-password" && <Text style={s.helper}>At least 8 characters. Choose a new password.</Text>}</>}
         {message ? <View style={[s.notice, error && s.noticeError]}><Ionicons name={error ? "alert-circle-outline" : "checkmark-circle-outline"} size={17} color={error ? "#FF9A9A" : colors.green}/><Text style={[s.noticeText, error && s.noticeErrorText]}>{message}</Text></View> : null}
-        <Pressable onPress={submit} disabled={busy} style={({ pressed }) => [s.primary, pressed && s.pressed, busy && s.disabled]}>{busy ? <ActivityIndicator color="#171020"/> : <><Text style={s.primaryText}>{mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link"}</Text><Ionicons name="arrow-forward" size={18} color="#171020"/></>}</Pressable>
+        <Pressable onPress={submit} disabled={busy} style={({ pressed }) => [s.primary, pressed && s.pressed, busy && s.disabled]}>{busy ? <ActivityIndicator color="#171020"/> : <><Text style={s.primaryText}>{mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : mode === "update-password" ? "Update password" : "Send reset link"}</Text><Ionicons name="arrow-forward" size={18} color="#171020"/></>}</Pressable>
         {mode === "recovery" && <Pressable onPress={() => { setMode("signin"); notice(""); }} style={s.backToSignIn}><Text style={s.forgotText}>Back to sign in</Text></Pressable>}
-        {mode !== "recovery" && <><View style={s.separator}><View style={s.rule}/><Text style={s.or}>OR CONTINUE WITH</Text><View style={s.rule}/></View><View style={s.socialRow}><Pressable onPress={() => social("google")} disabled={busy} style={s.social}><Text style={s.google}>G</Text><Text style={s.socialText}>Google</Text></Pressable><Pressable onPress={() => social("apple")} disabled={busy} style={s.social}><Ionicons name="logo-apple" size={19} color={colors.text}/><Text style={s.socialText}>Apple</Text></Pressable><Pressable onPress={() => social("facebook")} disabled={busy} style={s.social}><Ionicons name="logo-facebook" size={19} color="#8AB4FF"/><Text style={s.socialText}>Facebook</Text></Pressable></View></>}
+        {mode !== "recovery" && mode !== "update-password" && <><View style={s.separator}><View style={s.rule}/><Text style={s.or}>OR CONTINUE WITH</Text><View style={s.rule}/></View><View style={s.socialRow}><Pressable onPress={() => social("google")} disabled={busy} style={s.social}><Text style={s.google}>G</Text><Text style={s.socialText}>Google</Text></Pressable><Pressable onPress={() => social("apple")} disabled={busy} style={s.social}><Ionicons name="logo-apple" size={19} color={colors.text}/><Text style={s.socialText}>Apple</Text></Pressable><Pressable onPress={() => social("facebook")} disabled={busy} style={s.social}><Ionicons name="logo-facebook" size={19} color="#8AB4FF"/><Text style={s.socialText}>Facebook</Text></Pressable></View></>}
       </View>
       <Text style={s.legal}>By continuing, you agree to our Terms of Service and Privacy Policy.</Text>
       {!isSupabaseConfigured && <Text style={s.configHint}>Sign-in is not connected on this device yet. Add the public project values to the local .env file.</Text>}
@@ -115,5 +121,6 @@ const s = StyleSheet.create({
   rule: { flex: 1, height: 1, backgroundColor: colors.border }, or: { color: "#81798D", fontSize: 8, fontWeight: "800", letterSpacing: 1 }, socialRow: { flexDirection: "row", gap: 8 },
   social: { flex: 1, height: 46, borderRadius: 12, borderWidth: 1, borderColor: "#393245", backgroundColor: "#100D17", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
   google: { color: colors.text, fontSize: 16, fontWeight: "900" }, socialText: { color: "#E9E3F2", fontSize: 10, fontWeight: "700" }, backToSignIn: { alignItems: "center", paddingTop: 15 },
+  helper: { color: colors.muted, fontSize: 10, lineHeight: 15, marginTop: 8 },
   legal: { color: "#756E80", fontSize: 9, lineHeight: 14, textAlign: "center", marginTop: 22 }, configHint: { color: "#9E94AC", fontSize: 10, textAlign: "center", lineHeight: 15, marginTop: 12 },
 });
