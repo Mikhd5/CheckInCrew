@@ -175,6 +175,7 @@ assert.match(app, /Array\.from\(bar\.querySelectorAll\('\.story-reaction-button'
 assert.match(app, /function toggleStoryReaction\(reaction\)/, 'Story reaction toggle is missing');
 assert.match(app, /async function loadRemoteStories\(silent\)/, 'Authenticated Stories feed loader is missing');
 assert.match(app, /remote:true,[\s\S]*?authorId:row\.author_id/, 'Remote Stories must retain the author ID used by the viewer and reaction controls');
+assert.match(app, /storiesRail\.addEventListener\('click',[\s\S]*?openStoryForUser\(authorId\)/, 'Story avatars must open directly from the Stories rail on mobile Safari');
 assert.match(app, /storage\.from\('crew-stories'\)\.upload/, 'Story photos must upload to the private Supabase bucket');
 assert.match(app, /storage\.from\('crew-stories'\)\.download/, 'Story photos must be downloaded through authenticated Storage');
 assert.match(app, /from\('story_views'\)\.insert/, 'Story views must persist to Supabase');
