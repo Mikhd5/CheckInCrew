@@ -55,7 +55,7 @@ export default function AuthScreen() {
         if (data.session) router.replace("/(tabs)");
         else notice("Check your inbox to confirm your email, then come back to sign in.");
       } else {
-        const { error: authError } = await supabase.auth.resetPasswordForEmail(cleanEmail, { redirectTo: Linking.createURL("callback") });
+        const { error: authError } = await supabase.auth.resetPasswordForEmail(cleanEmail, { redirectTo: Linking.createURL("callback", { queryParams: { flow: "recovery" } }) });
         if (authError) throw authError;
         notice("If an account exists for this email, a password reset link is on its way.");
       }
@@ -87,7 +87,7 @@ export default function AuthScreen() {
   return <SafeAreaView style={s.safe}><KeyboardAvoidingView style={s.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
     <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
       <Pressable onPress={() => router.back()} style={s.back}><Ionicons name="chevron-back" size={20} color={colors.text}/><Text style={s.backText}>Back</Text></Pressable>
-      <View style={s.heading}><View style={s.brandMark}><Text style={s.brandLetters}>cc</Text></View><Text style={s.eyebrow}>YOUR PEOPLE. YOUR PACE.</Text><Text style={s.title}>{mode === "signin" ? "Good to see you." : mode === "signup" ? "Let's get you started." : "Let's get you back in."}</Text><Text style={s.subtitle}>{mode === "signin" ? "Sign in and pick up where your crew left off." : mode === "signup" ? "Create your account. Your next small win starts here." : "We'll send you a secure link to reset your password."}</Text></View>
+      <View style={s.heading}><View style={s.brandMark}><Text style={s.brandLetters}>cc</Text></View><Text style={s.eyebrow}>YOUR PEOPLE. YOUR PACE.</Text><Text style={s.title}>{mode === "signin" ? "Good to see you." : mode === "signup" ? "Let's get you started." : mode === "update-password" ? "Choose a new password." : "Let's get you back in."}</Text><Text style={s.subtitle}>{mode === "signin" ? "Sign in and pick up where your crew left off." : mode === "signup" ? "Create your account. Your next small win starts here." : mode === "update-password" ? "Choose a password you have not used before." : "We'll send you a secure link to reset your password."}</Text></View>
       <View style={s.form}>
         {mode !== "recovery" && mode !== "update-password" && <View style={s.tabs}><Pressable onPress={() => { setMode("signin"); notice(""); }} style={[s.tab, mode === "signin" && s.activeTab]}><Text style={[s.tabText, mode === "signin" && s.activeTabText]}>Sign in</Text></Pressable><Pressable onPress={() => { setMode("signup"); notice(""); }} style={[s.tab, mode === "signup" && s.activeTab]}><Text style={[s.tabText, mode === "signup" && s.activeTabText]}>Create account</Text></Pressable></View>}
         {mode === "signup" && <><Text style={s.label}>YOUR NAME</Text><TextInput value={displayName} onChangeText={setDisplayName} placeholder="How should we call you?" placeholderTextColor="#777080" autoCapitalize="words" returnKeyType="next" style={s.input}/></>}
