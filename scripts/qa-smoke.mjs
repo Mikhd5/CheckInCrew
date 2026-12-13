@@ -192,6 +192,8 @@ for (const table of tables) {
 assert.match(schema, /function public\.is_blocked_between\(user_a uuid, user_b uuid\)[\s\S]*?security definer/, 'Symmetric block checks must bypass the block-list RLS safely');
 assert.match(schema, /auth\.uid\(\) in \(user_a, user_b\)/, 'Block helper must only inspect pairs involving the current user');
 assert.match(schema, /function public\.handle_new_auth_user\(\)[\s\S]*?security definer/, 'New Auth accounts must receive a server-provisioned profile');
+assert.match(schema, /grant select, insert, update on public\.profiles to authenticated/, 'Authenticated clients need explicit profile read/insert/update grants');
+assert.match(schema, /as \$profile\$[\s\S]*?\$profile\$;/, 'Auth profile trigger must have a valid PostgreSQL function delimiter');
 assert.match(schema, /create trigger on_auth_user_created[\s\S]*?after insert on auth\.users/, 'Auth profile provisioning trigger is missing');
 assert.match(schema, /'member_' \|\| right\(replace\(new\.id::text,'-',''\),16\)/, 'Profile usernames must be collision-resistant by default');
 assert.match(schema, /function public\.is_active_member\(challenge_id_input uuid\)/, 'Membership helper must only accept a challenge ID');
