@@ -1750,9 +1750,9 @@
       }else if(authMode==='update-password'){
         const {error}=await supabaseClient.auth.updateUser({password:password});
         if(error)throw error;
-        setAuthMessage(t('authPasswordUpdated'),'success');
         authMode='signin';
         renderAuthDialog();
+        toast(t('authPasswordUpdated'));
       }
     }catch(error){
       console.error('Supabase Auth request failed.',error);
