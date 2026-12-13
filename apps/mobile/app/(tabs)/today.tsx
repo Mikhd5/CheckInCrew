@@ -36,8 +36,8 @@ export default function TodayScreen() {
       const today = dateInTimeZone(timezone);
       try { setStories(await fetchCommunityStories()); } catch { setStories([]); }
       const { data, error } = await supabase.from("challenge_members")
-        .select("challenge_id, challenges!inner(id,title,daily_action,duration_days,starts_on,category,status)")
-        .eq("user_id", user.id).is("left_at", null).eq("challenges.status", "active");
+        .select("challenge_id, challenges!inner(id,title,daily_action,duration_days,starts_on,category,status,is_community)")
+        .eq("user_id", user.id).is("left_at", null).eq("challenges.status", "active").eq("challenges.is_community", false);
       if (error) throw error;
       const rows = (data || []) as unknown as Membership[];
       const items = rows.map((row) => Array.isArray(row.challenges) ? row.challenges[0] : row.challenges).filter((item): item is Challenge => Boolean(item));
