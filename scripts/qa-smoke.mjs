@@ -11,6 +11,8 @@ const privacy = read('privacy.html');
 const terms = read('terms.html');
 const schema = read('supabase/schema.sql');
 const supabaseGuide = read('supabase/README.md');
+const oauthGuide = read('supabase/OAUTH_SETUP.md');
+const oauthProfileMigration = read('supabase/migrations/20261213_oauth_profile_names.sql');
 const supabaseConfig = read('supabase-config.js');
 
 const ids = [...html.matchAll(/\sid=["']([^"']+)["']/g)].map((match) => match[1]);
@@ -200,6 +202,9 @@ for (const table of tables) {
 assert.match(schema, /function public\.is_blocked_between\(user_a uuid, user_b uuid\)[\s\S]*?security definer/, 'Symmetric block checks must bypass the block-list RLS safely');
 assert.match(schema, /auth\.uid\(\) in \(user_a, user_b\)/, 'Block helper must only inspect pairs involving the current user');
 assert.match(schema, /function public\.handle_new_auth_user\(\)[\s\S]*?security definer/, 'New Auth accounts must receive a server-provisioned profile');
+assert.match(schema, /raw_user_meta_data ->> 'full_name'[\s\S]*?raw_user_meta_data ->> 'name'/, 'Social provider names should populate new profiles when available');
+assert.match(oauthGuide, /https:\/\/qouydegifykotqouszmn\.supabase\.co\/auth\/v1\/callback/, 'Social provider callback URL must match the Supabase project');
+assert.match(oauthProfileMigration, /raw_user_meta_data ->> 'full_name'[\s\S]*?raw_user_meta_data ->> 'name'/, 'OAuth profile migration must recognize social provider name metadata');
 assert.match(schema, /if not exists \([\s\S]*?pg_catalog\.pg_timezone_names[\s\S]*?profile_timezone := 'UTC'/, 'Invalid sign-up time zones must safely fall back to UTC');
 assert.match(schema, /grant select, insert, update on public\.profiles to authenticated/, 'Authenticated clients need explicit profile read/insert/update grants');
 assert.match(schema, /as \$profile\$[\s\S]*?\$profile\$;/, 'Auth profile trigger must have a valid PostgreSQL function delimiter');
