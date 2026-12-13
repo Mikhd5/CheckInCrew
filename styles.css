@@ -930,3 +930,8 @@ body[data-theme="daylight"] .cheer-empty{background:#faf8ff}
   .story-view-overlay{padding:21px 19px calc(22px + env(safe-area-inset-bottom,0px))}
 }
 @media(prefers-reduced-motion:reduce){.story-progress-segment.is-current i{animation:none;width:100%}}
+
+.story-source-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 16px}
+.story-source-actions .button{justify-content:center;min-height:44px;padding:10px 12px;font-size:10px}
+.story-source-actions svg{width:15px;height:15px}
+@media(max-width:390px){.story-source-actions{grid-template-columns:1fr}.story-source-actions .button{width:100%}}
