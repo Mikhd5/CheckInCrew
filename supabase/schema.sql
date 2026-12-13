@@ -182,17 +182,17 @@ grant execute on function public.leave_challenge(uuid) to authenticated;
 
 -- SECURITY DEFINER helpers avoid recursive row-level policies on challenge_members.
 create or replace function public.is_active_member(challenge_id_input uuid, user_id_input uuid default auth.uid())
-returns boolean language sql stable security definer set search_path = public, pg_temp as $
+returns boolean language sql stable security definer set search_path = public, pg_temp as $$
   select exists (
     select 1 from public.challenge_members cm
     where cm.challenge_id = challenge_id_input
       and cm.user_id = user_id_input
       and cm.left_at is null
   );
-$;
+$$;
 
 create or replace function public.shares_active_challenge(profile_id_input uuid)
-returns boolean language sql stable security definer set search_path = public, pg_temp as $
+returns boolean language sql stable security definer set search_path = public, pg_temp as $$
   select exists (
     select 1
     from public.challenge_members mine
@@ -202,7 +202,7 @@ returns boolean language sql stable security definer set search_path = public, p
       and theirs.user_id = profile_id_input
       and theirs.left_at is null
   );
-$;
+$$;
 
 revoke all on function public.is_active_member(uuid,uuid) from public;
 revoke all on function public.shares_active_challenge(uuid) from public;
@@ -249,7 +249,7 @@ using (
 with check (creator_id = auth.uid() and visibility = 'private');
 
 create or replace function public.end_challenge(challenge_id_input uuid)
-returns void language plpgsql security definer set search_path = public, pg_temp as $
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
   update public.challenges
@@ -257,7 +257,7 @@ begin
   where id=challenge_id_input and creator_id=auth.uid() and status='active';
   if not found then raise exception 'Challenge cannot be ended'; end if;
 end;
-$;
+$$;
 revoke all on function public.end_challenge(uuid) from public;
 grant execute on function public.end_challenge(uuid) to authenticated;
 
