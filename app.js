@@ -556,7 +556,8 @@
     const streaks=state.challenges.filter(function (item) { return item.isJoined; }).map(function (item) { return currentStreak(item.id); });
     setText('#statStreak',String(Math.max(0,...streaks)));
     setText('#statRank','#2');
-    setText('#crewMemberCount',String(crew.length)+' '+(state.settings.language==='uk'?'учасників':'members'));
+    const visibleCrewCount=crew.filter(function (person) { return person.id==='me' || !state.blockedUsers.includes(person.id); }).length;
+    setText('#crewMemberCount',String(visibleCrewCount)+' '+(state.settings.language==='uk'?'учасників':'members'));
     setText('#crewChallengeCount',String(activeCount)+' '+(state.settings.language==='uk'?'активні челенджі':'active challenges'));
     setText('#weekLabel',state.settings.language==='uk'?'ЦЬОГО ТИЖНЯ':'THIS WEEK');$('#notificationDot').hidden=Boolean(state.settings.notificationsRead);
   }
@@ -989,7 +990,8 @@
     renderStoryRail();
     renderWeekChart();
     const crewAvatars=$('#homeCrewAvatars');
-    crewAvatars.innerHTML=crew.slice(1,5).map(function (person) { return avatarHtml(person,true); }).join('') + '<span class="avatar-stack-more">+1</span>';
+    const visibleCrewFriends=crew.filter(function (person) { return person.id!=='me' && !state.blockedUsers.includes(person.id); });
+    crewAvatars.innerHTML=visibleCrewFriends.slice(0,4).map(function (person) { return avatarHtml(person,true); }).join('') + (visibleCrewFriends.length>4?'<span class="avatar-stack-more">+'+(visibleCrewFriends.length-4)+'</span>':'');
     setText('#crewPulseCopy',state.settings.language==='uk'?'Команда вже зробила кілька маленьких кроків цього тижня.':'Your crew has already made a few small wins this week.');
   }
 
@@ -1092,13 +1094,13 @@
       {value:all,label:t('totalCheckins')},
       {value:longest,label:t('bestStreak')},
       {value:state.challenges.filter(function (item) { return item.isJoined; }).length,label:t('challengesJoined')},
-      {value:crew.length,label:t('crewMembers')}
+      {value:crew.filter(function (person) { return person.id==='me' || !state.blockedUsers.includes(person.id); }).length,label:t('crewMembers')}
     ];
     $('#profileStats').innerHTML=stats.map(function (item) { return '<div class="profile-stat"><strong>' + item.value + '</strong><span>' + escapeHtml(item.label) + '</span></div>'; }).join('');
     const achievements=[
       {icon:'i-flame',name:t('firstSteps'),description:t('firstStepsCopy'),earned:all>0},
       {icon:'i-calendar',name:t('showedUp'),description:t('showedUpCopy'),earned:all>=5},
-      {icon:'i-users',name:t('teamPlayer'),description:t('teamPlayerCopy'),earned:state.challenges.some(function (item) { return item.memberIds.length>1 && item.isJoined; })},
+      {icon:'i-users',name:t('teamPlayer'),description:t('teamPlayerCopy'),earned:state.challenges.some(function (item) { return item.isJoined && item.memberIds.filter(function (memberId) { return memberId==='me' || !state.blockedUsers.includes(memberId); }).length>1; })},
       {icon:'i-trophy',name:t('steadyWins'),description:t('steadyWinsCopy'),earned:longest>=5}
     ];
     $('#achievementGrid').innerHTML=achievements.map(function (item) {
@@ -1227,12 +1229,13 @@
     const joined=Boolean(challenge.isJoined);
     const checked=hasCheckedInToday(id);
     const image=challenge.photo || imageFor(challenge.category);
+    const visibleMemberIds=(challenge.memberIds||[]).filter(function (memberId) { return !state.blockedUsers.includes(memberId); });
     const content=$('#challengeDialogContent');
     content.innerHTML='<div class="challenge-dialog-hero" style="--photo:url(&quot;' + image + '&quot;)"><span class="challenge-category">' + categoryName(challenge.category) + '</span><h2 id="challengeDialogTitle">' + escapeHtml(challengeText(challenge,'title')) + '</h2></div>' +
-      '<div class="challenge-dialog-body"><div class="detail-stats"><div class="detail-stat"><strong>' + challenge.duration + '</strong><small>' + t('daysDuration') + '</small></div><div class="detail-stat"><strong>' + (challenge.memberIds.length || challenge.members || 1) + '</strong><small>' + t('peopleInCrew') + '</small></div><div class="detail-stat"><strong>' + progressFor(challenge) + '%</strong><small>' + t('yourProgress') + '</small></div></div>' +
+      '<div class="challenge-dialog-body"><div class="detail-stats"><div class="detail-stat"><strong>' + challenge.duration + '</strong><small>' + t('daysDuration') + '</small></div><div class="detail-stat"><strong>' + (visibleMemberIds.length || challenge.members || 1) + '</strong><small>' + t('peopleInCrew') + '</small></div><div class="detail-stat"><strong>' + progressFor(challenge) + '%</strong><small>' + t('yourProgress') + '</small></div></div>' +
       '<section class="detail-section"><h3>' + t('dailyAction') + '</h3><p>' + escapeHtml(challengeText(challenge,'goal')) + '</p></section>' +
       '<section class="detail-section"><h3>' + t('aboutThisChallenge') + '</h3><p>' + escapeHtml(challengeText(challenge,'description') || challengeText(challenge,'goal')) + '</p></section>' +
-      '<section class="detail-section"><h3>' + t('peopleDoingIt') + '</h3><div class="detail-members">' + (challenge.memberIds.length?challenge.memberIds.filter(function (memberId) { return !state.blockedUsers.includes(memberId); }).slice(0,5).map(function (memberId) { return '<span class="detail-member">' + avatarHtml(getMember(memberId),true) + escapeHtml(memberId==='me'?state.user.name:getMember(memberId).name) + '</span>'; }).join(''):'<span class="detail-member">' + t('beTheFirst') + '</span>') + '</div></section>' +
+      '<section class="detail-section"><h3>' + t('peopleDoingIt') + '</h3><div class="detail-members">' + (visibleMemberIds.length?visibleMemberIds.slice(0,5).map(function (memberId) { return '<span class="detail-member">' + avatarHtml(getMember(memberId),true) + escapeHtml(memberId==='me'?state.user.name:getMember(memberId).name) + '</span>'; }).join(''):'<span class="detail-member">' + t('beTheFirst') + '</span>') + '</div></section>' +
       '<p class="dialog-hint">' + t('manualCheckinDisclaimer') + '</p>' +
       '<div class="dialog-actions">' +
       (joined?'<button class="button button-primary" type="button" data-action="checkin" data-id="' + id + '" ' + (checked?'disabled':'') + '>' + (checked?t('checkedIn'):t('checkInToday')) + '</button>':'<button class="button button-primary" type="button" data-action="join" data-id="' + id + '">' + t('joinChallenge') + '</button>') +
