@@ -74,6 +74,19 @@ assert.equal((app.match(/\{ id:'explore-/g) || []).length, 10, 'Explore must pro
 assert.match(app, /titleUk:/, 'Challenge content should support Ukrainian localization');
 assert.match(app, /item\.titleUk/, 'Explore search must include localized challenge names');
 assert.match(css, /\.weekly-mission-ring/, 'Weekly mission needs its visual progress ring');
+
+for (const id of ['crewCheersHeading','crewCheersCount','crewCheersFeed']) assert.ok(idSet.has(id), 'Crew Cheers is missing element: ' + id);
+assert.match(app, /function hasCheeredToday\(id\)/, 'Daily cheer guard is missing');
+assert.match(app, /item\.type==='kudos' && item\.toUserId===id && item\.day===localDay\(\)/, 'Cheers must be limited to one per person per day');
+assert.match(app, /function renderCrewCheers\(\)/, 'Crew Cheers feed renderer is missing');
+assert.match(app, /state\.activities\.unshift\(\{id:'cheer-'[\s\S]*?type:'kudos'/, 'A cheer must create a local activity event');
+assert.match(app, /function showCheckinCelebration\(challenge\)/, 'Check-in celebration is missing');
+assert.match(app, /case 'celebrate-crew'/, 'Celebration CTA must navigate to Crew');
+assert.match(app, /item\.demo!==true/, 'Sample check-ins must not count as real progress');
+assert.match(css, /\.crew-cheers-card/, 'Crew Cheers needs a designed wall');
+assert.match(css, /\.checkin-celebration/, 'Check-in celebration needs a designed reward state');
+assert.match(html, /<symbol id="i-heart"/, 'Crew Cheers heart icon is missing');
+
 assert.match(css, /\.explore-badge/, 'Explore featured labels need styling');
 
 
