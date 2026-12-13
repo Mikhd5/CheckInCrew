@@ -1,0 +1,135 @@
+import { useCallback, useEffect, useState } from "react";
+import { Alert, ActivityIndicator, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from "react-native";
+import { router, useFocusEffect } from "expo-router";
+import { Image } from "expo-image";
+import * as ImagePicker from "expo-image-picker";
+import { Ionicons } from "@expo/vector-icons";
+import { Screen, Card } from "../src/components/Screen";
+import { colors } from "../src/design/tokens";
+import { supabase } from "../src/lib/supabase";
+import { deleteStory, fetchCommunityStories, markStorySeen, publishStory, reactToStory, type Story } from "../src/features/stories/api";
+
+export default function StoriesScreen() {
+  const [stories, setStories] = useState<Story[]>([]);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [caption, setCaption] = useState("");
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const load = useCallback(async () => {
+    if (!supabase) { setLoading(false); setError("Supabase is not configured."); return; }
+    setLoading(true); setError("");
+    try {
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      if (userError) throw userError;
+      setUserId(userData.user?.id || null);
+      setStories(await fetchCommunityStories());
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not load Stories."); }
+    finally { setLoading(false); }
+  }, []);
+  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  useEffect(() => {
+    if (!supabase || !userId) return;
+    const channel = supabase.channel("checkincrew-native-stories")
+      .on("postgres_changes", { event: "*", schema: "public", table: "stories" }, () => { void load(); })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [load, userId]);
+  const openPicker = async (source: "camera" | "library") => {
+    try {
+      const permission = source === "camera" ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) { Alert.alert("Permission needed", source === "camera" ? "Allow camera access to take a Story photo." : "Allow photo access to choose a Story photo."); return; }
+      const result = source === "camera"
+        ? await ImagePicker.launchCameraAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [9, 16], quality: 0.85 })
+        : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [9, 16], quality: 0.85 });
+      if (!result.canceled && result.assets[0]?.uri) { setPhotoUri(result.assets[0].uri); setCaption(""); setComposerOpen(true); }
+    } catch (e) { Alert.alert("Could not open photos", e instanceof Error ? e.message : "Please try again."); }
+  };
+  const addStory = () => Alert.alert("Add a Story", "Share a small moment with your CheckInCrew community.", [
+    { text: "Take a photo", onPress: () => { void openPicker("camera"); } },
+    { text: "Choose from library", onPress: () => { void openPicker("library"); } },
+    { text: "Cancel", style: "cancel" },
+  ]);
+  const postStory = async () => {
+    if (!photoUri) return;
+    setBusy(true);
+    try { await publishStory(photoUri, caption); setComposerOpen(false); setPhotoUri(null); setCaption(""); await load(); Alert.alert("Story shared", "Your moment is now available to signed-in community members for 24 hours."); }
+    catch (e) { Alert.alert("Story not shared", e instanceof Error ? e.message : "Please try again."); }
+    finally { setBusy(false); }
+  };
+  const currentStory = activeIndex === null ? null : stories[activeIndex] || null;
+  const openStory = async (index: number) => { setActiveIndex(index); const item = stories[index]; if (item && item.author_id !== userId) { try { await markStorySeen(item.id); } catch { /* View failure must not block playback. */ } } };
+  const moveStory = async (direction: -1 | 1) => {
+    if (activeIndex === null) return;
+    const next = activeIndex + direction;
+    if (next < 0 || next >= stories.length) { setActiveIndex(null); return; }
+    setActiveIndex(next); const item = stories[next];
+    if (item && item.author_id !== userId) { try { await markStorySeen(item.id); } catch { /* View tracking does not block playback. */ } }
+  };
+  const sendReaction = async (reaction: "heart" | "fire" | "muscle" | "clap") => {
+    if (!currentStory) return;
+    try { await reactToStory(currentStory.id, reaction); Alert.alert("Reaction sent", "A little encouragement goes a long way."); }
+    catch (e) { Alert.alert("Could not send reaction", e instanceof Error ? e.message : "Please try again."); }
+  };
+  const remove = () => {
+    if (!currentStory) return;
+    Alert.alert("Delete this Story?", "This removes the photo and Story from the community feed.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Delete", style: "destructive", onPress: async () => {
+        try { await deleteStory(currentStory.id); setStories((items) => items.filter((item) => item.id !== currentStory.id)); setActiveIndex(null); }
+        catch (e) { Alert.alert("Could not delete Story", e instanceof Error ? e.message : "Please try again."); }
+      } },
+    ]);
+  };
+  const shareStory = async (story: Story) => { try { await Share.share({ message: `A moment from ${story.author_name} on CheckInCrew.` }); } catch { /* Share sheet may be dismissed. */ } };
+  const remainingLabel = (expiresAt: string) => { const hours = Math.max(0, Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 3600000)); return hours <= 1 ? "Less than 1 hour left" : `${hours} hours left`; };
+
+  return <Screen>
+    <View style={s.topRow}><View style={{ flex: 1 }}><Text style={s.eyebrow}>LITTLE MOMENTS, SHARED</Text><Text style={s.title}>Stories</Text><Text style={s.subtitle}>A glimpse of the people showing up.</Text></View><Pressable onPress={addStory} style={s.addButton}><Ionicons name="camera-outline" size={18} color="#170F25"/><Text style={s.addButtonText}>Add</Text></Pressable></View>
+    <Card>
+      <View style={s.railHead}><Text style={s.sectionTitle}>Your community</Text><Text style={s.railMeta}>24 HOURS</Text></View>
+      {loading ? <ActivityIndicator color={colors.purple}/> : error ? <><Text style={s.body}>{error}</Text><Pressable onPress={load} style={s.tryAgain}><Text style={s.link}>Try again</Text></Pressable></> : !userId ? <><Text style={s.body}>Sign in to share moments and see Stories from your community.</Text><Pressable onPress={() => router.push("/auth")} style={s.primary}><Text style={s.primaryText}>Sign in</Text></Pressable></> : stories.length === 0 ? <><Text style={s.body}>No Stories yet. Share a small moment to start the day with your community.</Text><Pressable onPress={addStory} style={s.emptyAction}><Ionicons name="add-circle-outline" size={17} color={colors.purpleLight}/><Text style={s.link}>Add the first Story</Text></Pressable></> : <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
+        {stories.map((story, index) => <Pressable key={story.id} onPress={() => { void openStory(index); }} style={s.storyBubble}>
+          <View style={[s.ring, story.author_id === userId && s.ownRing]}><Image source={{ uri: story.media_url }} style={s.avatarImage} contentFit="cover"/></View>
+          <Text style={s.storyName} numberOfLines={1}>{story.author_id === userId ? "Your Story" : story.author_name}</Text>
+        </Pressable>)}
+      </ScrollView>}
+    </Card>
+    <Card><View style={s.infoRow}><Ionicons name="time-outline" size={17} color={colors.purpleLight}/><Text style={s.body}>Stories disappear from the feed after 24 hours. Only signed-in community members can see them.</Text></View></Card>
+    <Modal visible={composerOpen} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => setComposerOpen(false)}>
+      <View style={s.modalScreen}>
+        <View style={s.modalHeader}><Pressable onPress={() => setComposerOpen(false)}><Ionicons name="close" size={25} color={colors.text}/></Pressable><Text style={s.modalTitle}>New Story</Text><View style={{ width: 25 }}/></View>
+        {photoUri ? <Image source={{ uri: photoUri }} style={s.previewPhoto} contentFit="cover"/> : null}
+        <View style={s.captionWrap}><Text style={s.label}>ADD A CAPTION · OPTIONAL</Text><TextInput value={caption} onChangeText={setCaption} maxLength={120} placeholder="A small moment from today…" placeholderTextColor="#817A8D" style={s.captionInput}/><Text style={s.counter}>{caption.length}/120</Text></View>
+        <Pressable onPress={postStory} disabled={busy || !photoUri} style={[s.primary,s.postButton]}>{busy ? <ActivityIndicator color="#170F25"/> : <><Text style={s.primaryText}>Share Story</Text><Ionicons name="arrow-up" size={17} color="#170F25"/></>}</Pressable>
+        <Text style={s.privacyNote}>Your photo is stored privately and is visible only to signed-in CheckInCrew community members. It expires after 24 hours.</Text>
+      </View>
+    </Modal>
+    <Modal visible={Boolean(currentStory)} animationType="fade" presentationStyle="fullScreen" onRequestClose={() => setActiveIndex(null)}>
+      {currentStory ? <View style={s.viewer}>
+        <Image source={{ uri: currentStory.media_url }} style={s.viewerPhoto} contentFit="cover"/>
+        <View style={s.viewerShade}/>
+        <View style={s.progressTrack}>{stories.map((story, index) => <View key={story.id} style={[s.progressSegment,index <= (activeIndex || 0) ? s.progressActive : null]}/>)}</View>
+        <View style={s.viewerHeader}><View style={s.viewerAvatar}><Text style={s.viewerInitial}>{currentStory.author_name.slice(0,1).toUpperCase()}</Text></View><View style={s.viewerIdentity}><Text style={s.viewerName}>{currentStory.author_name}</Text><Text style={s.viewerMeta}>{remainingLabel(currentStory.expires_at)}</Text></View>
+          {currentStory.author_id === userId ? <Pressable onPress={remove} style={s.viewerIcon}><Ionicons name="trash-outline" size={20} color="#fff"/></Pressable> : <Pressable onPress={() => { void shareStory(currentStory); }} style={s.viewerIcon}><Ionicons name="share-outline" size={20} color="#fff"/></Pressable>}
+          <Pressable onPress={() => setActiveIndex(null)} style={s.viewerIcon}><Ionicons name="close" size={24} color="#fff"/></Pressable>
+        </View>
+        <View style={s.viewerCaption}><Text style={s.viewerCaptionText}>{currentStory.caption || "A little moment from today."}</Text><Text style={s.viewerHandle}>@{currentStory.username}</Text></View>
+        <View style={s.viewerActions}><Pressable onPress={() => { void moveStory(-1); }} style={s.viewerNav}><Ionicons name="chevron-back" size={22} color="#fff"/></Pressable><View style={s.reactions}><Pressable onPress={() => { void sendReaction("heart"); }} style={s.reaction}><Text style={s.reactionText}>❤️</Text></Pressable><Pressable onPress={() => { void sendReaction("fire"); }} style={s.reaction}><Text style={s.reactionText}>🔥</Text></Pressable><Pressable onPress={() => { void sendReaction("muscle"); }} style={s.reaction}><Text style={s.reactionText}>💪</Text></Pressable><Pressable onPress={() => { void sendReaction("clap"); }} style={s.reaction}><Text style={s.reactionText}>👏</Text></Pressable></View><Pressable onPress={() => { void moveStory(1); }} style={s.viewerNav}><Ionicons name="chevron-forward" size={22} color="#fff"/></Pressable></View>
+      </View> : null}
+    </Modal>
+  </Screen>;
+}
+
+const s=StyleSheet.create({
+ topRow:{flexDirection:"row",alignItems:"center",gap:12},eyebrow:{color:colors.purpleLight,fontSize:9,fontWeight:"900",letterSpacing:1.5},title:{color:colors.text,fontSize:31,fontWeight:"900",letterSpacing:-1},subtitle:{color:colors.muted,fontSize:12,marginTop:4},
+ addButton:{height:42,paddingHorizontal:14,borderRadius:13,backgroundColor:colors.purple,flexDirection:"row",alignItems:"center",gap:6},addButtonText:{color:"#170F25",fontSize:12,fontWeight:"900"},railHead:{flexDirection:"row",alignItems:"center",justifyContent:"space-between"},sectionTitle:{color:colors.text,fontSize:15,fontWeight:"900"},railMeta:{color:colors.muted,fontSize:8,fontWeight:"900",letterSpacing:1.3},body:{color:colors.muted,fontSize:12,lineHeight:19},rail:{gap:14,paddingVertical:7},storyBubble:{width:70,alignItems:"center",gap:6},ring:{width:64,height:64,borderRadius:22,borderWidth:2,borderColor:colors.purple,padding:3},ownRing:{borderColor:colors.yellow},avatarImage:{width:"100%",height:"100%",borderRadius:17,backgroundColor:"#302344"},storyName:{color:colors.text,fontSize:9,fontWeight:"700",maxWidth:70},
+ tryAgain:{paddingTop:8},link:{color:colors.purpleLight,fontSize:12,fontWeight:"800"},emptyAction:{flexDirection:"row",alignItems:"center",gap:7,paddingTop:10},primary:{minHeight:49,borderRadius:14,backgroundColor:colors.purple,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8,marginTop:8},primaryText:{color:"#170F25",fontSize:13,fontWeight:"900"},infoRow:{flexDirection:"row",gap:10,alignItems:"center"},
+ modalScreen:{flex:1,backgroundColor:colors.background,paddingHorizontal:22,paddingTop:55,paddingBottom:30},modalHeader:{height:45,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},modalTitle:{color:colors.text,fontSize:16,fontWeight:"900"},previewPhoto:{width:"100%",height:"62%",borderRadius:22,marginTop:16},captionWrap:{marginTop:18},label:{color:colors.muted,fontSize:9,fontWeight:"900",letterSpacing:1.2,marginBottom:8},captionInput:{minHeight:48,borderWidth:1,borderColor:colors.border,borderRadius:13,paddingHorizontal:13,color:colors.text,backgroundColor:"#100D17"},counter:{color:colors.muted,fontSize:9,textAlign:"right",marginTop:5},postButton:{marginTop:"auto"},privacyNote:{color:colors.muted,fontSize:10,lineHeight:16,textAlign:"center",marginTop:12},
+ viewer:{flex:1,backgroundColor:"#09070D",justifyContent:"space-between",paddingTop:57,paddingBottom:34},viewerPhoto:{...StyleSheet.absoluteFillObject},viewerShade:{...StyleSheet.absoluteFillObject,backgroundColor:"rgba(4,3,7,0.27)"},progressTrack:{position:"absolute",top:48,left:16,right:16,flexDirection:"row",gap:4},progressSegment:{height:3,flex:1,borderRadius:2,backgroundColor:"rgba(255,255,255,.35)"},progressActive:{backgroundColor:"#fff"},
+ viewerHeader:{flexDirection:"row",alignItems:"center",gap:9,paddingHorizontal:16,paddingTop:12},viewerAvatar:{width:36,height:36,borderRadius:13,backgroundColor:"#49335F",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"rgba(255,255,255,.6)"},viewerInitial:{color:"#fff",fontWeight:"900"},viewerIdentity:{flex:1},viewerName:{color:"#fff",fontSize:12,fontWeight:"900"},viewerMeta:{color:"rgba(255,255,255,.75)",fontSize:9,marginTop:3},viewerIcon:{width:35,height:35,alignItems:"center",justifyContent:"center"},
+ viewerCaption:{paddingHorizontal:20,marginBottom:20},viewerCaptionText:{color:"#fff",fontSize:19,fontWeight:"800",textShadowColor:"rgba(0,0,0,.4)",textShadowRadius:10},viewerHandle:{color:"rgba(255,255,255,.78)",fontSize:11,marginTop:7},viewerActions:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingHorizontal:13},viewerNav:{width:36,height:42,alignItems:"center",justifyContent:"center"},reactions:{flexDirection:"row",gap:12},reaction:{width:46,height:46,borderRadius:18,backgroundColor:"rgba(14,10,20,.62)",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"rgba(255,255,255,.14)"},reactionText:{fontSize:20}
+});
