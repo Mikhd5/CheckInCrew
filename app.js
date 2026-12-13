@@ -156,7 +156,7 @@
     'weeklyMissionFresh':'Твій тиждень починається тут. Одна маленька відмітка — і ритм уже запущено.',
     'storiesEyebrow':'СПРАВЖНІ МОМЕНТИ, СПІЛЬНИЙ ПРОГРЕС','storiesTitle':'Історії команди','stories24h':'24 ГОДИНИ','addStory':'Твоя історія',
     'takePhoto':'Зробити фото','chooseFromLibrary':'Обрати з галереї',
-    'storyLimit':'Можна публікувати до 10 історій за 24 години.','storyStorageError':'Не вдалося зберегти фото на цьому пристрої. Спробуй ще раз.','storyViews':'ПЕРЕГЛЯДИ',
+    'storyLimit':'Можна публікувати до 10 історій за 24 години.','storyStorageError':'Не вдалося зберегти фото на цьому пристрої. Спробуй ще раз.','storyViews':'ПЕРЕГЛЯДИ','sampleStory':'ДЕМОІСТОРІЯ · ПРИКЛАД',
     'storyFileTooLarge':'Фото завелике. Максимальний розмір — 15 МБ.','storyImageOnly':'Обери фото у форматі JPG, PNG або WebP.',
     'storyDeleteConfirm':'Цю історію буде видалено назавжди. Продовжити?','deleteStory':'Видалити історію','storyDeleted':'Історію видалено.',
     'storyOf':'ІСТОРІЯ','storyNoPhoto':'Фото недоступне. Можливо, його вже видалено.','reactionHeart':'Вподобати історію','reactionFire':'Вогонь','reactionMuscle':'Сила','reactionClap':'Оплески','shareYourMoment':'Поділися цим моментом','storyMoment':'ПОДІЛИСЯ МОМЕНТОМ','createStory':'Створи історію','storyCreateCopy':'Збережи маленьку перемогу з одного зі своїх челенджів.','choosePhoto':'Обрати фото','storyPhotoHint':'Фото сьогоднішнього моменту · JPG, PNG або WEBP','storyCaption':'Додай підпис','linkChallenge':'Пов’язати з челенджем','storyExpiryHint':'Історія зникне через 24 години. У демо вона зберігається на цьому пристрої.','publishStory':'Опублікувати історію','storyShared':'Історію опубліковано!','storyPhotoRequired':'Спочатку обери фото.','storyExpired':'Історії зникають через 24 години.','storyJustNow':'Щойно',
@@ -289,7 +289,7 @@
     weeklyMissionFresh:'Your week starts here. One small check-in is all it takes to begin your rhythm.',
     storiesEyebrow:'REAL MOMENTS, SHARED PROGRESS', storiesTitle:'Crew stories', stories24h:'24 HOURS', addStory:'Your story',
     takePhoto:'Take a photo', chooseFromLibrary:'Choose from library',
-    storyLimit:'You can post up to 10 stories in 24 hours.', storyStorageError:'Could not save this photo on your device. Please try again.', storyViews:'VIEWS',
+    storyLimit:'You can post up to 10 stories in 24 hours.', storyStorageError:'Could not save this photo on your device. Please try again.', storyViews:'VIEWS', sampleStory:'SAMPLE STORY · PREVIEW',
     storyFileTooLarge:'This photo is too large. Maximum size is 15 MB.', storyImageOnly:'Choose a JPG, PNG or WebP photo.',
     storyDeleteConfirm:'This story will be permanently deleted. Continue?', deleteStory:'Delete story', storyDeleted:'Story deleted.',
     storyOf:'STORY', storyNoPhoto:'This photo is unavailable. It may have been deleted.', reactionHeart:'Like this story', reactionFire:'Fire', reactionMuscle:'Strong', reactionClap:'Applause', shareYourMoment:'Share this moment', storyMoment:'SHARE A MOMENT', createStory:'Create a story', storyCreateCopy:'Capture a little win from one of your challenges.', choosePhoto:'Choose a photo', storyPhotoHint:'A photo from your day · JPG, PNG or WEBP', storyCaption:'Add a caption', linkChallenge:'Link a challenge', storyExpiryHint:'Your story disappears after 24 hours. In this preview it is saved on this device.', publishStory:'Share story', storyShared:'Story published!', storyPhotoRequired:'Choose a photo first.', storyExpired:'Stories disappear after 24 hours.', storyJustNow:'Just now',
@@ -346,7 +346,7 @@
       user:{ id:'me', name:oldName, handle:oldHandle, bio:'Keeping small promises, one day at a time.', timezone:Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' },
       settings:{ language:oldLanguage==='uk'?'uk':'en', theme:validTheme, reduceMotion:readLegacy('checkincrew-reduce-motion','false')==='true', visibility:'private', weeklyGoal:4, preferences:{dailyNudge:false,crewUpdates:true}, onboardingSeen:false },
       challenges, checkins, reports:[], kudos:[], blockedUsers:[], activities:[],
-      stories:[], storyViews:[], storyReactions:[], cheerHistory:[]
+      stories:[], storyViews:[], storyReactions:[], cheerHistory:[], storyDemoSeeded:false
     };
   }
   function loadState() {
@@ -373,6 +373,7 @@
           });
           parsed.blockedUsers=Array.isArray(parsed.blockedUsers)?parsed.blockedUsers:[];
           parsed.stories=Array.isArray(parsed.stories)?parsed.stories:[];
+          parsed.storyDemoSeeded=Boolean(parsed.storyDemoSeeded);
           parsed.storyViews=Array.isArray(parsed.storyViews)?parsed.storyViews:[];
           parsed.storyReactions=Array.isArray(parsed.storyReactions)?parsed.storyReactions:[];
           parsed.kudos=Array.isArray(parsed.kudos)?parsed.kudos:[];
@@ -394,6 +395,22 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     catch (error) { toast('Storage is full. Export or clear old browser data.', 'warning'); }
   }
+  function seedDemoStorySamples() {
+    if (state.storyDemoSeeded) return;
+    if (state.stories.length) {
+      state.storyDemoSeeded=true;
+      persist();
+      return;
+    }
+    const now=Date.now();
+    state.stories=[
+      {id:'sample-story-mia',authorId:'mia',photo:photos.Activity,caption:'A little movement, a little sunshine. ☀️',captionUk:'Трохи руху та сонця. ☀️',challengeId:'move-20',createdAt:now-42*60*1000,demo:true},
+      {id:'sample-story-sam',authorId:'sam',photo:photos.Wellness,caption:'Small steps still move you forward. 💧',captionUk:'Навіть маленькі кроки ведуть уперед. 💧',challengeId:'water-6',createdAt:now-2*60*60*1000,demo:true}
+    ];
+    state.storyDemoSeeded=true;
+    persist();
+  }
+  seedDemoStorySamples();
 
   let currentPage = 'today';
   let activeChallengeId = null;
@@ -856,8 +873,9 @@
     const image=$('#storyViewImage');
     image.removeAttribute('src');
     $('#storyViewAuthor').textContent=person.name+' · '+storyAgeLabel(story.createdAt);
-    $('#storyViewCaption').textContent=story.caption||'';
-    image.alt=story.caption || (state.settings.language==='uk'?'Фото історії від ':'Story photo by ')+person.name;
+    $('#storyViewCaption').textContent=state.settings.language==='uk' && story.captionUk?story.captionUk:(story.caption||'');
+    $('#storyDemoBadge').hidden=!story.demo;
+    image.alt=(state.settings.language==='uk' && story.captionUk?story.captionUk:(story.caption||'')) || (state.settings.language==='uk'?'Фото історії від ':'Story photo by ')+person.name;
     const challenge=story.challengeId&&getChallenge(story.challengeId);
     $('#storyViewChallenge').textContent=challenge?challengeText(challenge,'title'):'';
     const own=story.authorId==='me';
@@ -1402,8 +1420,8 @@
   }
   function resetDemo() {
     const language=state.settings.language,theme=state.settings.theme,reduce=state.settings.reduceMotion;
-    state=seedState(); state.stories=[]; state.storyViews=[]; state.storyReactions=[]; state.cheerHistory=[]; clearStoryMedia(); state.settings.language=language;state.settings.theme=theme;state.settings.reduceMotion=reduce;state.settings.onboardingSeen=true;
-    persist();closeDialog($('#quickDialog'));closeDialog($('#settingsDialog'));render();toast(t('demoReset'));
+    state=seedState(); state.stories=[]; state.storyViews=[]; state.storyReactions=[]; state.cheerHistory=[]; state.storyDemoSeeded=false; clearStoryMedia(); state.settings.language=language;state.settings.theme=theme;state.settings.reduceMotion=reduce;state.settings.onboardingSeen=true;
+    persist();seedDemoStorySamples();closeDialog($('#quickDialog'));closeDialog($('#settingsDialog'));render();toast(t('demoReset'));
   }
   function openHelp() {
     const html='<span class="eyebrow">' + t('helpAndFeedback') + '</span><h2 id="quickDialogTitle">' + t('howCheckincrewWorks') + '</h2>' +
