@@ -1545,6 +1545,8 @@
     if(tabs)tabs.hidden=!configured||Boolean(authUser)||authMode==='recovery'||authMode==='update-password';
     const nameField=$('#authNameField');
     const passwordField=$('#authPasswordField');
+    const emailField=$('#authEmailField');
+    const emailInput=$('#authEmailInput');
     const forgot=$('#authForgotButton');
     const back=$('#authBackButton');
     const title=$('#authDialogTitle');
@@ -1554,6 +1556,8 @@
     const nameInput=$('#authDisplayName');
     const passwordInput=$('#authPasswordInput');
     if(nameField)nameField.hidden=authMode!=='signup';
+    if(emailField)emailField.hidden=authMode==='update-password';
+    if(emailInput)emailInput.required=authMode!=='update-password';
     if(passwordField)passwordField.hidden=authMode==='recovery';
     if(nameInput)nameInput.required=authMode==='signup';
     if(passwordInput){
@@ -1631,7 +1635,7 @@
     if(!data){
       const metadata=user.user_metadata||{};
       const displayName=String(metadata.display_name||user.email||'Crew member').split('@')[0].trim().slice(0,32)||'Crew member';
-      const username='member_'+String(user.id).replace(/-/g,'').slice(0,8);
+      const username='member_'+String(user.id).replace(/-/g,'').slice(-16);
       const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
       const created=await supabaseClient.from('profiles')
         .insert({id:user.id,display_name:displayName,username:username,bio:'',timezone:timezone})
