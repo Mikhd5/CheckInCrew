@@ -494,6 +494,36 @@
     }).join('');
     setText('#weekTotal',weeklyCount()+' '+(state.settings.language==='uk'?'відміток':'total'));
   }
+  function renderWeeklyMission() {
+    const goal=Math.min(7,Math.max(3,Number(state.settings.weeklyGoal)||4));
+    const series=weekSeries();
+    const activeDays=series.filter(function(day){return day.count>0;}).length;
+    const percent=Math.min(100,Math.round(activeDays/goal*100));
+    const remaining=Math.max(0,goal-activeDays);
+    setText('#weeklyGoalNumber',String(goal));
+    setText('#weeklyRingValue',activeDays+'/'+goal);
+    setText('#weeklyMissionCopy',remaining===0
+      ? (state.settings.language==='uk'?'Ціль виконано! Ти вже відзначився у '+activeDays+' різні дні цього тижня.':'Goal reached! You showed up on '+activeDays+' different days this week.')
+      : (state.settings.language==='uk'?'Ще '+remaining+' '+(remaining===1?'день':'дні')+' — і тижневу ціль буде виконано.':'Just '+remaining+' more '+(remaining===1?'day':'days')+' to reach your weekly goal.'));
+    const ring=$('#weeklyMissionRing');
+    if(ring){
+      ring.style.setProperty('--mission-progress',percent+'%');
+      ring.setAttribute('aria-valuemax',String(goal));
+      ring.setAttribute('aria-valuenow',String(Math.min(activeDays,goal)));
+      ring.setAttribute('aria-valuetext',activeDays+' of '+goal+' active days');
+      ring.classList.toggle('complete',remaining===0);
+    }
+    const days=$('#weeklyMissionDays');
+    if(days)days.innerHTML=series.map(function(day){
+      const label=dateLabel(new Date(day.day+'T12:00:00'),{weekday:'short'});
+      const date=new Date(day.day+'T12:00:00').getDate();
+      const active=day.count>0;
+      const accessible=state.settings.language==='uk'
+        ? label+' '+date+': '+(active?'є відмітка':'без відмітки')
+        : label+' '+date+': '+(active?'checked in':'no check-in');
+      return '<div class="mission-day '+(active?'done ':'')+(day.isToday?'today ':'')+(day.future?'future':'')+'" role="img" aria-label="'+escapeHtml(accessible)+'"><span class="mission-day-label">'+escapeHtml(label)+'</span><span class="mission-day-mark">'+(active?iconUse('i-check'):'')+'</span><small>'+date+'</small></div>';
+    }).join('');
+  }
   function challengeCardHtml(challenge) {
     const checked=hasCheckedInToday(challenge.id), progress=progressFor(challenge), streak=currentStreak(challenge.id);
     const image=challenge.photo || imageFor(challenge.category);
@@ -640,6 +670,7 @@
     renderTask('preferences','#page-today',applyPreferences);
     renderTask('header','#page-today',renderHeader);
     renderTask('today','#page-today',renderToday);
+    renderTask('weekly-mission','#weeklyMission',renderWeeklyMission);
     renderTask('explore','#page-explore',renderExplore);
     renderTask('create','#page-create',renderCreatePreview);
     renderTask('crew','#page-crew',renderCrew);
@@ -1057,6 +1088,11 @@
     $('#reduceMotionToggle').addEventListener('change',function(){state.settings.reduceMotion=this.checked;persist();applyPreferences();});
     $$('[data-pref]').forEach(function(input){input.addEventListener('change',function(){state.settings.preferences[input.dataset.pref]=input.checked;persist();});});
     $('#visibilitySelect').addEventListener('change',function(){state.settings.visibility=this.value;persist();toast(t('savedOnDevice'));});
+    $('#weeklyGoalSelect').addEventListener('change',function(){
+      state.settings.weeklyGoal=Math.min(7,Math.max(3,Number(this.value)||4));
+      persist();renderWeeklyMission();
+      toast(state.settings.language==='uk'?'Тижневу ціль оновлено':'Weekly goal updated');
+    });
     $('#timerStartButton').addEventListener('click',runTimer);
     $('#timerResetButton').addEventListener('click',function(){stopTimer();timerSeconds=timerInitialSeconds;updateTimerFace();setText('#timerStartButton',t('startFocus'));setText('#timerStatus',t('readyWhenYouAre'));});
     $$('.timer-presets button').forEach(function(button){
