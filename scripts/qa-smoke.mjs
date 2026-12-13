@@ -106,6 +106,9 @@ assert.match(storyDeleteFunction, /story\.author_id !== user\.id/, 'Members must
 assert.doesNotMatch(schema, /delete\s+from\s+storage\.objects/i, 'SQL must not delete Storage objects directly');
 assert.doesNotMatch(storyCleanupFunction, /from\(["']storage\.objects["']\)/, 'Cleanup must use Storage API, not Data API queries to internal Storage tables');
 assert.doesNotMatch(storyDeleteFunction, /from\(["']storage\.objects["']\)/, 'Story deletion must use Storage API, not Data API queries to internal Storage tables');
+assert.match(storyCleanupFunction, /CRON_SECRET/, 'Expired Story cleanup endpoint must require a private cron secret');
+assert.match(storyCleanupFunction, /list_expired_stories_for_cleanup/, 'Expired Story cleanup must query the privileged expiry RPC');
+assert.match(storyDeleteFunction, /SUPABASE_SERVICE_ROLE_KEY/, 'Story deletion service key must remain server-side');
 assert.doesNotMatch(schema, /insert\s+into\s+storage\.buckets/i, 'Storage buckets must be provisioned through the Storage API');
 assert.match(app, /function hasCheeredToday\(id\)/, 'Daily cheer guard is missing');
 assert.match(app, /item\.type==='kudos' && item\.toUserId===id && item\.day===localDay\(\)/, 'Cheers must be limited to one per person per day');
@@ -149,7 +152,10 @@ assert.match(schema, /checkins\.timezone = p\.timezone/, 'Check-ins must use the
 assert.match(schema, /checkins\.local_date = \(now\(\) at time zone p\.timezone\)::date/, 'Check-in local date must be server-derived from the profile time zone');
 assert.match(schema, /pg_catalog\.pg_timezone_names/, 'Profile time zones must be validated');
 assert.match(schema, /function public\.validate_kudos_membership\(\)/, 'Kudos recipient validation trigger is missing');
-assert.match(schema, /function public\.cleanup_expired_stories\(\)/, 'Expired story cleanup function is missing');
+assert.match(schema, /function public\.list_expired_stories_for_cleanup\(\)/, 'Expired story listing function is missing');
+assert.match(schema, /function public\.finalize_expired_story_cleanup\(p_story_ids uuid\[\]\)/, 'Expired Story finalization function is missing');
+assert.match(schema, /pg_advisory_xact_lock\(hashtextextended\(auth\.uid\(\)::text, 0\)\)/, 'Story publishing limit must be concurrency-safe');
+assert.match(schema, /recent_story_count >= 10/, 'Server-side Story quota is missing');
 assert.match(schema, /not exists \(\s*select 1 from public\.user_blocks b[\s\S]*?s\.author_id/, 'Story visibility must respect blocks in both directions');
 assert.match(schema, /public\.kudos_one_per_recipient_per_day/, 'One daily Cheer per recipient must be enforced across challenges');
 assert.match(schema, /new\.to_user_id/, 'Kudos trigger must validate the recipient');
