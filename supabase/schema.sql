@@ -817,9 +817,23 @@ with check (
   and split_part(name,'/',2) ~ '^[0-9a-fA-F-]{36}\.jpg$'
 );
 
+-- Explicit PostgREST table privileges. These grants only make the operations
+-- available to the authenticated role; row-level security above still filters
+-- every read and validates every write.
+grant select, insert, update on public.challenges to authenticated;
+grant select on public.challenge_members to authenticated;
+grant select, insert on public.checkins to authenticated;
+grant select, insert on public.kudos to authenticated;
+grant select, insert on public.reports to authenticated;
+grant select, insert, delete on public.user_blocks to authenticated;
+
+-- Private Story metadata and view/reaction permissions.
 grant select,insert on public.stories to authenticated;
 grant select,insert on public.story_views to authenticated;
 grant select,insert,update,delete on public.story_reactions to authenticated;
+
+-- Storage API upload and signed-media reads; deletion is service-role only.
+grant select, insert on storage.objects to authenticated;
 
 -- One-way block relationships are applied in both directions in the cheer feed.
 drop policy if exists "members can read crew kudos" on public.kudos;
