@@ -12,12 +12,6 @@ import { fetchCommunityStories, type Story } from "../../src/features/stories/ap
 type Challenge = { id: string; title: string; daily_action: string; duration_days: number; starts_on: string; category: string };
 type Membership = { challenge_id: string; challenges: Challenge | Challenge[] };
 
-function localDate() {
-  const parts = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
-  const part = (type: string) => parts.find((item) => item.type === type)?.value || "";
-  return `${part("year")}-${part("month")}-${part("day")}`;
-}
-
 export default function TodayScreen() {
   const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [checked, setChecked] = useState<string[]>([]);
@@ -109,7 +103,7 @@ export default function TodayScreen() {
         const done = checked.includes(challenge.id);
         return <Card key={challenge.id}>
           <View style={styles.cardTop}><Text style={styles.cardLabel}>{challenge.category.toUpperCase()} · {challenge.duration_days} DAYS</Text><View style={[styles.status, done && styles.statusDone]}><Text style={[styles.statusText, done && styles.statusDoneText]}>{done ? "DONE TODAY" : "IN PROGRESS"}</Text></View></View>
-          <Text style={styles.heroTitle}>{challenge.title}</Text><Text style={styles.body}>{challenge.daily_action}</Text>
+          <Pressable onPress={() => router.push({pathname:"/challenge/[id]",params:{id:challenge.id}})}><Text style={styles.heroTitle}>{challenge.title}</Text><Text style={styles.body}>{challenge.daily_action}</Text><Text style={styles.storyLink}>View challenge details →</Text></Pressable>
           <Pressable onPress={() => checkIn(challenge)} disabled={done || busyId === challenge.id} style={[styles.primary, done && styles.doneButton]}>
             {busyId === challenge.id ? <ActivityIndicator color="#171020"/> : <><Ionicons name={done ? "checkmark-circle" : "checkmark"} size={18} color={done ? colors.green : "#170F25"}/><Text style={[styles.primaryText, done && styles.doneText]}>{done ? "Checked in for today" : "Check in today"}</Text></>}
           </Pressable>
