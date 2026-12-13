@@ -664,7 +664,7 @@
     if (!container) return;
     const entries=state.activities.filter(function (item) {
       return item.type==='kudos' && item.toUserId && !state.blockedUsers.includes(item.toUserId);
-    }).slice(0,30);
+    }).slice(0,100);
     container.innerHTML=entries.length?entries.map(function (item) {
       const person=getMember(item.toUserId);
       const when=item.day===localDay()?t('today'):dateLabel(new Date(item.day+'T12:00:00'));
@@ -1011,7 +1011,7 @@
   }
   function resetDemo() {
     const language=state.settings.language,theme=state.settings.theme,reduce=state.settings.reduceMotion;
-    state=seedState(); state.settings.language=language;state.settings.theme=theme;state.settings.reduceMotion=reduce;state.settings.onboardingSeen=true;
+    state=seedState(); state.stories=[]; state.settings.language=language;state.settings.theme=theme;state.settings.reduceMotion=reduce;state.settings.onboardingSeen=true;
     persist();closeDialog($('#quickDialog'));closeDialog($('#settingsDialog'));render();toast(t('demoReset'));
   }
   function openHelp() {
