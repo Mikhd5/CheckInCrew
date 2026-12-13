@@ -123,6 +123,7 @@ Keep the browser app as a useful web product and QA surface. Do not assume a web
 - [ ] Secure invitation, membership, leave/end, and check-in operations.
 - [ ] Timezone and daylight-saving test suite.
 - [ ] Operational report/block/moderation and published support contact.
+- [ ] Story photo moderation, upload abuse controls, scheduled 24-hour object cleanup, and private signed-media access in the live Supabase project.
 - [ ] Account deletion/export and production privacy/terms.
 - [ ] Backup and restore drill.
 
