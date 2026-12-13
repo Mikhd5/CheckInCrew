@@ -77,16 +77,16 @@ The preview uses sample crew members and scores; production must load only membe
 
 ## 7. Stories on Today
 
-1. Open the Stories rail near the top of Today. The preview starts with two clearly labelled sample Stories so the viewing, Cheer and reaction flows can be explored before real accounts are connected.
+1. Open Stories from the Today rail. In the signed-in product, the feed contains only Stories shared to private challenges the viewer actively belongs to. The browser preview may show clearly labelled sample Stories.
 2. Tap **Your story** and choose **Take a photo** or **Choose from library**.
-3. Review the photo, add an optional caption, and optionally link an active challenge.
+3. Review the photo, add an optional caption, and select one active private challenge. A Story cannot be published without choosing a crew.
 4. Publish; resize the photo before storing it and keep photo bytes outside the main app-state record. Allow up to 15 MB input and 10 posts per rolling 24-hour period in the preview.
 5. View Stories full-screen with segmented progress, automatic advancement, and previous/next navigation.
 6. Mark a Story as seen; distinguish unseen and seen rings.
 7. Send a Cheer from a friend's Story using the same one-per-recipient-per-local-day rule as Crew.
 8. Delete your own Story at any time. Expired Stories are removed from the feed after 24 hours.
 
-**Preview boundary:** Stories, photos, views and Cheers are local to the current browser/device. The local preview stores photos in IndexedDB; it does not upload or synchronise them. The production schema defines private Storage, row-level policies, a 24-hour expiry, and a trusted cleanup operation, but the schema is not connected to a live Supabase project.
+**Preview boundary:** Stories, photos, views and Cheers are local to the current browser/device. The local preview stores photos in IndexedDB; it does not upload or synchronise them. The production schema defines private Storage, row-level policies tied to the selected private challenge, bidirectional block checks, a 24-hour expiry, and a trusted cleanup operation. These backend changes still need to be applied to the live Supabase project.
 
 ## 8. Profile and settings
 

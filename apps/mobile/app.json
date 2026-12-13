@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "CheckInCrew",
+    "slug": "checkincrew",
+    "scheme": "checkincrew",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow CheckInCrew to choose a photo for your Story.",
+          "cameraPermission": "Allow CheckInCrew to take a photo for your Story.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

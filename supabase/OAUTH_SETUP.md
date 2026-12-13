@@ -10,9 +10,15 @@ Use this exact callback URI in each provider's developer console:
 
 This callback belongs to Supabase Auth. It is not the final app return URL.
 
-The final app return URL is:
+The final browser return URL is:
 
 `https://checkincrew.mcivinskij.workers.dev/`
+
+The native iOS/Android app uses this custom-scheme return URL:
+
+`checkincrew://callback`
+
+Add both URLs under Supabase → Authentication → URL Configuration → Redirect URLs. The native app exchanges the returned PKCE code for a session. Expo Go uses a temporary `exp://` URL instead of the custom scheme, so OAuth and email-confirmation callbacks should be validated in a development build.
 
 It must remain in Supabase → Authentication → URL Configuration → Redirect URLs. The current browser code passes the active app origin/path to `signInWithOAuth({ options: { redirectTo } })`; Supabase then returns the authenticated session to the app.
 

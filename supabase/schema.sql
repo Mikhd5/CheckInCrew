@@ -88,7 +88,8 @@ on conflict (id) do nothing;
 
 create table if not exists public.challenges (
   id uuid primary key default gen_random_uuid(),
-  creator_id uuid not null references public.profiles(id) on delete restrict,
+  creator_id uuid references public.profiles(id) on delete restrict,
+  is_community boolean not null default false,
   title text not null check (char_length(title) between 1 and 48),
   daily_action text not null check (char_length(daily_action) between 1 and 140),
   description text not null default '' check (char_length(description) <= 180),
@@ -196,6 +197,40 @@ for each row execute function public.set_updated_at();
 drop trigger if exists challenges_set_updated_at on public.challenges;
 create trigger challenges_set_updated_at before update on public.challenges
 for each row execute function public.set_updated_at();
+
+
+-- Complete active challenges after their final local calendar day.
+-- The creator's profile timezone defines the challenge calendar. If the
+-- creator has deleted their account, UTC is used as a stable fallback.
+create or replace function public.complete_expired_challenges()
+returns integer
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $lifecycle$
+declare
+  completed_count integer;
+begin
+  if auth.uid() is null then
+    raise exception 'Authentication required';
+  end if;
+
+  update public.challenges c
+  set status = 'completed', updated_at = now()
+  where c.status = 'active'
+    and c.is_community = false
+    and (now() at time zone coalesce(
+      (select p.timezone from public.profiles p where p.id = c.creator_id),
+      'UTC'
+    ))::date > (c.starts_on + c.duration_days - 1);
+
+  get diagnostics completed_count = row_count;
+  return completed_count;
+end;
+$lifecycle$;
+
+revoke all on function public.complete_expired_challenges() from public, anon;
+grant execute on function public.complete_expired_challenges() to authenticated;
 
 -- A newly created challenge automatically has its creator as a member.
 create or replace function public.add_challenge_creator()
@@ -406,6 +441,8 @@ with check (
       and cm.user_id = auth.uid()
       and cm.left_at is null
       and c.status = 'active'
+      and checkins.local_date >= c.starts_on
+      and checkins.local_date < c.starts_on + c.duration_days
   )
 );
 
@@ -780,9 +817,23 @@ with check (
   and split_part(name,'/',2) ~ '^[0-9a-fA-F-]{36}\.jpg$'
 );
 
+-- Explicit PostgREST table privileges. These grants only make the operations
+-- available to the authenticated role; row-level security above still filters
+-- every read and validates every write.
+grant select, insert, update on public.challenges to authenticated;
+grant select on public.challenge_members to authenticated;
+grant select, insert on public.checkins to authenticated;
+grant select, insert on public.kudos to authenticated;
+grant select, insert on public.reports to authenticated;
+grant select, insert, delete on public.user_blocks to authenticated;
+
+-- Private Story metadata and view/reaction permissions.
 grant select,insert on public.stories to authenticated;
 grant select,insert on public.story_views to authenticated;
 grant select,insert,update,delete on public.story_reactions to authenticated;
+
+-- Storage API upload and signed-media reads; deletion is service-role only.
+grant select, insert on storage.objects to authenticated;
 
 -- One-way block relationships are applied in both directions in the cheer feed.
 drop policy if exists "members can read crew kudos" on public.kudos;
