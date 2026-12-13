@@ -196,6 +196,28 @@ grant execute on function public.leave_challenge(uuid) to authenticated;
 
 -- SECURITY DEFINER helpers avoid recursive row-level policies on challenge_members.
 drop function if exists public.is_active_member(uuid,uuid);
+-- RLS policies must see a block from either side. The user_blocks SELECT policy is
+-- intentionally private to the blocker, so direct subqueries would miss a block
+-- when evaluated as the blocked user. This helper bypasses that table's RLS but
+-- refuses requests about pairs that do not include the current authenticated user.
+create or replace function public.is_blocked_between(user_a uuid, user_b uuid)
+returns boolean
+language sql stable security definer
+set search_path = pg_catalog, public, pg_temp
+as $
+  select auth.uid() is not null
+    and auth.uid() in (user_a, user_b)
+    and exists (
+      select 1
+      from public.user_blocks b
+      where (b.blocker_id = user_a and b.blocked_id = user_b)
+         or (b.blocker_id = user_b and b.blocked_id = user_a)
+    );
+$;
+
+revoke all on function public.is_blocked_between(uuid, uuid) from public;
+grant execute on function public.is_blocked_between(uuid, uuid) to authenticated;
+
 create or replace function public.is_active_member(challenge_id_input uuid)
 returns boolean language sql stable security definer set search_path = pg_catalog, public, pg_temp as $$
   select auth.uid() is not null and exists (
@@ -214,11 +236,7 @@ returns boolean language sql stable security definer set search_path = public, p
       and mine.left_at is null
       and theirs.user_id = profile_id_input
       and theirs.left_at is null
-      and not exists (
-        select 1 from public.user_blocks b
-        where (b.blocker_id = auth.uid() and b.blocked_id = profile_id_input)
-           or (b.blocker_id = profile_id_input and b.blocked_id = auth.uid())
-      )
+      and not public.is_blocked_between(auth.uid(), profile_id_input)
   );
 $$;
 
@@ -286,11 +304,7 @@ using (
   user_id = auth.uid()
   or (
     public.is_active_member(challenge_id)
-    and not exists (
-      select 1 from public.user_blocks b
-      where (b.blocker_id = auth.uid() and b.blocked_id = challenge_members.user_id)
-         or (b.blocker_id = challenge_members.user_id and b.blocked_id = auth.uid())
-    )
+    and not public.is_blocked_between(auth.uid(), challenge_members.user_id)
   )
 );
 
@@ -302,11 +316,7 @@ create policy "challenge members can read unblocked checkins"
 on public.checkins for select to authenticated
 using (
   public.is_active_member(challenge_id)
-  and not exists (
-    select 1 from public.user_blocks b
-    where (b.blocker_id = auth.uid() and b.blocked_id = checkins.user_id)
-       or (b.blocker_id = checkins.user_id and b.blocked_id = auth.uid())
-  )
+  and not public.is_blocked_between(auth.uid(), checkins.user_id)
 );
 
 create policy "member can submit today's own checkin"
@@ -623,11 +633,7 @@ using (
     )
   )
   and public.can_view_story(story_id)
-  and not exists (
-    select 1 from public.user_blocks b
-    where (b.blocker_id = auth.uid() and b.blocked_id = story_views.viewer_id)
-       or (b.blocker_id = story_views.viewer_id and b.blocked_id = auth.uid())
-  )
+  and not public.is_blocked_between(auth.uid(), story_views.viewer_id)
 );
 
 drop policy if exists "member can record story view" on public.story_views;
@@ -647,13 +653,7 @@ create policy "crew can read unblocked story reactions"
 on public.story_reactions for select to authenticated
 using (
   public.can_view_story(story_id)
-  and not exists (
-    select 1 from public.stories s
-    join public.user_blocks b
-      on (b.blocker_id = auth.uid() and b.blocked_id = story_reactions.user_id)
-      or (b.blocker_id = story_reactions.user_id and b.blocked_id = auth.uid())
-    where s.id = story_reactions.story_id
-  )
+  and not public.is_blocked_between(auth.uid(), story_reactions.user_id)
 );
 
 drop policy if exists "member can add story reaction" on public.story_reactions;
@@ -719,13 +719,8 @@ create policy "members can read crew kudos"
 on public.kudos for select to authenticated
 using (
   public.is_active_member(challenge_id)
-  and not exists (
-    select 1 from public.user_blocks b
-    where (b.blocker_id = auth.uid() and b.blocked_id = kudos.to_user_id)
-       or (b.blocker_id = kudos.to_user_id and b.blocked_id = auth.uid())
-       or (b.blocker_id = auth.uid() and b.blocked_id = kudos.from_user_id)
-       or (b.blocker_id = kudos.from_user_id and b.blocked_id = auth.uid())
-  )
+  and not public.is_blocked_between(auth.uid(), kudos.to_user_id)
+  and not public.is_blocked_between(auth.uid(), kudos.from_user_id)
 );
 
 
