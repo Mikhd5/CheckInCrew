@@ -362,3 +362,324 @@ using (blocker_id = auth.uid());
 
 -- Before production: add profile provisioning from auth.users, admin-only moderation access,
 -- account deletion workflow, rate limits, email verification, timezone tests and RLS integration tests.
+
+
+-- Ephemeral crew Stories. These are optional social moments, never proof of check-ins.
+create table if not exists public.stories (
+  id uuid primary key default gen_random_uuid(),
+  author_id uuid not null references public.profiles(id) on delete cascade,
+  challenge_id uuid references public.challenges(id) on delete cascade,
+  storage_path text not null unique,
+  caption text not null default '' check (char_length(caption) <= 120),
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '24 hours'),
+  check (expires_at <= created_at + interval '24 hours')
+);
+
+create index if not exists stories_author_expiry_idx
+  on public.stories(author_id, expires_at desc);
+create index if not exists stories_challenge_expiry_idx
+  on public.stories(challenge_id, expires_at desc);
+
+create table if not exists public.story_views (
+  story_id uuid not null references public.stories(id) on delete cascade,
+  viewer_id uuid not null references public.profiles(id) on delete cascade,
+  viewed_at timestamptz not null default now(),
+  primary key (story_id,viewer_id)
+);
+
+create index if not exists story_views_viewer_idx
+  on public.story_views(viewer_id, viewed_at desc);
+
+create table if not exists public.story_reactions (
+  story_id uuid not null references public.stories(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  reaction text not null check (reaction in ('heart','fire','muscle','clap')),
+  created_at timestamptz not null default now(),
+  primary key (story_id,user_id)
+);
+
+create index if not exists story_reactions_story_idx
+  on public.story_reactions(story_id, created_at desc);
+
+-- A user may cheer each other person once per local day across the whole app,
+-- not once per challenge. Keep the older per-challenge key as a harmless extra guard.
+create unique index if not exists kudos_one_per_recipient_per_day
+  on public.kudos(from_user_id,to_user_id,local_date);
+
+-- Private media bucket. Photos are resized to JPEG in the client before upload.
+insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
+values ('crew-stories','crew-stories',false,5242880,array['image/jpeg'])
+on conflict (id) do update
+set public=false,file_size_limit=5242880,allowed_mime_types=array['image/jpeg'];
+
+create or replace function public.can_view_story(story_id_input uuid)
+returns boolean
+language sql stable security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+  select auth.uid() is not null and exists (
+    select 1
+    from public.stories s
+    where s.id = story_id_input
+      and s.expires_at > now()
+      and (
+        s.author_id = auth.uid()
+        or (
+          case
+            when s.challenge_id is not null then exists (
+              select 1
+              from public.challenge_members viewer
+              join public.challenge_members author
+                on author.challenge_id = viewer.challenge_id
+              where viewer.challenge_id = s.challenge_id
+                and viewer.user_id = auth.uid()
+                and viewer.left_at is null
+                and author.user_id = s.author_id
+                and author.left_at is null
+            )
+            else public.shares_active_challenge(s.author_id)
+          end
+        )
+      )
+  );
+$$;
+
+revoke all on function public.can_view_story(uuid) from public;
+grant execute on function public.can_view_story(uuid) to authenticated;
+
+create or replace function public.prepare_story()
+returns trigger
+language plpgsql security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+begin
+  if auth.uid() is null or new.author_id <> auth.uid() then
+    raise exception 'Authentication required';
+  end if;
+
+  if new.storage_path <> auth.uid()::text || '/' || new.id::text || '.jpg' then
+    raise exception 'Story media path must belong to the author and story';
+  end if;
+
+  if new.challenge_id is not null then
+    if not exists (
+      select 1
+      from public.challenge_members cm
+      join public.challenges c on c.id = cm.challenge_id
+      where cm.challenge_id = new.challenge_id
+        and cm.user_id = auth.uid()
+        and cm.left_at is null
+        and c.status = 'active'
+    ) then
+      raise exception 'An active challenge membership is required to post this story';
+    end if;
+  elsif not exists (
+    select 1
+    from public.challenge_members mine
+    join public.challenge_members theirs
+      on theirs.challenge_id = mine.challenge_id
+    where mine.user_id = auth.uid()
+      and mine.left_at is null
+      and theirs.user_id <> auth.uid()
+      and theirs.left_at is null
+      and not exists (
+        select 1 from public.user_blocks b
+        where (b.blocker_id = auth.uid() and b.blocked_id = theirs.user_id)
+           or (b.blocker_id = theirs.user_id and b.blocked_id = auth.uid())
+      )
+  ) then
+    raise exception 'An active crew is required to post a story';
+  end if;
+
+  -- Never accept a client-supplied lifetime or created_at timestamp.
+  new.created_at = now();
+  new.expires_at = now() + interval '24 hours';
+  return new;
+end;
+$$;
+
+drop trigger if exists stories_prepare on public.stories;
+create trigger stories_prepare before insert on public.stories
+for each row execute function public.prepare_story();
+revoke all on function public.prepare_story() from public;
+
+create or replace function public.validate_story_view()
+returns trigger
+language plpgsql security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+begin
+  if auth.uid() is null or new.viewer_id <> auth.uid() then
+    raise exception 'Authentication required';
+  end if;
+  if not public.can_view_story(new.story_id) or exists (
+    select 1 from public.stories s
+    where s.id = new.story_id and s.author_id = auth.uid()
+  ) then
+    raise exception 'Story view is not allowed';
+  end if;
+  new.viewed_at = now();
+  return new;
+end;
+$$;
+drop trigger if exists story_views_validate on public.story_views;
+create trigger story_views_validate before insert or update on public.story_views
+for each row execute function public.validate_story_view();
+revoke all on function public.validate_story_view() from public;
+
+create or replace function public.validate_story_reaction()
+returns trigger
+language plpgsql security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+begin
+  if auth.uid() is null or new.user_id <> auth.uid() then
+    raise exception 'Authentication required';
+  end if;
+  if not public.can_view_story(new.story_id) or exists (
+    select 1 from public.stories s
+    where s.id = new.story_id and s.author_id = auth.uid()
+  ) then
+    raise exception 'Story reaction is not allowed';
+  end if;
+  new.created_at = now();
+  return new;
+end;
+$$;
+drop trigger if exists story_reactions_validate on public.story_reactions;
+create trigger story_reactions_validate before insert or update on public.story_reactions
+for each row execute function public.validate_story_reaction();
+revoke all on function public.validate_story_reaction() from public;
+
+alter table public.stories enable row level security;
+alter table public.story_views enable row level security;
+alter table public.story_reactions enable row level security;
+
+drop policy if exists "crew can read unexpired stories" on public.stories;
+create policy "crew can read unexpired stories"
+on public.stories for select to authenticated
+using (public.can_view_story(id));
+
+drop policy if exists "members can publish own stories" on public.stories;
+create policy "members can publish own stories"
+on public.stories for insert to authenticated
+with check (
+  author_id = auth.uid()
+  and storage_path = auth.uid()::text || '/' || id::text || '.jpg'
+);
+
+drop policy if exists "authors can delete own stories" on public.stories;
+create policy "authors can delete own stories"
+on public.stories for delete to authenticated
+using (author_id = auth.uid());
+
+drop policy if exists "viewers and authors can read story views" on public.story_views;
+create policy "viewers and authors can read story views"
+on public.story_views for select to authenticated
+using (
+  viewer_id = auth.uid()
+  or exists (
+    select 1 from public.stories s
+    where s.id = story_views.story_id and s.author_id = auth.uid()
+  )
+);
+
+drop policy if exists "member can record story view" on public.story_views;
+create policy "member can record story view"
+on public.story_views for insert to authenticated
+with check (
+  viewer_id = auth.uid()
+  and public.can_view_story(story_id)
+  and not exists (
+    select 1 from public.stories s
+    where s.id = story_views.story_id and s.author_id = auth.uid()
+  )
+);
+
+drop policy if exists "crew can read story reactions" on public.story_reactions;
+create policy "crew can read story reactions"
+on public.story_reactions for select to authenticated
+using (public.can_view_story(story_id));
+
+drop policy if exists "member can add story reaction" on public.story_reactions;
+create policy "member can add story reaction"
+on public.story_reactions for insert to authenticated
+with check (
+  user_id = auth.uid()
+  and public.can_view_story(story_id)
+  and not exists (
+    select 1 from public.stories s
+    where s.id = story_reactions.story_id and s.author_id = auth.uid()
+  )
+);
+
+drop policy if exists "member can update own story reaction" on public.story_reactions;
+create policy "member can update own story reaction"
+on public.story_reactions for update to authenticated
+using (user_id = auth.uid() and public.can_view_story(story_id))
+with check (
+  user_id = auth.uid()
+  and public.can_view_story(story_id)
+  and not exists (
+    select 1 from public.stories s
+    where s.id = story_reactions.story_id and s.author_id = auth.uid()
+  )
+);
+
+drop policy if exists "member can remove own story reaction" on public.story_reactions;
+create policy "member can remove own story reaction"
+on public.story_reactions for delete to authenticated
+using (user_id = auth.uid());
+
+-- The private bucket is readable only when the matching story row is readable.
+alter table storage.objects enable row level security;
+drop policy if exists "crew can read authorized story media" on storage.objects;
+create policy "crew can read authorized story media"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'crew-stories'
+  and exists (
+    select 1 from public.stories s
+    where s.storage_path = storage.objects.name
+      and public.can_view_story(s.id)
+  )
+);
+
+drop policy if exists "members can upload own story media" on storage.objects;
+create policy "members can upload own story media"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'crew-stories'
+  and split_part(name,'/',1) = auth.uid()::text
+  and array_length(string_to_array(name,'/'),1) = 2
+  and split_part(name,'/',2) ~ '^[0-9a-fA-F-]{36}\.jpg$'
+);
+
+drop policy if exists "authors can delete own story media" on storage.objects;
+create policy "authors can delete own story media"
+on storage.objects for delete to authenticated
+using (
+  bucket_id = 'crew-stories'
+  and split_part(name,'/',1) = auth.uid()::text
+);
+
+grant select,insert,delete on storage.objects to authenticated;
+grant select,insert,delete on public.stories to authenticated;
+grant select,insert on public.story_views to authenticated;
+grant select,insert,update,delete on public.story_reactions to authenticated;
+
+-- One-way block relationships are applied in both directions in the cheer feed.
+drop policy if exists "members can read crew kudos" on public.kudos;
+create policy "members can read crew kudos"
+on public.kudos for select to authenticated
+using (
+  public.is_active_member(challenge_id)
+  and not exists (
+    select 1 from public.user_blocks b
+    where (b.blocker_id = auth.uid() and b.blocked_id = kudos.to_user_id)
+       or (b.blocker_id = kudos.to_user_id and b.blocked_id = auth.uid())
+       or (b.blocker_id = auth.uid() and b.blocked_id = kudos.from_user_id)
+       or (b.blocker_id = kudos.from_user_id and b.blocked_id = auth.uid())
+  )
+);
