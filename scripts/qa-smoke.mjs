@@ -23,6 +23,13 @@ const boundIds = [...bindCode.matchAll(/\$\(['"]#([A-Za-z][A-Za-z0-9_-]*)['"]\)/
 const missingBoundIds = [...new Set(boundIds)].filter((id) => !idSet.has(id));
 assert.deepEqual(missingBoundIds, [], 'Static event bindings reference missing HTML IDs');
 
+const staticButtons = [...html.matchAll(/<button\\b([^>]*)>/gi)].map((match) => match[1]);
+const unmanagedButtons = staticButtons.filter((attributes) => !/(data-page=|data-action=|data-game=|data-minutes=|data-filter=|data-close-dialog|data-theme-choice=|data-memory-index=|type=["']submit["']|\\bid=)/.test(attributes));
+assert.deepEqual(unmanagedButtons, [], 'Every static button must be routed to an event handler or form submission');
+const staticButtonIds = staticButtons.map((attributes) => (attributes.match(/\\bid=["']([^"']+)["']/) || [])[1]).filter(Boolean);
+assert.deepEqual(staticButtonIds.filter((id) => !boundIds.includes(id)), [], 'Every ID-based button must have an explicit event binding');
+
+
 const pages = [...html.matchAll(/data-page=["']([^"']+)["']/g)].map((match) => match[1]);
 for (const page of new Set(pages)) {
   assert.ok(idSet.has('page-' + page), 'Navigation points to missing page: ' + page);
