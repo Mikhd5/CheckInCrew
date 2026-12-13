@@ -99,3 +99,15 @@
 - Clear a component-level error note automatically once that render task succeeds again.
 - Auto-dismiss the global startup fallback message so it cannot permanently cover controls.
 - Bumped the PWA asset and cache versions for the final recovery changes.
+
+
+## v2.6.0 — Weekly quest and richer challenge discovery
+- Added a weekly quest card with a circular progress ring and a seven-day activity rhythm.
+- Weekly progress counts distinct active days, so multiple check-ins on one day do not artificially inflate the weekly goal.
+- Added a configurable weekly target of 3–7 active days, stored locally and retained across reloads.
+- Expanded Explore from six to ten curated challenge templates, with new Activity, Learning, Wellness and Lifestyle ideas.
+- Added clear “Popular” and “Just added” card labels, plus search across both English and Ukrainian challenge titles and descriptions.
+- Localized template names, goals and descriptions for Ukrainian users in Explore, challenge details, Today cards and sharing.
+- Synced browser theme colour and light/dark control scheme with the selected appearance.
+- Added smoke-test coverage for the weekly quest, distinct-day logic, goal persistence, ten curated templates and visual card treatment.
+- Bumped app assets and service-worker cache to 2.6.0.
