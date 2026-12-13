@@ -156,7 +156,7 @@
     'weeklyMissionFresh':'Твій тиждень починається тут. Одна маленька відмітка — і ритм уже запущено.',
     'cheersTitle':'Стіна підтримки','cheersEyebrow':'МАЛЕНЬКІ ЖЕСТИ, ВЕЛИКА ПІДТРИМКА',
     'cheersEmpty':'Тут скоро з’явиться підтримка','cheersEmptyCopy':'Надішли перше підбадьорення комусь зі своєї команди.',
-    'youCheered':'Ти підтримав','cheerSentToday':'Підтримку вже надіслано сьогодні',
+    'youCheered':'Ти підтримав','cheerSentToday':'Підтримку вже надіслано сьогодні','cheerSentShort':'Надіслано',
     'checkinCelebrationTitle':'Ти з’явився сьогодні!','checkinCelebrationCopy':'Кожен маленький крок має значення. Ти щойно зробив свій.',
     'threeDayStreakTitle':'Три дні поспіль!','weekStreakTitle':'Цілий тиждень у ритмі!',
     'streakLabel':'ДНІ ПОСПІЛЬ','challengeProgressLabel':'ПРОГРЕС ЧЕЛЕНДЖУ',
@@ -283,13 +283,14 @@
     weeklyMissionFresh:'Your week starts here. One small check-in is all it takes to begin your rhythm.',
     cheersTitle:'Crew cheers', cheersEyebrow:'SMALL GESTURES, BIG SUPPORT',
     cheersEmpty:'Your wall is ready for its first cheer', cheersEmptyCopy:'Send someone in your crew a little encouragement to get things started.',
-    youCheered:'You cheered', cheerSentToday:'You already sent encouragement today',
+    youCheered:'You cheered', cheerSentToday:'You already sent encouragement today', cheerSentShort:'Sent',
     checkinCelebrationTitle:'You showed up today!', checkinCelebrationCopy:'Every small step matters. You just made yours.',
     threeDayStreakTitle:'Three days in a row!', weekStreakTitle:'A full week in rhythm!',
     streakLabel:'DAY STREAK', challengeProgressLabel:'CHALLENGE PROGRESS',
-    nextMilestoneLabel:'NEXT MILESTONE', continueLabel:'Keep going', seeCrewLabel:'See your crew',
+    nextMilestoneLabel:'TO NEXT MILESTONE', continueLabel:'Keep going', seeCrewLabel:'See your crew',
     cheerDeviceNote:'In this preview, cheers are saved on this device only.',
-    freshWeekLabel:'START YOUR STREAK',
+    freshWeekLabel:'START YOUR STREAK', cheerSentShort:'Sent'
+  };
   const messages = { en: en, uk: uk };
   function t(key) { const locale=messages[state.settings.language] || messages.en; return locale[key] || messages.en[key] || key; }
 
@@ -646,7 +647,7 @@
       const last=me?(state.settings.language==='uk'?'Ти':'You'):person.status;
       const cheered=!me && hasCheeredToday(person.id);
       return '<div class="member-item">' + avatarHtml(person,true) + '<div class="member-info"><strong>' + escapeHtml(me?state.user.name:person.name) + '</strong><small>' + escapeHtml(me?state.user.handle:person.handle) + '</small></div><span class="member-state">' + escapeHtml(last) + '</span>' +
-        (me?'':'<div class="member-actions"><button class="member-kudos '+(cheered?'is-sent':'')+'" type="button" data-action="kudos" data-id="' + person.id + '" '+(cheered?'disabled':'')+' aria-label="' + t('sendKudos') + ': ' + escapeHtml(person.name) + '">' + iconUse('i-spark') + '<span>' + (cheered?t('cheerSentToday'):t('kudos')) + '</span></button><button class="member-block" type="button" data-action="block" data-id="' + person.id + '" aria-label="' + t('blockUser') + ' ' + escapeHtml(person.name) + '" title="' + t('blockUser') + '">' + iconUse('i-lock') + '</button></div>') + '</div>';
+        (me?'':'<div class="member-actions"><button class="member-kudos '+(cheered?'is-sent':'')+'" type="button" data-action="kudos" data-id="' + person.id + '" '+(cheered?'disabled':'')+' aria-label="' + t('sendKudos') + ': ' + escapeHtml(person.name) + '">' + iconUse('i-spark') + '<span>' + (cheered?t('cheerSentShort'):t('kudos')) + '</span></button><button class="member-block" type="button" data-action="block" data-id="' + person.id + '" aria-label="' + t('blockUser') + ' ' + escapeHtml(person.name) + '" title="' + t('blockUser') + '">' + iconUse('i-lock') + '</button></div>') + '</div>';
     }).join('');
     const ranking=[
       {id:'mia',score:18},{id:'me',score:16},{id:'sam',score:14},{id:'jordan',score:12},{id:'noah',score:9}
