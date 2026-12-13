@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Screen, Card } from "../../src/components/Screen";
 import { colors } from "../../src/design/tokens";
 import { supabase } from "../../src/lib/supabase";
+import { dateInTimeZone, syncProfileTimeZone } from "../../src/lib/dates";
 
 type Challenge = { id: string; title: string; daily_action: string; duration_days: number; starts_on: string; category: string };
 type Membership = { challenge_id: string; challenges: Challenge | Challenge[] };
@@ -32,6 +33,8 @@ export default function TodayScreen() {
       const user = userData.user;
       setSignedIn(Boolean(user));
       if (!user) { setChallenges([]); setChecked([]); setLoading(false); return; }
+      const timezone = await syncProfileTimeZone(user.id);
+      const today = dateInTimeZone(timezone);
       const { data, error } = await supabase.from("challenge_members")
         .select("challenge_id, challenges!inner(id,title,daily_action,duration_days,starts_on,category,status)")
         .eq("user_id", user.id).is("left_at", null).eq("challenges.status", "active");
@@ -41,7 +44,7 @@ export default function TodayScreen() {
       setChallenges(items);
       if (items.length) {
         const { data: checkins, error: checkinError } = await supabase.from("checkins").select("challenge_id")
-          .eq("user_id", user.id).eq("local_date", localDate()).in("challenge_id", items.map((item) => item.id));
+          .eq("user_id", user.id).eq("local_date", today).in("challenge_id", items.map((item) => item.id));
         if (checkinError) throw checkinError;
         setChecked((checkins || []).map((item) => item.challenge_id));
       } else setChecked([]);
@@ -58,15 +61,15 @@ export default function TodayScreen() {
       const { data, error: userError } = await supabase.auth.getUser();
       if (userError) throw userError;
       if (!data.user) { router.push("/auth"); return; }
-      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+      const timezone = await syncProfileTimeZone(data.user.id);
       const { error } = await supabase.from("checkins").insert({
-        challenge_id: challenge.id, user_id: data.user.id, local_date: localDate(), timezone, note: "",
+        challenge_id: challenge.id, user_id: data.user.id, local_date: dateInTimeZone(timezone), timezone, note: "",
       });
       if (error) throw error;
       setChecked((current) => [...current, challenge.id]);
     } catch (e) {
       const message = e instanceof Error ? e.message : "Your check-in could not be saved.";
-      if (/duplicate|unique/i.test(message)) setChecked((current) => current.includes(challenge.id) ? current : [...current, challenge.id]);
+      if (/duplicate|unique/i.test(message) || /23505/.test(message)) setChecked((current) => current.includes(challenge.id) ? current : [...current, challenge.id]);
       else Alert.alert("Check-in not saved", message);
     } finally { setBusyId(null); }
   };
