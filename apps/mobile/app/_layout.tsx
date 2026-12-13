@@ -6,7 +6,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#0B0912" } }}>
+      <Stack initialRouteName="index" screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#0B0912" }, animation: "fade" }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="auth" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="(tabs)" />
       </Stack>
     </SafeAreaProvider>
