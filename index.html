@@ -48,6 +48,7 @@
     <symbol id="i-game" viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 3.8 5.2l-1 3.2a2 2 0 0 1-3.3.8l-2-2H9.5l-2 2a2 2 0 0 1-3.3-.8l-1-3.2A4 4 0 0 1 7 8Z"/><path d="M7.5 10.5v4M5.5 12.5h4M16.5 11.5h.01M18.5 13.5h.01"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
     <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 8.7c0 5.2-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.7a4.7 4.7 0 0 1 8.8-2.3 4.7 4.7 0 0 1 8.8 2.3Z"/></symbol>
   </svg>
 
   <div class="app-frame">
@@ -201,6 +202,14 @@
             <section class="panel-card members-panel"><div class="section-heading section-heading-tight"><div><span class="eyebrow" data-i18n="thePeople">THE PEOPLE</span><h2 data-i18n="crewMembers">Crew members</h2></div><button class="text-button" type="button" data-action="invite"><span data-i18n="addPeople">Add people</span><svg><use href="#i-plus"/></svg></button></div><div class="member-list" id="crewMemberList"></div></section>
             <section class="panel-card leaderboard-panel"><div class="section-heading section-heading-tight"><div><span class="eyebrow" data-i18n="friendlyCompetition">A LITTLE FRIENDLY</span><h2 data-i18n="crewLeaderboard">Crew leaderboard</h2></div><span class="mini-icon"><svg><use href="#i-trophy"/></svg></span></div><div id="crewLeaderboard"></div><p class="leaderboard-footnote" data-i18n="leaderboardNote">Demo scores are illustrative. In the live product, everyone’s check-ins will sync.</p></section>
           </div>
+          <section class="panel-card crew-cheers-card" aria-labelledby="crewCheersHeading">
+            <div class="section-heading section-heading-tight">
+              <div><span class="eyebrow" data-i18n="cheersEyebrow">SMALL GESTURES, BIG SUPPORT</span><h2 id="crewCheersHeading" data-i18n="cheersTitle">Crew cheers</h2></div>
+              <span class="cheers-count" id="crewCheersCount">0</span>
+            </div>
+            <div class="crew-cheers-feed" id="crewCheersFeed" aria-live="polite"></div>
+            <p class="cheer-device-note"><svg><use href="#i-lock"/></svg><span data-i18n="cheerDeviceNote">In this preview, cheers are saved on this device only.</span></p>
+          </section>
           <section class="games-section"><div class="section-heading"><div><span class="eyebrow" data-i18n="playTogether">PLAY TOGETHER</span><h2 data-i18n="smallBreakBigBoost">A small break. A big boost.</h2></div><span class="subtle-label" data-i18n="justForFun">JUST FOR FUN</span></div><div class="games-grid">
             <button class="game-card game-memory" type="button" data-game="memory"><span class="game-card-icon"><svg><use href="#i-game"/></svg></span><span class="game-card-copy"><strong data-i18n="memoryMatch">Memory Match</strong><small data-i18n="memoryCopy">A quick brain break. Match the pairs.</small></span><svg class="game-arrow"><use href="#i-arrow"/></svg></button>
             <button class="game-card game-focus" type="button" data-game="focus"><span class="game-card-icon"><svg><use href="#i-clock"/></svg></span><span class="game-card-copy"><strong data-i18n="focusSprint">Focus Sprint</strong><small data-i18n="focusCopy">A calm timer for a focused session.</small></span><svg class="game-arrow"><use href="#i-arrow"/></svg></button>
