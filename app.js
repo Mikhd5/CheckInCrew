@@ -376,6 +376,7 @@
           parsed.kudos=Array.isArray(parsed.kudos)?parsed.kudos:[];
           parsed.reports=Array.isArray(parsed.reports)?parsed.reports:[];
           parsed.activities=Array.isArray(parsed.activities)?parsed.activities:[];
+          parsed.cheerHistory=Array.isArray(parsed.cheerHistory)?parsed.cheerHistory:parsed.activities.filter(function (item) { return item.type==='kudos' && item.toUserId; });
           return parsed;
         }
       }
@@ -385,6 +386,7 @@
   let state = loadState();
   state.stories=Array.isArray(state.stories)?state.stories:[];
   state.storyViews=Array.isArray(state.storyViews)?state.storyViews:[];
+  state.cheerHistory=Array.isArray(state.cheerHistory)?state.cheerHistory:[];
   function persist() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     catch (error) { toast('Storage is full. Export or clear old browser data.', 'warning'); }
@@ -984,15 +986,18 @@
     $('#previewIcon').innerHTML=iconUse(categoryIcons[category] || 'i-spark');
   }
   function hasCheeredToday(id) {
-    return state.activities.some(function (item) {
-      return item.type==='kudos' && item.toUserId===id && item.day===localDay();
+    const today=localDay();
+    return state.cheerHistory.some(function (item) {
+      return item.toUserId===id && item.day===today;
+    }) || state.activities.some(function (item) {
+      return item.type==='kudos' && item.toUserId===id && item.day===today;
     });
   }
   function renderCrewCheers() {
     const container=$('#crewCheersFeed');
     if (!container) return;
-    const entries=state.activities.filter(function (item) {
-      return item.type==='kudos' && item.toUserId && !state.blockedUsers.includes(item.toUserId);
+    const entries=state.cheerHistory.filter(function (item) {
+      return item.toUserId && !state.blockedUsers.includes(item.toUserId);
     }).slice(0,100);
     container.innerHTML=entries.length?entries.map(function (item) {
       const person=getMember(item.toUserId);
@@ -1327,7 +1332,10 @@
     if (!id || id==='me' || state.blockedUsers.includes(id)) return;
     if (hasCheeredToday(id)) return toast(t('cheerSentToday'));
     if (!state.kudos.includes(id)) state.kudos.push(id);
-    state.activities.unshift({id:'cheer-'+Date.now(),type:'kudos',toUserId:id,day:localDay()});
+    const cheer={id:'cheer-'+Date.now(),type:'kudos',fromUserId:'me',toUserId:id,day:localDay(),createdAt:Date.now()};
+    state.cheerHistory.unshift(cheer);
+    state.cheerHistory=state.cheerHistory.filter(function (item) { return item.day>=shiftDay(localDay(),-365); });
+    state.activities.unshift(cheer);
     state.activities=state.activities.slice(0,100);
     persist(); renderCrew(); if ($('#storyViewDialog').open) renderCurrentStory(); toast(t('kudosSent'));
   }
@@ -1339,13 +1347,14 @@
     state.stories=state.stories.filter(function (story) { return story.authorId!==id; });
     state.storyViews=state.storyViews.filter(function (view) { return state.stories.some(function (story) { return story.id===view.storyId; }); });
     state.activities=state.activities.filter(function (item) { return item.toUserId!==id && item.fromUserId!==id; });
+    state.cheerHistory=state.cheerHistory.filter(function (item) { return item.toUserId!==id && item.fromUserId!==id; });
     removedStories.forEach(function (story) { deleteStoryPhoto(story.photoKey||story.id); });
     if (storyPlaybackList.some(function (story) { return story.authorId===id; })) closeDialog($('#storyViewDialog'));
     persist(); closeDialog($('#quickDialog')); render(); toast(t('userBlocked'));
   }
   function resetDemo() {
     const language=state.settings.language,theme=state.settings.theme,reduce=state.settings.reduceMotion;
-    state=seedState(); state.stories=[]; state.storyViews=[]; clearStoryMedia(); state.settings.language=language;state.settings.theme=theme;state.settings.reduceMotion=reduce;state.settings.onboardingSeen=true;
+    state=seedState(); state.stories=[]; state.storyViews=[]; state.cheerHistory=[]; clearStoryMedia(); state.settings.language=language;state.settings.theme=theme;state.settings.reduceMotion=reduce;state.settings.onboardingSeen=true;
     persist();closeDialog($('#quickDialog'));closeDialog($('#settingsDialog'));render();toast(t('demoReset'));
   }
   function openHelp() {
