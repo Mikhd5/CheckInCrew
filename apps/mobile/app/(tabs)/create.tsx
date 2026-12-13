@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { Screen, Card } from "../../src/components/Screen";
 import { colors } from "../../src/design/tokens";
 import { supabase } from "../../src/lib/supabase";
+import { dateInTimeZone, syncProfileTimeZone } from "../../src/lib/dates";
 
 const durations = [7,14,21,30];
 const categories = ["Activity","Learning","Wellness","Lifestyle","Creativity"];
@@ -19,8 +20,10 @@ export default function CreateScreen() {
    const {data,error:userError}=await supabase.auth.getUser();
    if(userError)throw userError;
    if(!data.user){Alert.alert("Sign in first","Your challenge needs an account so your progress can be saved.",[{text:"Cancel",style:"cancel"},{text:"Sign in",onPress:()=>router.push("/auth")}]);return;}
-   const {data:created,error}=await supabase.from("challenges").insert({creator_id:data.user.id,title:title.trim(),daily_action:action.trim(),description:description.trim(),category,duration_days:duration,visibility:"private"}).select("id").single();
+   const timezone=await syncProfileTimeZone(data.user.id);
+   const {data:created,error}=await supabase.from("challenges").insert({creator_id:data.user.id,title:title.trim(),daily_action:action.trim(),description:description.trim(),category,duration_days:duration,starts_on:dateInTimeZone(timezone),visibility:"private"}).select("id").single();
    if(error)throw error;
+   if(!created?.id)throw new Error("The challenge was not returned after saving.");
    Alert.alert("Challenge created","Your private challenge is ready. You can invite your crew next.",[{text:"Go to Today",onPress:()=>router.replace("/(tabs)") }]);
   }catch(e){Alert.alert("Couldn't create challenge",e instanceof Error?e.message:"Please try again.");}
   finally{setBusy(false);}
