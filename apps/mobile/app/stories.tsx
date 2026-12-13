@@ -100,7 +100,16 @@ export default function StoriesScreen() {
     finally { setBusy(false); }
   };
   const currentStory = activeIndex === null ? null : stories[activeIndex] || null;
-  const openStory = async (index: number) => { setActiveIndex(index); const item = stories[index]; if (item && item.author_id !== userId) { try { await markStorySeen(item.id); } catch { /* View failure must not block playback. */ } } };
+  const openStory = async (index: number) => {
+    setActiveIndex(index);
+    const item = stories[index];
+    if (item && item.author_id !== userId && !item.seen_by_me) {
+      try {
+        await markStorySeen(item.id);
+        setStories((current) => current.map((story) => story.id === item.id ? { ...story, seen_by_me: true } : story));
+      } catch { /* View failure must not block playback. */ }
+    }
+  };
   useEffect(() => {
     if (!storyId || loading || activeIndex !== null) return;
     const index = stories.findIndex((story) => story.id === storyId);
@@ -110,8 +119,14 @@ export default function StoriesScreen() {
     if (activeIndex === null) return;
     const next = activeIndex + direction;
     if (next < 0 || next >= stories.length) { setActiveIndex(null); return; }
-    setActiveIndex(next); const item = stories[next];
-    if (item && item.author_id !== userId) { try { await markStorySeen(item.id); } catch { /* View tracking does not block playback. */ } }
+    setActiveIndex(next);
+    const item = stories[next];
+    if (item && item.author_id !== userId && !item.seen_by_me) {
+      try {
+        await markStorySeen(item.id);
+        setStories((current) => current.map((story) => story.id === item.id ? { ...story, seen_by_me: true } : story));
+      } catch { /* View tracking does not block playback. */ }
+    }
   };
   useEffect(() => {
     if (activeIndex === null || !currentStory) return;
@@ -182,7 +197,7 @@ export default function StoriesScreen() {
       <View style={s.railHead}><Text style={s.sectionTitle}>Your private crews</Text><Text style={s.railMeta}>24 HOURS</Text></View>
       {loading ? <ActivityIndicator color={colors.purple}/> : error ? <><Text style={s.body}>{error}</Text><Pressable onPress={load} style={s.tryAgain}><Text style={s.link}>Try again</Text></Pressable></> : !userId ? <><Text style={s.body}>Sign in to share moments and see Stories from your community.</Text><Pressable onPress={() => router.push("/auth")} style={s.primary}><Text style={s.primaryText}>Sign in</Text></Pressable></> : stories.length === 0 ? <><Text style={s.body}>No Stories yet in your crews. Share a small moment with one of the people in your challenges.</Text><Pressable onPress={addStory} style={s.emptyAction}><Ionicons name="add-circle-outline" size={17} color={colors.purpleLight}/><Text style={s.link}>Add the first Story</Text></Pressable></> : <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
         {stories.map((story, index) => <Pressable key={story.id} onPress={() => { void openStory(index); }} style={s.storyBubble}>
-          <View style={[s.ring, story.author_id === userId && s.ownRing]}><Image source={{ uri: story.media_url }} style={s.avatarImage} contentFit="cover"/></View>
+          <View style={[s.ring, story.author_id === userId ? s.ownRing : story.seen_by_me ? s.seenRing : null]}><Image source={{ uri: story.media_url }} style={s.avatarImage} contentFit="cover"/></View>
           <Text style={s.storyName} numberOfLines={1}>{story.author_id === userId ? "Your Story" : story.author_name}</Text>
         </Pressable>)}
       </ScrollView>}
@@ -225,7 +240,7 @@ export default function StoriesScreen() {
 
 const s=StyleSheet.create({
  topRow:{flexDirection:"row",alignItems:"center",gap:12},eyebrow:{color:colors.purpleLight,fontSize:9,fontWeight:"900",letterSpacing:1.5},title:{color:colors.text,fontSize:31,fontWeight:"900",letterSpacing:-1},subtitle:{color:colors.muted,fontSize:12,marginTop:4},
- addButton:{height:42,paddingHorizontal:14,borderRadius:13,backgroundColor:colors.purple,flexDirection:"row",alignItems:"center",gap:6},addButtonText:{color:"#170F25",fontSize:12,fontWeight:"900"},railHead:{flexDirection:"row",alignItems:"center",justifyContent:"space-between"},sectionTitle:{color:colors.text,fontSize:15,fontWeight:"900"},railMeta:{color:colors.muted,fontSize:8,fontWeight:"900",letterSpacing:1.3},body:{color:colors.muted,fontSize:12,lineHeight:19},rail:{gap:14,paddingVertical:7},storyBubble:{width:70,alignItems:"center",gap:6},ring:{width:64,height:64,borderRadius:22,borderWidth:2,borderColor:colors.purple,padding:3},ownRing:{borderColor:colors.yellow},avatarImage:{width:"100%",height:"100%",borderRadius:17,backgroundColor:"#302344"},storyName:{color:colors.text,fontSize:9,fontWeight:"700",maxWidth:70},
+ addButton:{height:42,paddingHorizontal:14,borderRadius:13,backgroundColor:colors.purple,flexDirection:"row",alignItems:"center",gap:6},addButtonText:{color:"#170F25",fontSize:12,fontWeight:"900"},railHead:{flexDirection:"row",alignItems:"center",justifyContent:"space-between"},sectionTitle:{color:colors.text,fontSize:15,fontWeight:"900"},railMeta:{color:colors.muted,fontSize:8,fontWeight:"900",letterSpacing:1.3},body:{color:colors.muted,fontSize:12,lineHeight:19},rail:{gap:14,paddingVertical:7},storyBubble:{width:70,alignItems:"center",gap:6},ring:{width:64,height:64,borderRadius:22,borderWidth:2,borderColor:colors.purple,padding:3},ownRing:{borderColor:colors.yellow},seenRing:{borderColor:"#5D566A"},avatarImage:{width:"100%",height:"100%",borderRadius:17,backgroundColor:"#302344"},storyName:{color:colors.text,fontSize:9,fontWeight:"700",maxWidth:70},
  tryAgain:{paddingTop:8},link:{color:colors.purpleLight,fontSize:12,fontWeight:"800"},emptyAction:{flexDirection:"row",alignItems:"center",gap:7,paddingTop:10},primary:{minHeight:49,borderRadius:14,backgroundColor:colors.purple,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8,marginTop:8},primaryText:{color:"#170F25",fontSize:13,fontWeight:"900"},infoRow:{flexDirection:"row",gap:10,alignItems:"center"},
  modalScreen:{flex:1,backgroundColor:colors.background,paddingHorizontal:22,paddingTop:55,paddingBottom:30},challengePicker:{marginTop:16,gap:9},challengeChoices:{gap:7},challengeChoice:{minHeight:42,paddingHorizontal:12,borderRadius:12,borderWidth:1,borderColor:colors.border,backgroundColor:"#100D17",flexDirection:"row",alignItems:"center",justifyContent:"space-between"},challengeChoiceActive:{borderColor:colors.purple,backgroundColor:"#302344"},challengeChoiceText:{color:colors.muted,fontSize:11,fontWeight:"700",flex:1},challengeChoiceTextActive:{color:"#E5D8FF"},modalHeader:{height:45,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},modalTitle:{color:colors.text,fontSize:16,fontWeight:"900"},previewPhoto:{width:"100%",height:"62%",borderRadius:22,marginTop:16},captionWrap:{marginTop:18},label:{color:colors.muted,fontSize:9,fontWeight:"900",letterSpacing:1.2,marginBottom:8},captionInput:{minHeight:48,borderWidth:1,borderColor:colors.border,borderRadius:13,paddingHorizontal:13,color:colors.text,backgroundColor:"#100D17"},counter:{color:colors.muted,fontSize:9,textAlign:"right",marginTop:5},postButton:{marginTop:"auto"},privacyNote:{color:colors.muted,fontSize:10,lineHeight:16,textAlign:"center",marginTop:12},
  viewer:{flex:1,backgroundColor:"#09070D",justifyContent:"space-between",paddingTop:57,paddingBottom:34},viewerPhoto:{...StyleSheet.absoluteFill},viewerShade:{...StyleSheet.absoluteFill,backgroundColor:"rgba(4,3,7,0.27)"},progressTrack:{position:"absolute",top:48,left:16,right:16,flexDirection:"row",gap:4},progressSegment:{height:3,flex:1,borderRadius:2,backgroundColor:"rgba(255,255,255,.35)"},progressActive:{backgroundColor:"#fff"},
