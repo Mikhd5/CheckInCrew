@@ -48,7 +48,7 @@ for (const theme of themeNames) {
   assert.ok(css.includes('body[data-theme="' + theme + '"]'), 'Missing complete theme styling: ' + theme);
 }
 assert.match(app, /data-theme-choice/, 'Theme gallery has no interaction handler');
-assert.match(app, /button\\.dataset\\.themeChoice===state\\.settings\\.theme/, 'Theme selection state is not reflected in the gallery');
+assert.match(app, /button\.dataset\.themeChoice===state\.settings\.theme/, 'Theme selection state is not reflected in the gallery');
 
 
 const shellMatch = sw.match(/const APP_SHELL = \[([\s\S]*?)\];/);
