@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 import { Screen, Card } from "../../src/components/Screen";
 import { colors } from "../../src/design/tokens";
 
 const durations = [7,14,21,30];
 const categories = ["Activity","Learning","Wellness","Lifestyle","Creativity"];
 export default function CreateScreen() {
- const [title,setTitle]=useState("");const [action,setAction]=useState("");const [description,setDescription]=useState("");const [category,setCategory]=useState("Wellness");const [duration,setDuration]=useState(14);
+ const params=useLocalSearchParams<{title?:string;action?:string;category?:string;duration?:string}>();
+ const [title,setTitle]=useState(params.title||"");const [action,setAction]=useState(params.action||"");const [description,setDescription]=useState("");const [category,setCategory]=useState(params.category||"Wellness");const [duration,setDuration]=useState(Number(params.duration)||14);
  const submit=()=>{if(!title.trim())return Alert.alert("Add a challenge name","Give your challenge a short, clear name.");if(!action.trim())return Alert.alert("Add a daily action","Describe one concrete thing you will do each day.");Alert.alert("Native preview","The form is ready, but challenge saving will be connected after the Supabase backend and account flow are integrated.");};
  return <Screen>
   <Text style={s.eyebrow}>MAKE IT HAPPEN TOGETHER</Text><Text style={s.title}>Create a challenge</Text><Text style={s.subtitle}>One clear action. A goal that feels doable.</Text>
