@@ -1,10 +1,10 @@
 import "react-native-url-polyfill/auto";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AppState } from "react-native";
 import { createClient } from "@supabase/supabase-js";
 
-// These are the same public client values used by the browser app.
-// They are publishable by design; database access must be protected by RLS.
-// A local .env value can override them for development or a different project.
+// Same public Supabase project values as the browser application.
+// Publishable keys are intended for clients. RLS is the security boundary.
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || "https://qouydegifykotqouszmn.supabase.co";
 const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_kYiOL85IdjHORP58nvXvzg_SYjaFyFX";
 
@@ -21,3 +21,11 @@ export const supabase = isSupabaseConfigured
       },
     })
   : null;
+
+// Keep refresh tokens fresh only while the app is active.
+if (supabase) {
+  AppState.addEventListener("change", (state) => {
+    if (state === "active") supabase.auth.startAutoRefresh();
+    else supabase.auth.stopAutoRefresh();
+  });
+}
