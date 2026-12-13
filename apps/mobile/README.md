@@ -68,7 +68,7 @@ The following still require configuration and real-device or live-project testin
 - Create the private Stories bucket and deploy all three Edge Functions.
 - Configure social-provider credentials and test each provider callback.
 - Test Story upload/view/delete with two real accounts in the same private challenge, another account outside that challenge, and a blocked account.
-- Test account deletion, including preservation of challenges shared with other members.
+- Test account deletion, including ownership transfer to an eligible active member, automatic closure of solo challenges, and preservation of shared history.
 - Test timezone/DST boundaries and duplicate check-ins on multiple devices.
 - Confirm expired challenges become completed after their final creator-local calendar day; the native Today/detail screens call `complete_expired_challenges` as a safe lifecycle maintenance operation.
 - Add native push notifications, offline retry/reconciliation, and a complete account export workflow.
