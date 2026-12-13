@@ -23,6 +23,8 @@ The browser preview keeps demo challenges, check-ins, settings, and sample crew 
 - [Browser-to-App-Store Roadmap](docs/APP_STORE_ROADMAP_V2.md)
 - [App Store Readiness Audit (2026-12-13)](docs/APP_STORE_READINESS_AUDIT_2026-12-13.md)
 - [Native App Foundation](docs/NATIVE_APP_FOUNDATION.md)
+- [iOS TestFlight Plan](docs/IOS_TESTFLIGHT_PLAN.md)
+- [Native iPhone app workspace](apps/mobile/README.md)
 - [Supabase schema](supabase/schema.sql) and [Stories community migration](supabase/migrations/20261213_story_community_feed.sql) — private media, authenticated community visibility, expiry, views, reactions, and cleanup.
 
 ## Quality gates
@@ -43,7 +45,7 @@ The current preview is configured for Cloudflare Workers Static Assets. A Wrangl
 2. Secure invitation redemption and real-time crew sync.
 3. Server-side one-check-in-per-member-per-local-day enforcement.
 4. Moderation workflow, block/report, privacy and account deletion.
-5. Native iOS/Android client, device QA, TestFlight, and App Store review.
+5. Native iPhone client (`apps/mobile`), physical-device QA, TestFlight, and App Store review. The native foundation is being built on the `native/ios-foundation` branch.
 
 The project is intentionally validating its core loop before adding monetisation or public social discovery.
 
