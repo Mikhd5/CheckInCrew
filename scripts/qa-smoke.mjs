@@ -158,6 +158,14 @@ assert.match(schema, /pg_advisory_xact_lock\(hashtextextended\(auth\.uid\(\)::te
 assert.match(schema, /recent_story_count >= 10/, 'Server-side Story quota is missing');
 assert.match(schema, /not exists \(\s*select 1 from public\.user_blocks b[\s\S]*?s\.author_id/, 'Story visibility must respect blocks in both directions');
 assert.match(schema, /public\.kudos_one_per_recipient_per_day/, 'One daily Cheer per recipient must be enforced across challenges');
+assert.match(schema, /create policy "challenge members can read unblocked checkins"/, 'Blocked users must not see the other member check-ins');
+assert.match(schema, /create policy "members can read unblocked members in their challenges"/, 'Blocked users must disappear from shared member lists');
+assert.match(schema, /create policy "viewers and authors can read unblocked story views"/, 'Blocked Story viewers must be hidden');
+assert.match(schema, /create policy "crew can read unblocked story reactions"/, 'Blocked Story reactions must be hidden');
+const supabaseGuide = read('supabase/README.md');
+assert.match(supabaseGuide, /private/i, 'Supabase setup must specify private Story storage');
+assert.match(supabaseGuide, /cron\.schedule/, 'Supabase setup must include scheduled expiry cleanup');
+assert.match(supabaseGuide, /delete-story/, 'Supabase setup must document the authenticated delete function');
 assert.match(schema, /new\.to_user_id/, 'Kudos trigger must validate the recipient');
 assert.match(schema, /b\.blocker_id = new\.from_user_id/, 'Kudos must respect user blocks');
 assert.doesNotMatch(schema, /now\(\) at time zone timezone/, 'Check-in policy must not trust a client-supplied timezone');
