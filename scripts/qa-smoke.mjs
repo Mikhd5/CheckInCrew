@@ -40,6 +40,17 @@ assert.match(html, /aria-live=["']polite["']/, 'Missing live feedback region');
 assert.match(app, /navigator\.serviceWorker\.register\(['"]\/sw\.js['"]\)/, 'Service worker is not registered');
 assert.match(css, /prefers-reduced-motion:reduce/, 'Reduced-motion preference is not respected');
 
+const themeNames = ['midnight','aurora','daylight','rose','ocean','forest'];
+const themeChoices = [...html.matchAll(/data-theme-choice=["']([^"']+)["']/g)].map((match) => match[1]);
+assert.deepEqual(themeChoices, themeNames, 'Settings must expose all six visual themes in the expected order');
+for (const theme of themeNames) {
+  if (theme === 'midnight') continue;
+  assert.match(css, new RegExp('body\\\\[data-theme=["\\\\']' + theme + '["\\\\']\\\\]'), 'Missing complete theme styling: ' + theme);
+}
+assert.match(app, /data-theme-choice/, 'Theme gallery has no interaction handler');
+assert.match(app, /button\\.dataset\\.themeChoice===state\\.settings\\.theme/, 'Theme selection state is not reflected in the gallery');
+
+
 const shellMatch = sw.match(/const APP_SHELL = \[([\s\S]*?)\];/);
 assert.ok(shellMatch, 'Service worker app shell list is missing');
 const shellPaths = [...shellMatch[1].matchAll(/['"]([^'"]+)['"]/g)].map((match) => match[1]);
