@@ -39,17 +39,17 @@ DO $$ BEGIN
 END $$;
 RESET ROLE;
 
--- An unrelated user cannot read the private challenge or creator profile.
+-- A community member can read community profiles but cannot read another user's private challenge.
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000003', false);
-DO $$ BEGIN
+DO $ BEGIN
   IF EXISTS (SELECT 1 FROM public.challenges WHERE id = '10000000-0000-4000-8000-000000000001') THEN
-    RAISE EXCEPTION 'Unrelated user can read a private challenge';
+    RAISE EXCEPTION 'Community member can read a private challenge without joining it';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.profiles WHERE id = '00000000-0000-4000-8000-000000000001') THEN
-    RAISE EXCEPTION 'Unrelated user can read a private profile';
+  IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id = '00000000-0000-4000-8000-000000000001') THEN
+    RAISE EXCEPTION 'Signed-in community member cannot read another member profile';
   END IF;
-END $$;
+END $;
 RESET ROLE;
 
 -- Invite redemption grants membership; a valid local-day check-in succeeds.
@@ -178,7 +178,7 @@ VALUES ('20000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-00000000
 INSERT INTO public.story_reactions (story_id,user_id,reaction)
 VALUES ('20000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','heart');
 
--- An unrelated account cannot read a crew story or its image.
+-- A user outside the linked private challenge cannot read its Story or photo.
 RESET ROLE;
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000003', false);
