@@ -9,6 +9,7 @@ const sw = read('sw.js');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const privacy = read('privacy.html');
 const terms = read('terms.html');
+const schema = read('supabase/schema.sql');
 
 const ids = [...html.matchAll(/\sid=["']([^"']+)["']/g)].map((match) => match[1]);
 assert.equal(new Set(ids).size, ids.length, 'HTML contains duplicate IDs');
@@ -53,8 +54,24 @@ assert.ok(manifest.start_url, 'Manifest start_url is missing');
 for (const icon of manifest.icons) {
   assert.ok(shellPaths.includes(icon.src), 'Manifest icon is not in the app shell: ' + icon.src);
 }
+
+const tables = ['profiles','challenges','challenge_members','checkins','kudos','reports','user_blocks'];
+for (const table of tables) {
+  assert.match(schema, new RegExp('alter table public\\\\.' + table + ' enable row level security;'), 'RLS is not enabled for ' + table);
+}
+assert.match(schema, /function public\\.is_active_member\\(challenge_id_input uuid\\)/, 'Membership helper must only accept a challenge ID');
+assert.doesNotMatch(schema, /function public\\.is_active_member\\([^)]*,/, 'Membership helper must not accept an arbitrary user ID');
+assert.match(schema, /cm\\.user_id = auth\\.uid\\(\\)/, 'Membership helper must bind access to auth.uid()');
+assert.match(schema, /checkins\\.timezone = p\\.timezone/, 'Check-ins must use the trusted profile time zone');
+assert.match(schema, /checkins\\.local_date = \\(now\\(\\) at time zone p\\.timezone\\)::date/, 'Check-in local date must be server-derived from the profile time zone');
+assert.match(schema, /pg_catalog\\.pg_timezone_names/, 'Profile time zones must be validated');
+assert.match(schema, /function public\\.validate_kudos_membership\\(\\)/, 'Kudos recipient validation trigger is missing');
+assert.match(schema, /new\\.to_user_id/, 'Kudos trigger must validate the recipient');
+assert.match(schema, /b\\.blocker_id = new\\.from_user_id/, 'Kudos must respect user blocks');
+assert.doesNotMatch(schema, /now\\(\\) at time zone timezone/, 'Check-in policy must not trust a client-supplied timezone');
+
 assert.match(privacy, /Browser preview/, 'Privacy notice must describe the current preview accurately');
 assert.match(terms, /Browser preview|interactive demonstration/, 'Terms must describe the current preview accurately');
 
 console.log('CheckInCrew QA smoke checks passed.');
-console.log('HTML IDs:', ids.length, '| bound static IDs:', new Set(boundIds).size, '| navigation destinations:', new Set(pages).size, '| static actions:', new Set(staticActions).size);
+console.log('HTML IDs:', ids.length, '| bound static IDs:', new Set(boundIds).size, '| navigation destinations:', new Set(pages).size, '| static actions:', new Set(staticActions).size, '| RLS tables:', tables.length);
