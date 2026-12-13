@@ -85,3 +85,11 @@
 - Improved footer legal-link spacing and increased the mobile scroll clearance below the fixed tab bar.
 - Bumped the PWA shell and asset versions so existing installs fetch the corrected JavaScript and styles.
 - Added regression checks for the theme picker selector and stored theme validation.
+
+
+## v2.5.2 — Render resilience and final mobile fit
+- Isolated each page render task so one component failure cannot blank the other app areas.
+- Added an in-place, non-blocking status note for an individual component failure instead of leaving users with a persistent global overlay.
+- Removed duplicate header rendering from the Today pipeline.
+- Tightened the header spacing for compact phones.
+- Expanded smoke coverage to verify every static button has an action, navigation target, event binding, or form submission.
