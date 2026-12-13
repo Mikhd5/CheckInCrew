@@ -34,9 +34,10 @@ The app points to the same Supabase project as the browser version. The native s
 
 Apply the SQL in this order in Supabase SQL Editor:
 1. `supabase/schema.sql`
-2. `supabase/migrations/20261213_oauth_profile_names.sql`
-3. `supabase/migrations/20261213_account_deletion.sql`
-4. `supabase/migrations/20261213_story_community_feed.sql`
+2. `supabase/migrations/20261213_challenge_lifecycle.sql`
+3. `supabase/migrations/20261213_oauth_profile_names.sql`
+4. `supabase/migrations/20261213_account_deletion.sql`
+5. `supabase/migrations/20261213_story_community_feed.sql`
 
 Create the private Storage bucket:
 - Name: `crew-stories`
@@ -68,6 +69,7 @@ The following still require configuration and real-device or live-project testin
 - Test story upload/view/delete with two real accounts and a blocked account.
 - Test account deletion, including preservation of challenges shared with other members.
 - Test timezone/DST boundaries and duplicate check-ins on multiple devices.
+- Confirm expired challenges become completed after their final creator-local calendar day; the native Today/detail screens call `complete_expired_challenges` as a safe lifecycle maintenance operation.
 - Add native push notifications, offline retry/reconciliation, and a complete account export workflow.
 - Complete VoiceOver, Dynamic Type, reduced-motion, small-screen and network-failure QA.
 
