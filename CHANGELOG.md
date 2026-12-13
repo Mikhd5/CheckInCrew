@@ -63,3 +63,4 @@
 - Fixed offline cache matching for versioned app.js and styles.css URLs so query-string cache busting does not break the PWA app shell.
 - Added a dependency-free Node.js smoke suite and GitHub Actions quality gate for syntax, static bindings, navigation, PWA caching, accessibility hooks, and preview legal notices.
 - Hardened the initial Supabase schema artifact: membership helper checks only the authenticated caller, check-ins use the validated profile time zone, kudos validate both active members and blocks, and shared-profile visibility respects blocks. This schema remains unconnected and requires database integration tests before use.
+- Expanded the automated QA smoke suite to guard Supabase schema invariants: caller-only membership checks, profile-derived local dates, validated time zones, and block-aware kudos.
