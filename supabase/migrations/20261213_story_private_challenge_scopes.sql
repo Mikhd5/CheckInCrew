@@ -6,6 +6,12 @@ begin;
 drop trigger if exists profiles_join_story_community on public.profiles;
 drop function if exists public.ensure_story_community_membership();
 
+-- Detach legacy global-community Stories first. With challenge_id NULL the
+-- can_view_story function below allows only the author to read them.
+update public.stories
+set challenge_id = null
+where challenge_id in (select id from public.challenges where is_community = true);
+
 -- Remove the internal system challenge. It is not a user-created challenge.
 delete from public.challenges where is_community = true;
 
