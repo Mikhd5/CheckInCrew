@@ -108,6 +108,48 @@ VALUES (
   'A little step today'
 );
 
+-- The database enforces at most ten Stories in a rolling 24-hour window.
+DO $qa$
+DECLARE
+  i integer;
+  story_id uuid;
+  story_path text;
+  quota_rejected boolean := false;
+BEGIN
+  FOR i IN 1..9 LOOP
+    story_id := gen_random_uuid();
+    story_path := '00000000-0000-4000-8000-000000000002/' || story_id::text || '.jpg';
+    INSERT INTO storage.objects (bucket_id,name,owner_id,metadata)
+    VALUES ('crew-stories',story_path,'00000000-0000-4000-8000-000000000002','{"mimetype":"image/jpeg"}'::jsonb);
+    INSERT INTO public.stories (id,author_id,challenge_id,storage_path,caption)
+    VALUES (story_id,'00000000-0000-4000-8000-000000000002',
+            '10000000-0000-4000-8000-000000000001',story_path,'Daily Story quota fixture');
+  END LOOP;
+
+  story_id := gen_random_uuid();
+  story_path := '00000000-0000-4000-8000-000000000002/' || story_id::text || '.jpg';
+  INSERT INTO storage.objects (bucket_id,name,owner_id,metadata)
+  VALUES ('crew-stories',story_path,'00000000-0000-4000-8000-000000000002','{"mimetype":"image/jpeg"}'::jsonb);
+
+  BEGIN
+    INSERT INTO public.stories (id,author_id,challenge_id,storage_path,caption)
+    VALUES (story_id,'00000000-0000-4000-8000-000000000002',
+            '10000000-0000-4000-8000-000000000001',story_path,'This eleventh Story must fail');
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Story limit reached for the last 24 hours' THEN
+      quota_rejected := true;
+    ELSE
+      RAISE;
+    END IF;
+  END;
+
+  -- Test-only cleanup stands in for Storage API removal after the rejected insert.
+  DELETE FROM storage.objects WHERE bucket_id='crew-stories' AND name=story_path;
+  IF NOT quota_rejected THEN
+    RAISE EXCEPTION 'The eleventh Story was not rejected by the server quota';
+  END IF;
+END $qa$;
+
 -- The other active member can see the story and its private media, and can react.
 RESET ROLE;
 SET ROLE authenticated;
