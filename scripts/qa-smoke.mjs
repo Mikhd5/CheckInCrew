@@ -92,6 +92,7 @@ assert.match(css, /\.story-bubble\.is-unseen/, 'Unseen stories need a visible ri
 assert.match(app, /function markStorySeen\(storyId\)/, 'Story view history is missing');
 assert.match(app, /state\.cheerHistory\.some\(function \(item\)/, 'One-per-day Cheer history is not durable');
 assert.match(app, /state\.cheerHistory\.unshift\(cheer\)/, 'Sent Cheer history is not persisted separately');
+assert.match(app, /state\.cheerHistory\.unshift\(cheer\)/, 'Sent Cheer history is not persisted separately');
 assert.match(app, /case 'story-camera':\$\('#storyPhotoInput'\)\.click\(\);break;/, 'Direct camera action is missing');
 assert.match(app, /case 'story-library':\$\('#storyLibraryInput'\)\.click\(\);break;/, 'Photo library action is missing');
 assert.match(html, /capture=["']environment["']/, 'Camera input should request the rear camera where supported');
