@@ -9,3 +9,7 @@ QA_REPORT_*
 # Product documentation and future backend schema are repository-only.
 docs/**
 supabase/**
+
+# CI-only checks must never be shipped as public static assets.
+.github/**
+scripts/**
