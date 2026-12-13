@@ -94,21 +94,20 @@ VALUES ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000
 -- Once blocked, profile visibility and kudos between the pair are denied.
 INSERT INTO public.user_blocks (blocker_id, blocked_id)
 VALUES ('00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000001');
-DO $$ BEGIN
+DO $
+DECLARE denied boolean := false;
+BEGIN
   IF EXISTS (SELECT 1 FROM public.profiles WHERE id = '00000000-0000-4000-8000-000000000001') THEN
     RAISE EXCEPTION 'Blocked profile remains visible';
   END IF;
-  DECLARE denied boolean := false;
   BEGIN
-    BEGIN
-      INSERT INTO public.kudos (challenge_id, from_user_id, to_user_id, local_date)
-      VALUES ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002',
-              '00000000-0000-4000-8000-000000000001', (now() AT TIME ZONE 'America/New_York')::date);
-    EXCEPTION WHEN raise_exception THEN denied := true;
-    END;
-    IF NOT denied THEN RAISE EXCEPTION 'Expected kudos between blocked users to be rejected'; END IF;
+    INSERT INTO public.kudos (challenge_id, from_user_id, to_user_id, local_date)
+    VALUES ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002',
+            '00000000-0000-4000-8000-000000000001', (now() AT TIME ZONE 'America/New_York')::date);
+  EXCEPTION WHEN raise_exception THEN denied := true;
   END;
-END $$;
+  IF NOT denied THEN RAISE EXCEPTION 'Expected kudos between blocked users to be rejected'; END IF;
+END $;
 
 -- Leaving a challenge revokes access to its private content.
 SELECT public.leave_challenge('10000000-0000-4000-8000-000000000001');
