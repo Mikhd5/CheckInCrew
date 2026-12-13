@@ -93,3 +93,9 @@
 - Removed duplicate header rendering from the Today pipeline.
 - Tightened the header spacing for compact phones.
 - Expanded smoke coverage to verify every static button has an action, navigation target, event binding, or form submission.
+
+
+## v2.5.3 — Error recovery polish
+- Clear a component-level error note automatically once that render task succeeds again.
+- Auto-dismiss the global startup fallback message so it cannot permanently cover controls.
+- Bumped the PWA asset and cache versions for the final recovery changes.
