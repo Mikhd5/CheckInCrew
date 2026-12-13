@@ -1,12 +1,26 @@
-INSERT INTO auth.users (id) VALUES
-  ('00000000-0000-4000-8000-000000000001'),
-  ('00000000-0000-4000-8000-000000000002'),
-  ('00000000-0000-4000-8000-000000000003');
+INSERT INTO auth.users (id,email,raw_user_meta_data) VALUES
+  ('00000000-0000-4000-8000-000000000001','owner@example.test','{"display_name":"Owner","timezone":"Europe/Stockholm"}'),
+  ('00000000-0000-4000-8000-000000000002','member@example.test','{"display_name":"Member","timezone":"America/New_York"}'),
+  ('00000000-0000-4000-8000-000000000003','outsider@example.test','{"display_name":"Outsider","timezone":"UTC"}');
 
-INSERT INTO public.profiles (id, display_name, username, timezone) VALUES
-  ('00000000-0000-4000-8000-000000000001', 'Owner', 'qa_owner', 'Europe/Stockholm'),
-  ('00000000-0000-4000-8000-000000000002', 'Member', 'qa_member', 'America/New_York'),
-  ('00000000-0000-4000-8000-000000000003', 'Outsider', 'qa_outsider', 'UTC');
+DO $qa$ BEGIN
+  IF (SELECT count(*) FROM public.profiles WHERE id IN (
+    '00000000-0000-4000-8000-000000000001',
+    '00000000-0000-4000-8000-000000000002',
+    '00000000-0000-4000-8000-000000000003'
+  )) <> 3 THEN
+    RAISE EXCEPTION 'Supabase Auth signup did not provision all profiles';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.profiles
+    WHERE id='00000000-0000-4000-8000-000000000002'
+      AND display_name='Member'
+      AND timezone='America/New_York'
+      AND username='member_00000000'
+  ) THEN
+    RAISE EXCEPTION 'Auth metadata was not applied to the generated profile';
+  END IF;
+END $qa$;
 
 INSERT INTO public.challenges (id, creator_id, title, daily_action, category, duration_days, invite_code)
 VALUES ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001', 'QA challenge', 'Read ten pages', 'Learning', 7, 'qa-invite-secret');
