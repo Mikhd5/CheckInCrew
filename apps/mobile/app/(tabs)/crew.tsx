@@ -44,7 +44,7 @@ export default function CrewScreen(){
    const rows=(memberData||[]) as unknown as MemberRow[];
    const mapped=challenges.map(challenge=>({challenge,members:rows.filter(row=>row.challenge_id===challenge.id).map(row=>{const p=Array.isArray(row.profiles)?row.profiles[0]:row.profiles;return {id:row.user_id,name:p?.display_name||"Crew member",username:p?.username||""};})}));
    setGroups(mapped);
-   const {data:cheers,error:cheerError}=await supabase.from("kudos").select("to_user_id").eq("from_user_id",user.id).eq("local_date",todayLocal()).in("challenge_id",ids);
+   const {data:cheers,error:cheerError}=await supabase.from("kudos").select("to_user_id").eq("from_user_id",user.id).eq("local_date",todayLocal());
    if(cheerError)throw cheerError;
    setSent(Array.from(new Set((cheers||[]).map(item=>item.to_user_id))));
   }catch(e){setError(e instanceof Error?e.message:"Could not load your crew.");}
