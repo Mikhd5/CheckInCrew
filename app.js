@@ -1713,7 +1713,7 @@
     const email=$('#authEmailInput').value.trim().toLowerCase();
     const password=$('#authPasswordInput').value;
     const displayName=$('#authDisplayName').value.trim();
-    const button=$('#authSubmitButton');
+    const button=$('#authForm button[type="submit"]');
     authBusy=true;
     if(button){button.disabled=true;button.classList.add('is-loading');}
     try{
