@@ -9,12 +9,12 @@ CheckInCrew is a mobile-first social challenge and daily-progress companion. Its
 The repository now contains a modular browser preview:
 - `index.html` — semantic app shell and screen structure.
 - `styles.css` — responsive visual system, six complete colour palettes, desktop sidebar, iOS-style mobile tab bar, accessible states.
-- `app.js` — local demo state, challenge lifecycle, check-ins, ten curated bilingual challenge templates, weekly quest, filtering, profile, crew, six visual themes, settings, and mini tools.
+- `app.js` — local demo state, challenge lifecycle, check-ins, ten curated bilingual challenge templates, a weekly quest based on real check-ins, Crew Cheers, check-in celebrations, filtering, profile, crew, six visual themes, settings, and mini tools.
 - `manifest.webmanifest` and `sw.js` — PWA metadata and app-shell caching.
 - `wrangler.jsonc` — Cloudflare Workers Static Assets configuration.
 - `privacy.html` and `terms.html` — notices describing the current browser preview.
 
-The browser preview saves demo information in localStorage. The Today screen includes a weekly mission based on distinct active days, with a personal 3–7 day goal. Explore includes ten curated challenges with Ukrainian and English content. It does **not** yet have real user accounts, shared backend state, real invitations, cross-device sync, server-side leaderboards, or push notifications. Sample crew members and scores are illustrative.
+The browser preview saves demo information in localStorage. Sample check-ins are excluded from personal progress, streaks and weekly goals. The Today screen includes a weekly mission based on distinct real active days, with a personal 3–7 day goal. Explore includes ten curated challenges with Ukrainian and English content. Crew Cheers and check-in celebrations are local preview interactions and do not sync across devices. It does **not** yet have real user accounts, shared backend state, real invitations, cross-device sync, server-side leaderboards, or push notifications. Sample crew members and scores are illustrative.
 
 ## Product documentation
 
