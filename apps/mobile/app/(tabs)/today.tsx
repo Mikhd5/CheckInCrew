@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { router, useFocusEffect } from "expo-router";
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -37,7 +37,7 @@ export default function TodayScreen() {
         .eq("user_id", user.id).is("left_at", null).eq("challenges.status", "active");
       if (error) throw error;
       const rows = (data || []) as unknown as Membership[];
-      const items = rows.map((row) => Array.isArray(row.challenges) ? row.challenges[0] : row.challenges).filter(Boolean);
+      const items = rows.map((row) => Array.isArray(row.challenges) ? row.challenges[0] : row.challenges).filter((item): item is Challenge => Boolean(item));
       setChallenges(items);
       if (items.length) {
         const { data: checkins, error: checkinError } = await supabase.from("checkins").select("challenge_id")
@@ -49,7 +49,6 @@ export default function TodayScreen() {
     finally { setLoading(false); }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
   const checkIn = async (challenge: Challenge) => {
