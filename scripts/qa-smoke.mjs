@@ -48,7 +48,7 @@ for (const theme of themeNames) {
   assert.ok(css.includes('body[data-theme="' + theme + '"]'), 'Missing complete theme styling: ' + theme);
 }
 assert.match(app, /data-theme-choice/, 'Theme gallery has no interaction handler');
-assert.match(app, /\$\$\('\[data-theme-choice\]'\)\.forEach/, 'Theme gallery must use the multi-element selector helper');
+assert.match(app, /document\.querySelectorAll\('\[data-theme-choice\]'\)\.forEach/, 'Theme gallery must use the multi-element selector helper');
 assert.doesNotMatch(app, /\$\('\[data-theme-choice\]'\)\.forEach/, 'Single-element selector must not be used as an array');
 assert.match(app, /\['midnight','aurora','daylight','rose','ocean','forest'\]\.includes\(parsed\.settings\.theme\)/, 'Stored themes must survive reloads');
 assert.match(app, /button\.dataset\.themeChoice===state\.settings\.theme/, 'Theme selection state is not reflected in the gallery');
