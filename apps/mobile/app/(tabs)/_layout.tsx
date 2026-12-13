@@ -1,6 +1,6 @@
 import { Tabs } from "expo-router";
 import { Text } from "react-native";
-import { colors, typeScale } from "../../src/theme";
+import { colors } from "../../src/theme";
 
 const items = [
   { name: "today", title: "Today", glyph: "⌂" },
