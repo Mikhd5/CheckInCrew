@@ -1,7 +1,7 @@
 # CheckInCrew — Native app foundation
 
 **Decision date:** 2026-12-13
-**Target:** iOS App Store first, Android alongside it
+**Target:** iPhone / iOS first; Android intentionally deferred
 **Architecture:** Expo SDK 58 stable + React Native 0.88 + Expo Router
 
 ## Why native
@@ -21,7 +21,7 @@ SDK 58 is the current stable Expo release as of this decision and targets iOS 27
 
 ## App structure
 
-Create a separate apps/mobile application. Keep the existing root PWA and its local preview intact.
+Create a separate apps/mobile application. The current delivery target is iOS only. Keep the existing root PWA and its local preview intact. Android is deferred until the iPhone beta is stable.
 
 Suggested structure:
 - app/_layout.tsx
@@ -85,8 +85,8 @@ Required services:
 3. Type-check and lint.
 4. Unit-test date/time-zone and challenge lifecycle rules.
 5. Integration-test Supabase RLS and RPCs with multiple identities.
-6. Build iOS and Android development clients with EAS.
-7. Test on physical devices, including offline, reconnect, permission denial, reduced motion, and accessibility settings.
+6. Build an iOS development client with EAS.
+7. Test on physical iPhones, including offline, reconnect, permission denial, reduced motion, and accessibility settings.
 8. TestFlight internal and external beta.
 9. Prepare accurate App Store metadata, privacy disclosures, support URL, privacy URL, reviewer access, and screenshots.
 
