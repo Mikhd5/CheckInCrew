@@ -797,3 +797,62 @@ body[data-theme="daylight"] .weekly-mission-ring:before{background:#fff}
   .weekly-mission-days{gap:1px}
   .mission-day-mark{width:21px;height:21px}
 }
+
+
+/* 2.7 — social warmth and satisfying check-in feedback */
+.crew-cheers-card{margin-top:17px;padding:20px}
+.crew-cheers-card .section-heading{margin:0 0 14px}
+.cheers-count{display:grid;place-items:center;min-width:32px;height:32px;padding:0 9px;border:1px solid var(--line-strong);border-radius:11px;background:var(--surface-2);color:var(--purple);font:800 12px Manrope,sans-serif}
+.crew-cheers-feed{display:grid;gap:8px}
+.cheer-feed-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:color-mix(in srgb,var(--surface-2) 66%,transparent)}
+.cheer-feed-icon,.cheer-feed-tag{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;background:color-mix(in srgb,var(--purple) 13%,var(--surface));color:var(--purple)}
+.cheer-feed-icon svg{width:16px;height:16px}
+.cheer-feed-copy{display:grid;gap:4px;flex:1;min-width:0}
+.cheer-feed-copy strong{font-size:10px;font-weight:800}
+.cheer-feed-copy small{color:var(--quiet);font-size:8px}
+.cheer-feed-tag{width:28px;height:28px;border-radius:9px;background:color-mix(in srgb,var(--rose) 10%,var(--surface));color:var(--rose)}
+.cheer-feed-tag svg{width:14px;height:14px}
+.cheer-empty{display:grid;justify-items:center;gap:7px;padding:24px 12px;border:1px dashed var(--line-strong);border-radius:15px;background:rgba(255,255,255,.012);text-align:center}
+.cheer-empty-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:13px;background:color-mix(in srgb,var(--rose) 12%,var(--surface));color:var(--rose)}
+.cheer-empty-icon svg{width:19px;height:19px}
+.cheer-empty strong{font:750 12px Manrope,sans-serif}
+.cheer-empty p{max-width:320px;margin:0;color:var(--muted);font-size:9px;line-height:1.55}
+.cheer-device-note{display:flex;align-items:flex-start;gap:7px;margin:12px 0 0;color:var(--quiet);font-size:8px;line-height:1.5}
+.cheer-device-note svg{width:12px;height:12px;flex:none}
+.member-kudos{transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
+.member-kudos:hover:not(:disabled){transform:translateY(-1px);border-color:color-mix(in srgb,var(--purple) 42%,var(--line));background:color-mix(in srgb,var(--purple) 12%,var(--surface));color:var(--text)}
+.member-kudos.is-sent,.member-kudos:disabled{opacity:1;border-color:color-mix(in srgb,var(--mint) 30%,var(--line));background:color-mix(in srgb,var(--mint) 9%,var(--surface));color:var(--mint);cursor:default}
+.checkin-celebration{position:relative;overflow:hidden;padding:7px 0 0;text-align:center}
+.checkin-celebration:before{content:"";position:absolute;top:-150px;left:50%;width:260px;height:260px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--purple) 20%,transparent),transparent 68%);pointer-events:none}
+.celebration-orbit{position:relative;display:grid;place-items:center;width:104px;height:104px;margin:17px auto 15px}
+.celebration-orbit:before,.celebration-orbit:after{content:"";position:absolute;inset:2px;border:1px solid color-mix(in srgb,var(--purple) 34%,transparent);border-radius:50%;animation:celebrationOrbit 3.8s linear infinite}
+.celebration-orbit:after{inset:12px;border-style:dashed;opacity:.55;animation-direction:reverse;animation-duration:8s}
+.celebration-check{position:relative;z-index:1;display:grid;place-items:center;width:62px;height:62px;border:1px solid color-mix(in srgb,var(--mint) 40%,transparent);border-radius:20px;background:linear-gradient(145deg,color-mix(in srgb,var(--mint) 24%,var(--surface)),var(--surface-2));color:var(--mint);box-shadow:0 12px 32px color-mix(in srgb,var(--mint) 14%,transparent),inset 0 1px rgba(255,255,255,.1)}
+.celebration-check svg{width:28px;height:28px;stroke-width:2.5}
+.celebration-orbit i{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--purple);box-shadow:0 0 12px var(--purple)}
+.celebration-orbit i:nth-of-type(1){top:9px;left:17px}
+.celebration-orbit i:nth-of-type(2){right:8px;top:44px;background:var(--mint)}
+.celebration-orbit i:nth-of-type(3){bottom:8px;left:35px;background:var(--rose)}
+.checkin-celebration h2{position:relative;margin:0 0 8px;font:850 24px/1.1 Manrope,sans-serif;letter-spacing:-.7px}
+.checkin-celebration .dialog-lead{max-width:360px;margin:0 auto 18px;font-size:10px}
+.celebration-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 13px}
+.celebration-metrics>div{display:grid;gap:5px;padding:12px 5px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2)}
+.celebration-metrics strong{font:850 19px Manrope,sans-serif}
+.celebration-metrics small{color:var(--quiet);font-size:7px;font-weight:850;letter-spacing:.55px}
+.celebration-progress{height:6px;overflow:hidden;border-radius:999px;background:var(--surface-3)}
+.celebration-progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--purple),var(--mint));transition:width .5s ease}
+.celebration-challenge{margin:10px 0 0;color:var(--muted);font-size:9px;font-weight:750}
+@keyframes celebrationOrbit{to{transform:rotate(360deg)}}
+body[data-theme="daylight"] .cheer-feed-item{background:#f8f6fc}
+body[data-theme="daylight"] .cheer-empty{background:#faf8ff}
+@media(max-width:820px){.crew-cheers-card{margin-top:13px}}
+@media(max-width:520px){
+  .crew-cheers-card{padding:16px}
+  .cheer-feed-item{padding:9px}
+  .celebration-orbit{width:92px;height:92px}
+  .celebration-check{width:56px;height:56px;border-radius:17px}
+  .checkin-celebration h2{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){
+  .celebration-orbit:before,.celebration-orbit:after{animation:none}
+}
