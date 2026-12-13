@@ -856,3 +856,39 @@ body[data-theme="daylight"] .cheer-empty{background:#faf8ff}
 @media(prefers-reduced-motion:reduce){
   .celebration-orbit:before,.celebration-orbit:after{animation:none}
 }
+
+
+/* 2.8 — Instagram-style challenge stories */
+.stories-section{margin:0 0 25px;padding:17px 18px 14px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(115deg,color-mix(in srgb,var(--purple) 8%,var(--surface)),var(--surface) 65%);box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.stories-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:13px}
+.stories-heading h2{margin:5px 0 0;font:750 16px Manrope,sans-serif;letter-spacing:-.4px}
+.stories-expiry{color:var(--quiet);font-size:8px;font-weight:850;letter-spacing:1.2px}
+.stories-rail{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;padding:2px 1px 5px;scrollbar-width:none}
+.stories-rail::-webkit-scrollbar{display:none}
+.story-bubble{display:grid;justify-items:center;gap:6px;flex:none;width:62px;padding:0;border:0;background:transparent;color:var(--muted);font:650 9px inherit;cursor:pointer}
+.story-bubble>span:last-child{max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.story-avatar{display:grid;place-items:center;width:58px;height:58px;padding:3px;border:2px solid #9a7cff;border-radius:50%;background:var(--surface-2);box-shadow:0 0 0 3px color-mix(in srgb,var(--purple) 13%,transparent);overflow:hidden}
+.story-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.story-avatar svg{width:21px;height:21px;stroke:var(--purple);stroke-width:2}
+.story-add .story-avatar{border:1.5px dashed color-mix(in srgb,var(--purple) 65%,var(--line));box-shadow:none;background:color-mix(in srgb,var(--purple) 9%,var(--surface))}
+.story-bubble:focus-visible{outline:2px solid var(--purple);outline-offset:4px;border-radius:12px}
+.story-upload{position:relative;display:grid;justify-items:center;gap:8px;min-height:180px;padding:20px;border:1px dashed var(--line-strong);border-radius:17px;background:var(--surface-2);text-align:center;cursor:pointer;overflow:hidden}
+.story-upload-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:color-mix(in srgb,var(--purple) 15%,var(--surface));color:var(--purple)}
+.story-upload-icon svg{width:20px}
+.story-upload strong{font-size:12px}
+.story-upload small{color:var(--quiet);font-size:9px}
+.story-upload img{width:100%;max-height:270px;object-fit:cover;border-radius:12px}
+.story-view-dialog{width:min(440px,calc(100vw - 24px));max-width:440px;padding:0;border:0;background:transparent;overflow:visible}
+.story-view-dialog::backdrop{background:rgba(5,4,10,.88);backdrop-filter:blur(10px)}
+.story-viewer{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:min(78vh,760px);aspect-ratio:9/16;max-height:84vh;border:1px solid rgba(255,255,255,.18);border-radius:22px;background:#171321;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.5)}
+.story-viewer>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.story-viewer:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.78));pointer-events:none}
+.story-progress{position:absolute;z-index:2;top:13px;left:13px;right:13px;height:3px;border-radius:9px;background:rgba(255,255,255,.38)}
+.story-progress span{display:block;width:100%;height:100%;border-radius:inherit;background:#fff}
+.story-view-close{position:absolute;z-index:3;top:22px;right:14px;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:rgba(0,0,0,.32);color:white}
+.story-view-close svg{width:18px}
+.story-view-overlay{position:relative;z-index:2;padding:24px;color:white}
+.story-view-author{font-size:12px;font-weight:800}
+.story-view-overlay p{margin:10px 0 6px;font-size:16px;font-weight:650;line-height:1.35}
+.story-view-overlay small{font-size:10px;color:rgba(255,255,255,.75)}
+@media(max-width:820px){.stories-section{margin-bottom:20px;padding:14px 13px 11px}.stories-rail{gap:12px}.story-view-dialog{width:min(420px,calc(100vw - 20px))}.story-viewer{min-height:min(78dvh,740px)}}
