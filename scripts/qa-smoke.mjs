@@ -165,7 +165,6 @@ assert.match(schema, /create policy "challenge members can read unblocked checki
 assert.match(schema, /create policy "members can read unblocked members in their challenges"/, 'Blocked users must disappear from shared member lists');
 assert.match(schema, /create policy "viewers and authors can read unblocked story views"/, 'Blocked Story viewers must be hidden');
 assert.match(schema, /create policy "crew can read unblocked story reactions"/, 'Blocked Story reactions must be hidden');
-const supabaseGuide = read('supabase/README.md');
 assert.match(supabaseGuide, /private/i, 'Supabase setup must specify private Story storage');
 assert.match(supabaseGuide, /cron\.schedule/, 'Supabase setup must include scheduled expiry cleanup');
 assert.match(supabaseGuide, /delete-story/, 'Supabase setup must document the authenticated delete function');
