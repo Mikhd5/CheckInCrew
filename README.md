@@ -50,3 +50,10 @@ The project is intentionally validating its core loop before adding monetisation
 ## Brand
 
 CheckInCrew — **Show up. Level up. Together.**
+
+
+## Supabase production setup
+
+The schema and Edge Functions for Stories and Crew privacy are prepared in this repository, but are **not deployed** and are not used by the browser preview.
+
+See [Supabase setup and Stories operations](supabase/README.md) for private bucket provisioning, schema installation, function deployment, secure secrets, and the hourly expiry-cleanup schedule.
