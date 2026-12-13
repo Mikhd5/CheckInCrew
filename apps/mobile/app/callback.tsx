@@ -23,6 +23,7 @@ export default function AuthCallbackScreen() {
       const accessToken = read("access_token") || params.access_token;
       const refreshToken = read("refresh_token") || params.refresh_token;
       const errorDescription = read("error_description") || params.error_description;
+      const flow = read("flow");
       if (errorDescription) { setMessage(errorDescription); return; }
       try {
         if (tokenHash && otpType) {
@@ -40,7 +41,7 @@ export default function AuthCallbackScreen() {
           if (!data.session) throw new Error("The sign-in link is invalid or has expired.");
         }
         if (active) {
-          if (otpType === "recovery") router.replace({ pathname: "/auth", params: { mode: "update-password" } });
+          if (otpType === "recovery" || flow === "recovery") router.replace({ pathname: "/auth", params: { mode: "update-password" } });
           else router.replace("/(tabs)");
         }
       } catch (e) { if (active) setMessage(e instanceof Error ? e.message : "Could not finish sign-in. Please try again."); }
