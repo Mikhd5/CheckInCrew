@@ -152,8 +152,17 @@
     'memoryFinished':'Усі пари знайдені. Гарна робота!','memoryHint':'Відкривай дві картки за раз і запам’ятовуй їх.',
     'playAgain':'Зіграти ще','inviteText':'Приєднуйся до моєї команди в CheckInCrew!',
     'demoInvite':'Це демопосилання. Реальні запрошення між різними пристроями запрацюють після підключення сервера.',
-    'demoReset':'Демо повернено до початкового стану.','checkinCrew':'CheckInCrew'
-  });
+    'demoReset':'Демо повернено до початкового стану.','checkinCrew':'CheckInCrew',
+    'weeklyMissionFresh':'Твій тиждень починається тут. Одна маленька відмітка — і ритм уже запущено.',
+    'cheersTitle':'Стіна підтримки','cheersEyebrow':'МАЛЕНЬКІ ЖЕСТИ, ВЕЛИКА ПІДТРИМКА',
+    'cheersEmpty':'Тут скоро з’явиться підтримка','cheersEmptyCopy':'Надішли перше підбадьорення комусь зі своєї команди.',
+    'youCheered':'Ти підтримав','cheerSentToday':'Підтримку вже надіслано сьогодні',
+    'checkinCelebrationTitle':'Ти з’явився сьогодні!','checkinCelebrationCopy':'Кожен маленький крок має значення. Ти щойно зробив свій.',
+    'threeDayStreakTitle':'Три дні поспіль!','weekStreakTitle':'Цілий тиждень у ритмі!',
+    'streakLabel':'ДНІ ПОСПІЛЬ','challengeProgressLabel':'ПРОГРЕС ЧЕЛЕНДЖУ',
+    'nextMilestoneLabel':'НАСТУПНА ВІХА','continueLabel':'Продовжити','seeCrewLabel':'До команди',
+    'cheerDeviceNote':'У демоверсії підтримка зберігається лише на цьому пристрої.',
+    'freshWeekLabel':'ПОЧНИ СВОЮ СЕРІЮ',
 
   const en = {
     workspace:'WORKSPACE', today:'Today', explore:'Explore', create:'Create challenge', createChallenge:'Create challenge',
@@ -269,8 +278,17 @@
     dailyCheckin:'Daily check-in', sampleActivity:'sample', youCheckedIn:'you checked in', noRecentActivity:'No activity yet.',
     sendKudos:'Send encouragement', kudos:'Kudos', blockUser:'Block user', blockConfirm:'This member will be hidden from your crew in this preview. Continue?', userBlocked:'Member blocked in this preview.', backOnline:'Connection restored', offlineMode:'Offline. Saved app shell is available.',
     savedOnDevice:'Saved on this device.', resetPreview:'Reset demo data', privateByDefault:'Private by default',
-    popular:'Popular', shortest:'Shortest', longest:'Longest'
-  };
+    popular:'Popular', shortest:'Shortest', longest:'Longest',
+    weeklyMissionFresh:'Your week starts here. One small check-in is all it takes to begin your rhythm.',
+    cheersTitle:'Crew cheers', cheersEyebrow:'SMALL GESTURES, BIG SUPPORT',
+    cheersEmpty:'Your wall is ready for its first cheer', cheersEmptyCopy:'Send someone in your crew a little encouragement to get things started.',
+    youCheered:'You cheered', cheerSentToday:'You already sent encouragement today',
+    checkinCelebrationTitle:'You showed up today!', checkinCelebrationCopy:'Every small step matters. You just made yours.',
+    threeDayStreakTitle:'Three days in a row!', weekStreakTitle:'A full week in rhythm!',
+    streakLabel:'DAY STREAK', challengeProgressLabel:'CHALLENGE PROGRESS',
+    nextMilestoneLabel:'NEXT MILESTONE', continueLabel:'Keep going', seeCrewLabel:'See your crew',
+    cheerDeviceNote:'In this preview, cheers are saved on this device only.',
+    freshWeekLabel:'START YOUR STREAK',
   const messages = { en: en, uk: uk };
   function t(key) { const locale=messages[state.settings.language] || messages.en; return locale[key] || messages.en[key] || key; }
 
@@ -397,7 +415,7 @@
     return state.checkins.some(function (item) { return item.challengeId===id && item.day===today; });
   }
   function allDaysFor(id) {
-    return new Set(state.checkins.filter(function (item) { return item.challengeId===id; }).map(function (item) { return item.day; }));
+    return new Set(state.checkins.filter(function (item) { return item.challengeId===id && item.demo!==true; }).map(function (item) { return item.day; }));
   }
   function currentStreak(id) {
     const days=allDaysFor(id), today=localDay();
@@ -405,7 +423,7 @@
     while (days.has(cursor) && streak<90) { streak++; cursor=shiftDay(cursor,-1); }
     return streak;
   }
-  function totalChecks(id) { return state.checkins.filter(function (item) { return item.challengeId===id; }).length; }
+  function totalChecks(id) { return state.checkins.filter(function (item) { return item.challengeId===id && item.demo!==true; }).length; }
   function daysElapsed(challenge) {
     const start=challenge.startDate || localDay();
     const diff=Math.floor((new Date(localDay()+'T12:00:00')-new Date(start+'T12:00:00'))/86400000);
@@ -422,13 +440,13 @@
   }
   function weeklyCount() {
     const start=weekStart();
-    return state.checkins.filter(function (item) { return item.day>=start && item.day<=localDay(); }).length;
+    return state.checkins.filter(function (item) { return item.demo!==true && item.day>=start && item.day<=localDay(); }).length;
   }
   function weekSeries() {
     const start=weekStart(), names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], values=[];
     for (let i=0;i<7;i++) {
       const day=shiftDay(start,i);
-      values.push({day:day,label:names[i],count:state.checkins.filter(function (item) { return item.day===day; }).length,isToday:day===localDay(),future:day>localDay()});
+      values.push({day:day,label:names[i],count:state.checkins.filter(function (item) { return item.demo!==true && item.day===day; }).length,isToday:day===localDay(),future:day>localDay()});
     }
     return values;
   }
@@ -506,9 +524,9 @@
     const remaining=Math.max(0,goal-activeDays);
     setText('#weeklyGoalNumber',String(goal));
     setText('#weeklyRingValue',activeDays+'/'+goal);
-    setText('#weeklyMissionCopy',remaining===0
+    setText('#weeklyMissionCopy',activeDays===0?t('weeklyMissionFresh'):(remaining===0
       ? (state.settings.language==='uk'?'Ціль виконано! Ти вже відзначився у '+activeDays+' різні дні цього тижня.':'Goal reached! You showed up on '+activeDays+' different days this week.')
-      : (state.settings.language==='uk'?'Ще '+remaining+' '+(remaining===1?'день':'дні')+' — і тижневу ціль буде виконано.':'Just '+remaining+' more '+(remaining===1?'day':'days')+' to reach your weekly goal.'));
+      : (state.settings.language==='uk'?'Ще '+remaining+' '+(remaining===1?'день':'дні')+' — і тижневу ціль буде виконано.':'Just '+remaining+' more '+(remaining===1?'day':'days')+' to reach your weekly goal.')));
     const ring=$('#weeklyMissionRing');
     if(ring){
       ring.style.setProperty('--mission-progress',percent+'%');
@@ -603,12 +621,31 @@
     $('#createPreviewPhoto').style.backgroundImage='url("' + imageFor(category) + '")';
     $('#previewIcon').innerHTML=iconUse(categoryIcons[category] || 'i-spark');
   }
+  function hasCheeredToday(id) {
+    return state.activities.some(function (item) {
+      return item.type==='kudos' && item.toUserId===id && item.day===localDay();
+    });
+  }
+  function renderCrewCheers() {
+    const container=$('#crewCheersFeed');
+    if (!container) return;
+    const entries=state.activities.filter(function (item) {
+      return item.type==='kudos' && item.toUserId && !state.blockedUsers.includes(item.toUserId);
+    }).slice(0,5);
+    container.innerHTML=entries.length?entries.map(function (item) {
+      const person=getMember(item.toUserId);
+      const when=item.day===localDay()?t('today'):dateLabel(new Date(item.day+'T12:00:00'));
+      return '<article class="cheer-feed-item"><span class="cheer-feed-icon">'+iconUse('i-spark')+'</span><span class="cheer-feed-copy"><strong>'+t('youCheered')+' '+escapeHtml(person.name)+'</strong><small>'+escapeHtml(when)+'</small></span><span class="cheer-feed-tag">'+iconUse('i-heart')+'</span></article>';
+    }).join(''):'<div class="cheer-empty"><span class="cheer-empty-icon">'+iconUse('i-heart')+'</span><strong>'+t('cheersEmpty')+'</strong><p>'+t('cheersEmptyCopy')+'</p></div>';
+    setText('#crewCheersCount',String(entries.length));
+  }
   function renderCrew() {
     $('#crewMemberList').innerHTML=crew.filter(function (person) { return !state.blockedUsers.includes(person.id); }).map(function (person) {
       const me=person.id==='me';
       const last=me?(state.settings.language==='uk'?'Ти':'You'):person.status;
+      const cheered=!me && hasCheeredToday(person.id);
       return '<div class="member-item">' + avatarHtml(person,true) + '<div class="member-info"><strong>' + escapeHtml(me?state.user.name:person.name) + '</strong><small>' + escapeHtml(me?state.user.handle:person.handle) + '</small></div><span class="member-state">' + escapeHtml(last) + '</span>' +
-        (me?'':'<div class="member-actions"><button class="member-kudos" type="button" data-action="kudos" data-id="' + person.id + '" aria-label="' + t('sendKudos') + ' to ' + escapeHtml(person.name) + '">' + iconUse('i-spark') + '<span>' + t('kudos') + '</span></button><button class="member-block" type="button" data-action="block" data-id="' + person.id + '" aria-label="' + t('blockUser') + ' ' + escapeHtml(person.name) + '" title="' + t('blockUser') + '">' + iconUse('i-lock') + '</button></div>') + '</div>';
+        (me?'':'<div class="member-actions"><button class="member-kudos '+(cheered?'is-sent':'')+'" type="button" data-action="kudos" data-id="' + person.id + '" '+(cheered?'disabled':'')+' aria-label="' + t('sendKudos') + ' to ' + escapeHtml(person.name) + '">' + iconUse('i-spark') + '<span>' + (cheered?t('cheerSentToday'):t('kudos')) + '</span></button><button class="member-block" type="button" data-action="block" data-id="' + person.id + '" aria-label="' + t('blockUser') + ' ' + escapeHtml(person.name) + '" title="' + t('blockUser') + '">' + iconUse('i-lock') + '</button></div>') + '</div>';
     }).join('');
     const ranking=[
       {id:'mia',score:18},{id:'me',score:16},{id:'sam',score:14},{id:'jordan',score:12},{id:'noah',score:9}
@@ -617,9 +654,10 @@
       const person=getMember(row.id);
       return '<div class="leader-row"><span class="leader-rank ' + (index===0?'first':'') + '">' + (index+1) + '</span>' + avatarHtml(person,true) + '<span class="leader-copy"><strong>' + escapeHtml(row.id==='me'?state.user.name:person.name) + '</strong><small>' + (row.id==='me'?t('yourProgress'):t('crewMember')) + '</small></span><strong class="leader-score">' + row.score + ' <small>XP</small></strong></div>';
     }).join('') + '</div>';
+    renderCrewCheers();
   }
   function renderProfile() {
-    const all=state.checkins.length, streaks=state.challenges.filter(function (item) { return item.isJoined; }).map(function (item) { return currentStreak(item.id); });
+    const all=state.checkins.filter(function (item) { return item.demo!==true; }).length, streaks=state.challenges.filter(function (item) { return item.isJoined; }).map(function (item) { return currentStreak(item.id); });
     const longest=Math.max(0,...streaks);
     const stats=[
       {value:all,label:t('totalCheckins')},
@@ -787,6 +825,17 @@
     $('#checkinNote').value='';
     openDialog('checkinDialog');
   }
+  function showCheckinCelebration(challenge) {
+    const streak=currentStreak(challenge.id);
+    const progress=progressFor(challenge);
+    const nextMilestone=[3,7,14,30].find(function(value){return value>streak;}) || 30;
+    const title=streak>=7?t('weekStreakTitle'):(streak>=3?t('threeDayStreakTitle'):t('checkinCelebrationTitle'));
+    const sub=streak>=3
+      ? (state.settings.language==='uk'?'Твоя регулярність — це результат маленьких рішень. Продовжуй у власному темпі.':'Your consistency is made of small decisions. Keep moving at your own pace.')
+      : t('checkinCelebrationCopy');
+    $('#quickDialogContent').innerHTML='<div class="checkin-celebration"><span class="eyebrow">'+t('dailyPromise')+'</span><div class="celebration-orbit"><span class="celebration-check">'+iconUse('i-check')+'</span><i></i><i></i><i></i></div><h2 id="quickDialogTitle">'+title+'</h2><p class="dialog-lead">'+escapeHtml(sub)+'</p><div class="celebration-metrics"><div><strong>'+streak+'</strong><small>'+t('streakLabel')+'</small></div><div><strong>'+progress+'%</strong><small>'+t('challengeProgressLabel')+'</small></div><div><strong>'+Math.max(0,nextMilestone-streak)+'</strong><small>'+t('nextMilestoneLabel')+'</small></div></div><div class="celebration-progress"><span style="width:'+progress+'%"></span></div><p class="celebration-challenge">'+escapeHtml(challengeText(challenge,'title'))+'</p></div><div class="dialog-actions"><button class="button button-secondary" type="button" data-action="close-quick">'+t('continueLabel')+'</button><button class="button button-primary" type="button" data-action="celebrate-crew">'+t('seeCrewLabel')+'</button></div>';
+    openDialog('quickDialog');
+  }
   function saveCheckin(event) {
     event.preventDefault();
     const id=$('#checkinChallengeId').value;
@@ -799,7 +848,7 @@
     persist();
     closeDialog($('#checkinDialog'));
     render();
-    toast(t('checkinSaved'));
+    showCheckinCelebration(challenge);
   }
   function joinChallenge(id) {
     const challenge=getChallenge(id) || exploreTemplates.find(function (item) { return item.id===id; });
@@ -913,8 +962,12 @@
     persist(); closeDialog($('#quickDialog')); closeDialog($('#challengeDialog')); toast(t('reportSaved'));
   }
   function sendKudos(id) {
+    if (!id || id==='me' || state.blockedUsers.includes(id)) return;
+    if (hasCheeredToday(id)) return toast(t('cheerSentToday'));
     if (!state.kudos.includes(id)) state.kudos.push(id);
-    persist(); toast(t('kudosSent'));
+    state.activities.unshift({id:'cheer-'+Date.now(),type:'kudos',toUserId:id,day:localDay()});
+    state.activities=state.activities.slice(0,100);
+    persist(); renderCrew(); toast(t('kudosSent'));
   }
   function blockUser(id) {
     if (!id || id==='me') return;
@@ -1024,6 +1077,7 @@
       case 'kudos':sendKudos(id);break;
       case 'block':showQuick(t('blockUser'),'<p>' + t('blockConfirm') + '</p>','<button class="button button-secondary" type="button" data-action="close-quick">' + t('cancel') + '</button><button class="button button-primary" type="button" data-action="confirm-block" data-id="' + id + '">' + t('blockUser') + '</button>');break;
       case 'confirm-block':blockUser(id);break;
+      case 'celebrate-crew':closeDialog($('#quickDialog'));showPage('crew');break;
       case 'help':openHelp();break;
       case 'install-help':closeDialog($('#settingsDialog'));showInstallPrompt();break;
       case 'reset-demo':showQuick(t('resetPreview'),'<p>'+t('resetConfirm')+'</p>','<button class="button button-secondary" type="button" data-action="close-quick">'+t('cancel')+'</button><button class="button button-primary" type="button" data-action="confirm-reset">'+t('resetPreview')+'</button>');break;
