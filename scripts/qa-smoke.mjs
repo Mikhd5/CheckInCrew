@@ -160,6 +160,8 @@ const tables = ['profiles','challenges','challenge_members','checkins','kudos','
 for (const table of tables) {
   assert.match(schema, new RegExp('alter table public\\.' + table + ' enable row level security;'), 'RLS is not enabled for ' + table);
 }
+assert.match(schema, /function public\.is_blocked_between\(user_a uuid, user_b uuid\)[\s\S]*?security definer/, 'Symmetric block checks must bypass the block-list RLS safely');
+assert.match(schema, /auth\.uid\(\) in \(user_a, user_b\)/, 'Block helper must only inspect pairs involving the current user');
 assert.match(schema, /function public\.is_active_member\(challenge_id_input uuid\)/, 'Membership helper must only accept a challenge ID');
 assert.doesNotMatch(schema, /function public\.is_active_member\([^)]*,/, 'Membership helper must not accept an arbitrary user ID');
 assert.match(schema, /cm\.user_id = auth\.uid\(\)/, 'Membership helper must bind access to auth.uid()');
