@@ -405,6 +405,7 @@
   let storyPlaybackList = [];
   let currentStoryIndex = 0;
   let storyDraftPreviewUrl = null;
+  let selectedStoryFile = null;
   let pendingDeleteStoryId = null;
   const storyObjectUrls = new Map();
   const STORY_DB_NAME = 'checkincrew-media-v1';
@@ -779,6 +780,7 @@
     const todayPosts=state.stories.filter(function (story) { return story.authorId==='me' && Number(story.createdAt)>Date.now()-24*60*60*1000; }).length;
     if (todayPosts>=STORY_MAX_DAILY_POSTS) return toast(t('storyLimit'),'warning');
     $('#storyForm').reset();
+    selectedStoryFile=null;
     $('#storyPhotoPreview').hidden=true;
     $('#storyPhotoPreview').removeAttribute('src');
     $('#storyUploadLabel').textContent=t('choosePhoto');
@@ -1501,6 +1503,9 @@
       if (file.size>STORY_MAX_UPLOAD_BYTES) { this.value=''; return toast(t('storyFileTooLarge'),'warning'); }
       if (storyDraftPreviewUrl) URL.revokeObjectURL(storyDraftPreviewUrl);
       storyDraftPreviewUrl=URL.createObjectURL(file);
+      selectedStoryFile=file;
+      if (this.id==='storyPhotoInput') $('#storyLibraryInput').value='';
+      else $('#storyPhotoInput').value='';
       $('#storyUploadLabel').textContent=file.name;
       const preview=$('#storyPhotoPreview');
       preview.src=storyDraftPreviewUrl;
@@ -1511,7 +1516,7 @@
     $('#storyLibraryInput').addEventListener('change',handleStoryPhotoSelection);
     $('#storyForm').addEventListener('submit',async function (event) {
       event.preventDefault();
-      const file=$('#storyPhotoInput').files&&$('#storyPhotoInput').files[0] || ($('#storyLibraryInput').files&&$('#storyLibraryInput').files[0]);
+      const file=selectedStoryFile;
       if (!file) return toast(t('storyPhotoRequired'),'warning');
       const todayPosts=state.stories.filter(function (story) { return story.authorId==='me' && Number(story.createdAt)>Date.now()-24*60*60*1000; }).length;
       if (todayPosts>=STORY_MAX_DAILY_POSTS) return toast(t('storyLimit'),'warning');
@@ -1526,6 +1531,7 @@
         state.stories=state.stories.slice(-100);
         persist();
         if (storyDraftPreviewUrl) { URL.revokeObjectURL(storyDraftPreviewUrl); storyDraftPreviewUrl=null; }
+        selectedStoryFile=null;
         closeDialog($('#storyCreateDialog'));
         render();
         showPage('today');
