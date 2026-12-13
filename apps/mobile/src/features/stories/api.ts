@@ -6,6 +6,7 @@ export type Story = {
   author_id: string;
   challenge_id: string | null;
   seen_by_me: boolean;
+  challenge_title: string;
   caption: string;
   created_at: string;
   expires_at: string;
@@ -29,7 +30,7 @@ export async function fetchCommunityStories(): Promise<Story[]> {
   if (userError) throw userError;
   if (!userData.user) return [];
   const { data, error } = await client.from("stories")
-    .select("id,author_id,challenge_id,caption,created_at,expires_at,storage_path,profiles!stories_author_id_fkey(display_name,username)")
+    .select("id,author_id,challenge_id,caption,created_at,expires_at,storage_path,profiles!stories_author_id_fkey(display_name,username),challenges!stories_challenge_id_fkey(title)")
     .gt("expires_at", new Date().toISOString())
     .order("created_at", { ascending: false }).limit(40);
   if (error) throw error;
@@ -43,11 +44,12 @@ export async function fetchCommunityStories(): Promise<Story[]> {
   }
   const stories = await Promise.all((data || []).map(async (row: any) => {
     const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+    const challenge = Array.isArray(row.challenges) ? row.challenges[0] : row.challenges;
     const { data: signed, error: signedError } = await client.storage
       .from("crew-stories").createSignedUrl(row.storage_path, 60 * 60);
     if (signedError) throw signedError;
     return {
-      id: row.id, author_id: row.author_id, challenge_id: row.challenge_id, seen_by_me: seenIds.has(row.id), caption: row.caption || "",
+      id: row.id, author_id: row.author_id, challenge_id: row.challenge_id, seen_by_me: seenIds.has(row.id), challenge_title: challenge?.title || "Saved privately", caption: row.caption || "",
       created_at: row.created_at, expires_at: row.expires_at,
       storage_path: row.storage_path, media_url: signed.signedUrl,
       author_name: profile?.display_name || "Crew member", username: profile?.username || "",
