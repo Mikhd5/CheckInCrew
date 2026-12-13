@@ -47,32 +47,35 @@ export default function ChallengeDetailScreen(){
  const checkedCount=checkins.filter(row=>row.local_date===today).length;
  const progress=Math.min(100,Math.round((checkedToday?1:0)*100));
  const checkIn=async()=>{
-  if(!supabase||!challenge||!userId)return;
+  const client=supabase;
+  if(!client||!challenge||!userId)return;
   setBusy(true);
   try{
    const timezone=await syncProfileTimeZone(userId);
-   const {error}=await supabase.from("checkins").insert({challenge_id:challenge.id,user_id:userId,local_date:dateInTimeZone(timezone),timezone,note:""});
+   const {error}=await client.from("checkins").insert({challenge_id:challenge.id,user_id:userId,local_date:dateInTimeZone(timezone),timezone,note:""});
    if(error)throw error;await load();Alert.alert("Check-in complete","You showed up for yourself today.");
   }catch(e){Alert.alert("Check-in not saved",e instanceof Error?e.message:"Please try again.");}
   finally{setBusy(false);}
  };
  const share=async()=>{if(!challenge)return;try{await Share.share({message:`Join me on CheckInCrew for “${challenge.title}”. Use this private invite code: ${challenge.invite_code}`});}catch(e){Alert.alert("Could not share invite",e instanceof Error?e.message:"Please try again.");}};
  const leave=()=>{
-  if(!challenge||!supabase)return;
+  const client=supabase;
+  if(!challenge||!client)return;
   Alert.alert("Leave this challenge?", "Your past check-ins will stay in the challenge history, but you will not be able to check in again unless you rejoin.",[
    {text:"Stay",style:"cancel"},
    {text:"Leave challenge",style:"destructive",onPress:async()=>{
-    setBusy(true);try{const {error}=await supabase.rpc("leave_challenge",{challenge_id_input:challenge.id});if(error)throw error;Alert.alert("You left the challenge","Your history has been kept.",[{text:"Done",onPress:()=>router.replace("/(tabs)/crew")}]);}
+    setBusy(true);try{const {error}=await client.rpc("leave_challenge",{challenge_id_input:challenge.id});if(error)throw error;Alert.alert("You left the challenge","Your history has been kept.",[{text:"Done",onPress:()=>router.replace("/(tabs)/crew")}]);}
     catch(e){Alert.alert("Could not leave challenge",e instanceof Error?e.message:"Please try again.");}finally{setBusy(false);}
    }}
   ]);
  };
  const end=()=>{
-  if(!challenge||!supabase)return;
+  const client=supabase;
+  if(!challenge||!client)return;
   Alert.alert("End this challenge?", "This will stop new check-ins for every member. Existing history will remain visible.",[
    {text:"Cancel",style:"cancel"},
    {text:"End challenge",style:"destructive",onPress:async()=>{
-    setBusy(true);try{const {error}=await supabase.rpc("end_challenge",{challenge_id_input:challenge.id});if(error)throw error;await load();Alert.alert("Challenge ended","The challenge is now closed to new check-ins.");}
+    setBusy(true);try{const {error}=await client.rpc("end_challenge",{challenge_id_input:challenge.id});if(error)throw error;await load();Alert.alert("Challenge ended","The challenge is now closed to new check-ins.");}
     catch(e){Alert.alert("Could not end challenge",e instanceof Error?e.message:"Please try again.");}finally{setBusy(false);}
    }}
   ]);
