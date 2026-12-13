@@ -39,6 +39,12 @@ begin
     nullif(new.raw_user_meta_data ->> 'timezone',''),
     'UTC'
   );
+  if not exists (
+    select 1 from pg_catalog.pg_timezone_names tz
+    where tz.name = profile_timezone
+  ) then
+    profile_timezone := 'UTC';
+  end if;
 
   insert into public.profiles(id,display_name,username,bio,timezone)
   values (
