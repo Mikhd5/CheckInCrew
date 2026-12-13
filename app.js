@@ -156,7 +156,7 @@
     'weeklyMissionFresh':'Твій тиждень починається тут. Одна маленька відмітка — і ритм уже запущено.',
     'storiesEyebrow':'СПРАВЖНІ МОМЕНТИ, СПІЛЬНИЙ ПРОГРЕС','storiesTitle':'Історії команди','stories24h':'24 ГОДИНИ','addStory':'Твоя історія',
     'takePhoto':'Зробити фото','chooseFromLibrary':'Обрати з галереї',
-    'storyLimit':'Можна публікувати до 10 історій за 24 години.','storyStorageError':'Не вдалося зберегти фото на цьому пристрої. Спробуй ще раз.',
+    'storyLimit':'Можна публікувати до 10 історій за 24 години.','storyStorageError':'Не вдалося зберегти фото на цьому пристрої. Спробуй ще раз.','storyViews':'ПЕРЕГЛЯДИ',
     'storyFileTooLarge':'Фото завелике. Максимальний розмір — 15 МБ.','storyImageOnly':'Обери фото у форматі JPG, PNG або WebP.',
     'storyDeleteConfirm':'Цю історію буде видалено назавжди. Продовжити?','deleteStory':'Видалити історію','storyDeleted':'Історію видалено.',
     'storyOf':'ІСТОРІЯ','storyNoPhoto':'Фото недоступне. Можливо, його вже видалено.','reactionHeart':'Вподобати історію','reactionFire':'Вогонь','reactionMuscle':'Сила','reactionClap':'Оплески','shareYourMoment':'Поділися цим моментом','storyMoment':'ПОДІЛИСЯ МОМЕНТОМ','createStory':'Створи історію','storyCreateCopy':'Збережи маленьку перемогу з одного зі своїх челенджів.','choosePhoto':'Обрати фото','storyPhotoHint':'Фото сьогоднішнього моменту · JPG, PNG або WEBP','storyCaption':'Додай підпис','linkChallenge':'Пов’язати з челенджем','storyExpiryHint':'Історія зникне через 24 години. У демо вона зберігається на цьому пристрої.','publishStory':'Опублікувати історію','storyShared':'Історію опубліковано!','storyPhotoRequired':'Спочатку обери фото.','storyExpired':'Історії зникають через 24 години.','storyJustNow':'Щойно',
@@ -289,7 +289,7 @@
     weeklyMissionFresh:'Your week starts here. One small check-in is all it takes to begin your rhythm.',
     storiesEyebrow:'REAL MOMENTS, SHARED PROGRESS', storiesTitle:'Crew stories', stories24h:'24 HOURS', addStory:'Your story',
     takePhoto:'Take a photo', chooseFromLibrary:'Choose from library',
-    storyLimit:'You can post up to 10 stories in 24 hours.', storyStorageError:'Could not save this photo on your device. Please try again.',
+    storyLimit:'You can post up to 10 stories in 24 hours.', storyStorageError:'Could not save this photo on your device. Please try again.', storyViews:'VIEWS',
     storyFileTooLarge:'This photo is too large. Maximum size is 15 MB.', storyImageOnly:'Choose a JPG, PNG or WebP photo.',
     storyDeleteConfirm:'This story will be permanently deleted. Continue?', deleteStory:'Delete story', storyDeleted:'Story deleted.',
     storyOf:'STORY', storyNoPhoto:'This photo is unavailable. It may have been deleted.', reactionHeart:'Like this story', reactionFire:'Fire', reactionMuscle:'Strong', reactionClap:'Applause', shareYourMoment:'Share this moment', storyMoment:'SHARE A MOMENT', createStory:'Create a story', storyCreateCopy:'Capture a little win from one of your challenges.', choosePhoto:'Choose a photo', storyPhotoHint:'A photo from your day · JPG, PNG or WEBP', storyCaption:'Add a caption', linkChallenge:'Link a challenge', storyExpiryHint:'Your story disappears after 24 hours. In this preview it is saved on this device.', publishStory:'Share story', storyShared:'Story published!', storyPhotoRequired:'Choose a photo first.', storyExpired:'Stories disappear after 24 hours.', storyJustNow:'Just now',
@@ -799,7 +799,7 @@
   }
   function markStorySeen(storyId) {
     if (!state.storyViews.some(function (view) { return view.storyId===storyId; })) {
-      state.storyViews.push({storyId:storyId,viewedAt:Date.now()});
+      state.storyViews.push({storyId:storyId,viewerId:'me',viewedAt:Date.now()});
       state.storyViews=state.storyViews.slice(-500);
       persist();
     }
@@ -811,20 +811,26 @@
   function renderStoryReactions(story) {
     const bar=$('#storyReactionBar');
     if (!bar) return;
-    const canReact=Boolean(story && story.authorId!=='me');
-    bar.hidden=!canReact;
-    if (!canReact) return;
-    const labels={heart:'reactionHeart',fire:'reactionFire',muscle:'reactionMuscle',clap:'reactionClap'};
-    $$('.story-reaction-button',bar).forEach(function(button){
+    const hasStory=Boolean(story);
+    const ownStory=hasStory && story.authorId==='me';
+    bar.hidden=!hasStory;
+    $('.story-reaction-button',bar).forEach(function(button){
       const key=button.dataset.reaction;
-      const selected=state.storyReactions.some(function(item){return item.storyId===story.id && item.userId==='me' && item.reaction===key;});
-      const count=state.storyReactions.filter(function(item){return item.storyId===story.id && item.reaction===key;}).length;
+      const selected=!ownStory && state.storyReactions.some(function(item){return item.storyId===story.id && item.userId==='me' && item.reaction===key;});
+      const count=hasStory?state.storyReactions.filter(function(item){return item.storyId===story.id && item.reaction===key;}).length:0;
+      button.disabled=ownStory || !hasStory;
       button.classList.toggle('is-selected',selected);
       button.setAttribute('aria-pressed',String(selected));
-      button.setAttribute('aria-label',t(labels[key] || 'reactionHeart'));
+      button.setAttribute('aria-label',t(({heart:'reactionHeart',fire:'reactionFire',muscle:'reactionMuscle',clap:'reactionClap'})[key] || 'reactionHeart')+(count?' · '+count:''));
       const countNode=$('[data-reaction-count]',button);
       if(countNode)countNode.textContent=count?String(count):'';
     });
+    const viewStats=$('#storyViewsStats');
+    const viewCount=$('#storyViewsCount');
+    if(viewStats && viewCount){
+      viewStats.hidden=!ownStory;
+      viewCount.textContent=ownStory?String(state.storyViews.filter(function(view){return view.storyId===story.id && view.viewerId && view.viewerId!=='me';}).length):'0';
+    }
   }
   function toggleStoryReaction(reaction) {
     const story=storyPlaybackList[currentStoryIndex];
