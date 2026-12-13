@@ -27,7 +27,7 @@ The browser preview saves demo information in localStorage. It does **not** yet 
 
 ## Quality gates
 
-A dependency-free Node.js smoke suite checks JavaScript syntax, static event bindings, navigation targets, PWA shell caching, reduced-motion support, and preview/legal-page consistency. Run it with `node scripts/qa-smoke.mjs`. GitHub Actions runs these checks on pushes to `main` and pull requests.
+A dependency-free Node.js smoke suite checks JavaScript syntax, static event bindings, navigation targets, PWA shell caching, reduced-motion support, and preview/legal-page consistency. GitHub Actions also applies the Supabase schema to a disposable PostgreSQL 17 database and exercises private challenge access, invite redemption, trusted local-date check-ins, duplicate prevention, direct-membership denial, kudos, blocking, and leaving a crew. These are development guardrails, not a substitute for testing against the real Supabase project.
 
 ## Run locally
 
