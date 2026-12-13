@@ -51,3 +51,11 @@
 - Added product blueprint, detailed user flows, App Store roadmap, and an initial Supabase/PostgreSQL schema with RLS and secure RPCs as future production artifacts.
 - Added a backup branch before the product rebuild.
 - Kept the browser preview honest: no real account, shared database, live invite, push notification, or cross-device sync is claimed.
+
+
+## v2.4.0 — Critical interaction fix
+- Fixed a startup JavaScript exception in the language-rendering pass: a single-element query was incorrectly treated as a collection. This stopped initialisation before button and navigation handlers were registered.
+- Registered the event handlers before the first content render so navigation remains usable even if a future content-rendering error occurs.
+- Added safe migration defaults for older local demo records (preferences, blocked members, kudos, reports, and activity).
+- Added an in-app error notice if content rendering fails instead of failing silently.
+- Versioned the app.js and styles.css URLs and advanced the service-worker cache to reduce the chance of an old cached bundle being reused.
