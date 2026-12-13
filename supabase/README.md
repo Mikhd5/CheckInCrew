@@ -27,7 +27,7 @@ Before enabling the Stories flow, the project must also have:
 - The migration `20261213_story_community_feed.sql` applied. It adds one internal shared community challenge and automatically joins existing and new profiles to it so the Stories feed is usable from the first account. Stories are visible to signed-in community members; they are not private to an individual challenge. Anonymous visitors cannot read the private feed. Bidirectional user blocks still prevent access.
 - RLS tests using two signed-in accounts, a blocked account, and an anonymous visitor.
 
-After `schema.sql`, apply `supabase/migrations/20261213_oauth_profile_names.sql` if it has not already been run, then apply `supabase/migrations/20261213_story_community_feed.sql` in the SQL Editor. Add the Project URL and Publishable key to `supabase-config.js`. Add `https://checkincrew.mcivinskij.workers.dev/` under Supabase Authentication → URL Configuration → Redirect URLs (and localhost only for local development). Enable the Email provider. Stories use the authenticated community feed; challenges, check-ins, and Crew Cheers are still local preview interactions.
+After `schema.sql`, apply these migrations in order: `20261213_oauth_profile_names.sql`, `20261213_account_deletion.sql`, then `20261213_story_community_feed.sql`. The account-deletion migration changes the challenge creator foreign key to `ON DELETE SET NULL`, preserving shared challenge history when the original creator deletes their account. Add the Project URL and Publishable key to `supabase-config.js` for the browser. The native app uses the same public values and a local `.env` override if needed. Add both `https://checkincrew.mcivinskij.workers.dev/` and `checkincrew://callback` under Supabase Authentication → URL Configuration → Redirect URLs (and any approved Expo Go callback URL used during development). Enable the Email provider. Native challenge creation, invite redemption, check-ins, profile editing and Cheers use the shared database when these migrations are present; Stories require the private bucket and Edge Functions below.
 
 ## 3. Production Story upload/read/delete sequence
 
@@ -72,7 +72,7 @@ if (insertError) {
 }
 ```
 
-The `delete-story` function is intentionally the only supported user-facing deletion route. Do not grant direct authenticated DELETE access to `public.stories`, because that would bypass physical media removal.
+The `delete-story` function is intentionally the only supported user-facing Story deletion route. Do not grant direct authenticated DELETE access to `public.stories`, because that would bypass physical media removal. The `delete-account` function validates the current user's bearer token and explicit confirmation, removes every Story photo through the Storage API, removes Story rows, and then deletes the Auth user. The account-deletion migration preserves the creator's shared challenges by nulling the creator reference while personal membership and check-in rows cascade with the profile. Deploy this function only after applying `20261213_account_deletion.sql`.
 
 ## 4. Deploy the Edge Functions
 
@@ -84,6 +84,7 @@ supabase link --project-ref <project-ref>
 openssl rand -hex 32
 supabase secrets set CRON_SECRET=<the-generated-random-value> APP_ORIGINS=https://checkincrew.mcivinskij.workers.dev
 supabase functions deploy delete-story
+supabase functions deploy delete-account
 supabase functions deploy cleanup-expired-stories
 ```
 
@@ -148,3 +149,12 @@ Run the repository QA workflow, then repeat RLS and media checks in a real test 
 ## Important boundary
 
 The Stories client is connected in the repository, but it becomes live only after the SQL schema and both migrations are applied, the private `crew-stories` bucket is created, and the `delete-story` and `cleanup-expired-stories` Edge Functions are deployed. The hourly cleanup Cron must also be configured. Until those setup steps are complete, a client upload or feed query may return a Supabase configuration error. The rest of the product's challenge/check-in data remains local preview behavior.
+
+
+## Native client workflow
+
+The native iOS-first client lives in `apps/mobile` and uses the same Supabase project as the browser app. It uses only the Publishable/anon client key and relies on RLS for user access. It never uses the service-role key.
+
+Native app setup and current integration boundaries are documented in [apps/mobile/README.md](../apps/mobile/README.md). For a real phone test, configure the `checkincrew://callback` redirect in Supabase Auth. OAuth providers still require their own provider credentials, and Expo Go uses a temporary development callback URL.
+
+The native client uses the private `crew-stories` bucket for photos. It resizes Story images to JPEG before upload, creates signed URLs for viewing, records views/reactions through RLS-protected tables, and calls `delete-story` for deletion. The database migration creates the internal Story community membership. If the migration or bucket/Edge Functions are missing, the mobile UI surfaces the backend error rather than showing fake content.
