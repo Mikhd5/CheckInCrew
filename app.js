@@ -1348,7 +1348,9 @@
     const removedStories=state.stories.filter(function (story) { return story.authorId===id; });
     state.stories=state.stories.filter(function (story) { return story.authorId!==id; });
     state.storyViews=state.storyViews.filter(function (view) { return state.stories.some(function (story) { return story.id===view.storyId; }); });
-    state.activities=state.activities.filter(function (item) { return item.toUserId!==id && item.fromUserId!==id; });
+    state.activities=state.activities.filter(function (item) {
+      return item.toUserId!==id && item.fromUserId!==id && item.userId!==id && item.authorId!==id;
+    });
     state.cheerHistory=state.cheerHistory.filter(function (item) { return item.toUserId!==id && item.fromUserId!==id; });
     removedStories.forEach(function (story) { deleteStoryPhoto(story.photoKey||story.id); });
     if (storyPlaybackList.some(function (story) { return story.authorId===id; })) closeDialog($('#storyViewDialog'));
