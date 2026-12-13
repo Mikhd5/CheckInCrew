@@ -143,6 +143,14 @@ assert.match(html, /id=["']authEmailField["']/, 'Email field must be hideable in
 assert.match(html, /supabase-js@2\.120\.0/, 'Pinned Supabase browser SDK is missing');
 assert.match(html, /supabase-config\.js/, 'Browser Supabase config file is not loaded');
 assert.match(app, /function initSupabaseAuth\(\)/, 'Supabase Auth client is not initialized');
+assert.match(html, /data-action=["']auth-oauth-google["']/, 'Google sign-in button is missing');
+assert.match(html, /data-action=["']auth-oauth-facebook["']/, 'Facebook sign-in button is missing');
+assert.match(html, /data-action=["']auth-oauth-apple["']/, 'Apple sign-in button is missing');
+assert.match(app, /signInWithOAuth\(\{[\s\S]*?provider:provider[\s\S]*?redirectTo:authRedirectUrl\(\)/, 'Social providers must use Supabase OAuth and the app redirect URL');
+assert.match(app, /case 'auth-oauth-google':signInWithProvider\('google'\);break;/, 'Google OAuth action is not routed');
+assert.match(app, /case 'auth-oauth-facebook':signInWithProvider\('facebook'\);break;/, 'Facebook OAuth action is not routed');
+assert.match(app, /case 'auth-oauth-apple':signInWithProvider\('apple'\);break;/, 'Apple OAuth action is not routed');
+assert.match(app, /function signInWithProvider\(provider\)/, 'Social OAuth handler is missing');
 assert.match(app, /auth\.signInWithPassword|\.signInWithPassword/, 'Email/password sign-in is missing');
 assert.match(app, /auth\.signUp|\.signUp\(/, 'Email/password registration is missing');
 assert.match(app, /resetPasswordForEmail/, 'Password recovery is missing');
