@@ -417,7 +417,7 @@ create or replace function public.can_view_story(story_id_input uuid)
 returns boolean
 language sql stable security definer
 set search_path = pg_catalog, public, pg_temp
-as $$
+as $story$
   select auth.uid() is not null and exists (
     select 1
     from public.stories s
@@ -459,7 +459,7 @@ create or replace function public.prepare_story()
 returns trigger
 language plpgsql security definer
 set search_path = pg_catalog, public, pg_temp
-as $$
+as $story$
 begin
   if auth.uid() is null or new.author_id <> auth.uid() then
     raise exception 'Authentication required';
@@ -504,7 +504,7 @@ begin
   new.expires_at = now() + interval '24 hours';
   return new;
 end;
-$$;
+$story$;
 
 drop trigger if exists stories_prepare on public.stories;
 create trigger stories_prepare before insert on public.stories
@@ -515,7 +515,7 @@ create or replace function public.validate_story_view()
 returns trigger
 language plpgsql security definer
 set search_path = pg_catalog, public, pg_temp
-as $$
+as $story$
 begin
   if auth.uid() is null or new.viewer_id <> auth.uid() then
     raise exception 'Authentication required';
@@ -529,7 +529,7 @@ begin
   new.viewed_at = now();
   return new;
 end;
-$$;
+$story$;
 drop trigger if exists story_views_validate on public.story_views;
 create trigger story_views_validate before insert or update on public.story_views
 for each row execute function public.validate_story_view();
@@ -539,7 +539,7 @@ create or replace function public.validate_story_reaction()
 returns trigger
 language plpgsql security definer
 set search_path = pg_catalog, public, pg_temp
-as $$
+as $story$
 begin
   if auth.uid() is null or new.user_id <> auth.uid() then
     raise exception 'Authentication required';
@@ -553,7 +553,7 @@ begin
   new.created_at = now();
   return new;
 end;
-$$;
+$story$;
 drop trigger if exists story_reactions_validate on public.story_reactions;
 create trigger story_reactions_validate before insert or update on public.story_reactions
 for each row execute function public.validate_story_reaction();
@@ -698,7 +698,7 @@ create or replace function public.cleanup_expired_stories()
 returns integer
 language plpgsql security definer
 set search_path = pg_catalog, public, storage, pg_temp
-as $$
+as $story$
 declare
   removed_count integer;
 begin
@@ -715,7 +715,7 @@ begin
   get diagnostics removed_count = row_count;
   return removed_count;
 end;
-$$;
+$story$;
 
 revoke all on function public.cleanup_expired_stories() from public;
 revoke all on function public.cleanup_expired_stories() from authenticated;
