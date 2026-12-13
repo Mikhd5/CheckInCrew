@@ -1,6 +1,6 @@
 # Supabase setup for CheckInCrew
 
-This folder contains the **prepared backend design**, not a connection to a live Supabase project. The current browser preview still uses local browser storage; Stories, photos, views, and Crew Cheers do not sync between people or devices until the app is connected to a project and given a real authentication/data adapter.
+This folder contains the database design and setup instructions. The browser now has a Supabase Auth client for email/password sign-in, sign-up, password recovery and local sign-out. It becomes active after configuring `supabase-config.js` with the Project URL and Publishable key and applying `schema.sql`. The app currently syncs only account identity/profile fields. Challenges, check-ins, Stories, reactions, views and Crew Cheers remain in browser storage until their separate data adapters are completed.
 
 ## 1. Create the private Story bucket
 
@@ -27,7 +27,7 @@ Before enabling the Stories flow, the project must also have:
 - A tested invitation/join flow that creates `public.challenge_members` records through the approved server-side functions.
 - RLS tests using owner, active crew member, former member, unrelated user, and both sides of a block relationship.
 
-The browser login menu and Auth client are being wired into the preview; add the Project URL and publishable key to `supabase-config.js` after applying the schema. Challenge/check-in/Story data adapters remain a separate production step and are still local in the preview.
+Add the Project URL and Publishable key to `supabase-config.js` after applying the schema. Add both the current production origin and localhost development origin under Supabase Authentication → URL Configuration → Redirect URLs. Enable the Email provider. For the password reset flow, keep the same app URL in the allowlist. Challenge/check-in/Story data adapters remain a separate production step and are still local in the preview.
 
 ## 3. Production Story upload/read/delete sequence
 
