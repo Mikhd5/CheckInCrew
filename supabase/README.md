@@ -1,6 +1,6 @@
 # Supabase setup for CheckInCrew
 
-This folder contains the database design and setup instructions. The browser now has Supabase Auth for email/password sign-in, sign-up, password recovery, local sign-out, and OAuth entry points for Google, Facebook and Apple. Social providers require separate provider credentials in Supabase; see [Social sign-in setup](OAUTH_SETUP.md). Auth becomes active after configuring `supabase-config.js` with the Project URL and Publishable key and applying `schema.sql`. The app currently syncs only account identity/profile fields. Challenges, check-ins, Stories, reactions, views and Crew Cheers remain in browser storage until their separate data adapters are completed.
+This folder contains the Supabase schema, security policies, and operational setup. The browser has Supabase Auth for email/password, recovery, sign-out, and OAuth entry points. After `supabase-config.js`, `schema.sql`, the OAuth profile migration, the Stories community migration, and the private Storage bucket are configured, authenticated users can publish and view real community Stories. Photos use private Storage; metadata, views, and reactions use Postgres/RLS. Challenges, check-ins, Crew Cheers, and most profile activity remain local preview data. Social providers still require separate credentials; see [Social sign-in setup](OAUTH_SETUP.md).
 
 ## 1. Create the private Story bucket
 
@@ -23,15 +23,15 @@ The schema creates private Stories, views, reactions, crew/block-aware visibilit
 
 Before enabling the Stories flow, the project must also have:
 - Supabase Auth configured and email/account recovery flows tested.
-- The `on_auth_user_created` database trigger provisions `public.profiles` from Auth metadata, creates a collision-resistant default username, and validates the profile timezone through the existing trigger. Users can change their display name and username later through the owner-only profile update policy.
-- A tested invitation/join flow that creates `public.challenge_members` records through the approved server-side functions.
-- RLS tests using owner, active crew member, former member, unrelated user, and both sides of a block relationship.
+- The `on_auth_user_created` trigger provisioning `public.profiles` from Auth metadata, with collision-resistant usernames and a validated time zone.
+- The migration `20261213_story_community_feed.sql` applied. It adds one internal shared community challenge and automatically joins existing and new profiles to it so the Stories feed is usable from the first account. Stories are visible to signed-in community members; they are not private to an individual challenge. Anonymous visitors cannot read the private feed. Bidirectional user blocks still prevent access.
+- RLS tests using two signed-in accounts, a blocked account, and an anonymous visitor.
 
-Add the Project URL and Publishable key to `supabase-config.js` after applying the schema. Add both the current production origin and localhost development origin under Supabase Authentication → URL Configuration → Redirect URLs. Enable the Email provider. For the password reset flow, keep the same app URL in the allowlist. Challenge/check-in/Story data adapters remain a separate production step and are still local in the preview.
+After `schema.sql`, apply `supabase/migrations/20261213_oauth_profile_names.sql` if it has not already been run, then apply `supabase/migrations/20261213_story_community_feed.sql` in the SQL Editor. Add the Project URL and Publishable key to `supabase-config.js`. Add `https://checkincrew.mcivinskij.workers.dev/` under Supabase Authentication → URL Configuration → Redirect URLs (and localhost only for local development). Enable the Email provider. Stories use the authenticated community feed; challenges, check-ins, and Crew Cheers are still local preview interactions.
 
 ## 3. Production Story upload/read/delete sequence
 
-A future authenticated client should use this order:
+The browser app now follows this authenticated upload/read/delete sequence:
 
 1. Verify the signed-in user and obtain their profile ID.
 2. Resize the selected image to JPEG (the preview already does this), keeping the upload below the 5 MB bucket limit.
@@ -42,7 +42,7 @@ A future authenticated client should use this order:
 7. Record a view in `public.story_views`; handle the duplicate key as an already-seen event.
 8. Delete the author's Story through the `delete-story` Edge Function. It verifies the caller, removes the real object through the Storage API, and only then deletes the database row.
 
-Example upload sequence (the actual UI/data adapter still needs to be connected):
+The upload transaction used by the browser client follows this pattern:
 
 ```ts
 const storyId = crypto.randomUUID();
@@ -82,7 +82,7 @@ Install and authenticate the Supabase CLI, link the project, then deploy:
 supabase login
 supabase link --project-ref <project-ref>
 openssl rand -hex 32
-supabase secrets set CRON_SECRET=<the-generated-random-value> APP_ORIGINS=https://<your-production-app-domain>
+supabase secrets set CRON_SECRET=<the-generated-random-value> APP_ORIGINS=https://checkincrew.mcivinskij.workers.dev
 supabase functions deploy delete-story
 supabase functions deploy cleanup-expired-stories
 ```
@@ -147,4 +147,4 @@ Run the repository QA workflow, then repeat RLS and media checks in a real test 
 
 ## Important boundary
 
-Do not describe the current preview as a live social network. Until the project is configured, deployed, and connected to the client, the current Stories and Crew interactions remain local demo behaviour. The Edge Functions and SQL here are implementation groundwork, not evidence that Supabase is already active.
+The Stories client is connected in the repository, but it becomes live only after the SQL schema and both migrations are applied, the private `crew-stories` bucket is created, and the `delete-story` and `cleanup-expired-stories` Edge Functions are deployed. The hourly cleanup Cron must also be configured. Until those setup steps are complete, a client upload or feed query may return a Supabase configuration error. The rest of the product's challenge/check-in data remains local preview behavior.
