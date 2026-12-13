@@ -314,7 +314,7 @@
         if (parsed && parsed.version===2 && parsed.user && Array.isArray(parsed.challenges) && Array.isArray(parsed.checkins)) {
           parsed.settings=parsed.settings || {};
           parsed.settings.language=parsed.settings.language==='uk'?'uk':'en';
-          parsed.settings.theme=['midnight','aurora','daylight'].includes(parsed.settings.theme)?parsed.settings.theme:'midnight';
+          parsed.settings.theme=['midnight','aurora','daylight','rose','ocean','forest'].includes(parsed.settings.theme)?parsed.settings.theme:'midnight';
           parsed.settings.reduceMotion=Boolean(parsed.settings.reduceMotion);
           parsed.settings.visibility=parsed.settings.visibility || 'private';
           parsed.settings.preferences=Object.assign({dailyNudge:false,crewUpdates:true},parsed.settings.preferences || {});
@@ -432,6 +432,7 @@
     document.documentElement.lang=state.settings.language || 'en';
     const lang=$('#languageSelect'); if (lang) lang.value=state.settings.language;
     const theme=$('#themeSelect'); if (theme) theme.value=state.settings.theme;
+    $('[data-theme-choice]').forEach(function (button) { const active=button.dataset.themeChoice===state.settings.theme; button.classList.toggle('active',active); button.setAttribute('aria-pressed',String(active)); });
     $('[data-theme-choice]').forEach(function (button) { const active=button.dataset.themeChoice===state.settings.theme; button.classList.toggle('active',active); button.setAttribute('aria-pressed',String(active)); });
     const motion=$('#reduceMotionToggle'); if (motion) motion.checked=Boolean(state.settings.reduceMotion);
     $$('[data-pref]').forEach(function (input) { input.checked=Boolean(state.settings.preferences[input.dataset.pref]); });
