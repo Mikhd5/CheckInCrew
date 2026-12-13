@@ -646,3 +646,23 @@ body[data-theme="forest"] .nav-item.active,body[data-theme="forest"] .tab-item.a
 body[data-theme="forest"] .button-primary,body[data-theme="forest"] .checkin-button{background:linear-gradient(110deg,#c5efbd,#8acb91);color:#1b3823}
 body[data-theme="forest"] .hero-content h2 span,body[data-theme="forest"] .welcome-line h1 em,body[data-theme="forest"] .text-button{color:#bcebb8}
 body[data-theme="forest"] .mobile-tabbar,body[data-theme="forest"] .sidebar{background:rgba(13,25,17,.97)}
+
+
+/* Visual theme gallery in Settings */
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.settings-theme-block{display:grid;gap:14px}
+.settings-theme-copy{display:grid;gap:5px}
+.settings-theme-copy strong{font-size:12px}
+.settings-theme-copy small{color:var(--muted);font-size:10px;line-height:1.5}
+.theme-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.theme-choice{display:grid;gap:7px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2);color:var(--muted);font-size:10px;font-weight:700;text-align:left;transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.theme-choice:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+.theme-choice.active{border-color:var(--purple);background:color-mix(in srgb,var(--purple) 12%,var(--surface-2));color:var(--text);box-shadow:0 0 0 1px color-mix(in srgb,var(--purple) 25%,transparent)}
+.theme-swatch{display:block;width:100%;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.13)}
+.swatch-midnight{background:linear-gradient(110deg,#100e1c 0 42%,#9f80ef 42% 70%,#e7dfff 70%)}
+.swatch-aurora{background:linear-gradient(110deg,#0b171b 0 42%,#48b5a5 42% 70%,#b1f1e7 70%)}
+.swatch-daylight{background:linear-gradient(110deg,#f4f1fa 0 42%,#9d80e8 42% 70%,#35294b 70%)}
+.swatch-rose{background:linear-gradient(110deg,#1b101b 0 42%,#d879a5 42% 70%,#ffd1e1 70%)}
+.swatch-ocean{background:linear-gradient(110deg,#0d1422 0 42%,#5d8ee8 42% 70%,#c9ddff 70%)}
+.swatch-forest{background:linear-gradient(110deg,#101a15 0 42%,#73b77c 42% 70%,#d1f0ce 70%)}
+@media(max-width:520px){.theme-picker{gap:7px}.theme-choice{padding:7px;font-size:9px}.theme-swatch{height:27px}}
