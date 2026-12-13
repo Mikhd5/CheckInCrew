@@ -131,6 +131,10 @@ assert.match(css, /\.explore-badge/, 'Explore featured labels need styling');
 
 
 assert.match(app, /function renderStoryReactions\(story\)/, 'Story reaction renderer is missing');
+assert.match(app, /function seedDemoStorySamples\(\)/, 'Preview should include clearly labelled sample Crew Stories');
+assert.match(app, /demo:true/, 'Sample Crew Stories must be identified as preview content');
+assert.match(app, /storyDemoBadge.*hidden=!story\.demo/, 'Sample Story badge must be visible only on sample Stories');
+assert.match(html, /id=["']storyDemoBadge["']/, 'Sample Story preview label is missing');
 assert.match(app, /const ownStory=hasStory && story\.authorId==='me'/, 'Story authors must see their reaction metrics');
 assert.match(app, /button\.disabled=ownStory \|\| !hasStory/, 'Story authors must not react to their own Stories');
 assert.match(html, /id=["']storyViewsStats["']/, 'Story owner view statistics are missing');
