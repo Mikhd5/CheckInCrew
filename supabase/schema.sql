@@ -204,7 +204,7 @@ create or replace function public.is_blocked_between(user_a uuid, user_b uuid)
 returns boolean
 language sql stable security definer
 set search_path = pg_catalog, public, pg_temp
-as $blocked$
+as '
   select auth.uid() is not null
     and auth.uid() in (user_a, user_b)
     and exists (
@@ -213,7 +213,7 @@ as $blocked$
       where (b.blocker_id = user_a and b.blocked_id = user_b)
          or (b.blocker_id = user_b and b.blocked_id = user_a)
     );
-$blocked$;
+';
 
 revoke all on function public.is_blocked_between(uuid, uuid) from public;
 grant execute on function public.is_blocked_between(uuid, uuid) to authenticated;
