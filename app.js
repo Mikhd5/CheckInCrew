@@ -479,6 +479,13 @@
   let authSubscription = null;
   let previewUserSnapshot = null;
   const storyObjectUrls = new Map();
+  let remoteStories = [];
+  let remoteStoryViews = [];
+  let remoteStoryReactions = [];
+  let remoteStoriesLoaded = false;
+  let storyLoadRequest = 0;
+  let storyRealtimeChannel = null;
+  let storyRefreshTimer = null;
   const STORY_DB_NAME = 'checkincrew-media-v1';
   const STORY_DB_STORE = 'photos';
   const STORY_DURATION_MS = 6500;
@@ -507,8 +514,15 @@
     return '<span class="avatar ' + (small?'avatar-small ':'') + 'tone-' + escapeHtml(person.tone || 'lilac') + '">' + escapeHtml(person.initials || initials(person.name)) + '</span>';
   }
   function getMember(id) {
-    if (id==='me') return { id:'me',name:state.user.name,handle:state.user.handle,initials:initials(state.user.name),tone:'peach',status:'You' };
+    if (id==='me' || (authUser && id===authUser.id)) return { id:id,name:state.user.name,handle:state.user.handle,initials:initials(state.user.name),tone:'peach',status:'You' };
     return crew.find(function (person) { return person.id===id; }) || { id:id,name:'Crew member',handle:'',initials:'CC',tone:'lilac',status:'' };
+  }
+  function isOwnStoryAuthor(authorId) {
+    return authorId==='me' || Boolean(authUser && authorId===authUser.id);
+  }
+  function storyPerson(story) {
+    if (isOwnStoryAuthor(story.authorId)) return {id:story.authorId,name:state.user.name,handle:state.user.handle,initials:initials(state.user.name)};
+    return story.author || {id:story.authorId,name:story.authorName || 'Crew member',handle:story.authorHandle || '',initials:initials(story.authorName || 'Crew member')};
   }
   function getChallenge(id) { return state.challenges.find(function (item) { return item.id===id; }); }
   function checkinsFor(id) { return state.checkins.filter(function (item) { return item.challengeId===id && item.demo!==true; }); }
@@ -724,6 +738,17 @@
   }
   async function storyPhotoUrl(story) {
     if (story.photo) return story.photo;
+    if (story.storage_path) {
+      const key='remote:'+story.id;
+      if (storyObjectUrls.has(key)) return storyObjectUrls.get(key);
+      if (!supabaseClient) return null;
+      const {data,error}=await supabaseClient.storage.from('crew-stories').download(story.storage_path);
+      if (error) throw error;
+      if (!data) return null;
+      const url=URL.createObjectURL(data);
+      storyObjectUrls.set(key,url);
+      return url;
+    }
     const key=story.photoKey || story.id;
     if (storyObjectUrls.has(key)) return storyObjectUrls.get(key);
     const blob=await readStoryPhoto(key);
@@ -731,6 +756,116 @@
     const url=URL.createObjectURL(blob);
     storyObjectUrls.set(key,url);
     return url;
+  }
+
+  async function loadRemoteStories(silent) {
+    if (!authUser || !supabaseClient) return;
+    const requestId=++storyLoadRequest;
+    try {
+      const {data:rows,error}=await supabaseClient.from('stories')
+        .select('id,author_id,challenge_id,storage_path,caption,created_at,expires_at')
+        .gt('expires_at',new Date().toISOString())
+        .order('created_at',{ascending:true})
+        .limit(100);
+      if (error) throw error;
+      const storyRows=rows||[];
+      const authorIds=Array.from(new Set(storyRows.map(function(row){return row.author_id;})));
+      const storyIds=storyRows.map(function(row){return row.id;});
+      let profiles=[];
+      let views=[];
+      let reactions=[];
+      if (authorIds.length) {
+        const profileResult=await supabaseClient.from('profiles')
+          .select('id,display_name,username,avatar_url')
+          .in('id',authorIds);
+        if (profileResult.error) throw profileResult.error;
+        profiles=profileResult.data||[];
+      }
+      if (storyIds.length) {
+        const results=await Promise.all([
+          supabaseClient.from('story_views').select('story_id,viewer_id,viewed_at').in('story_id',storyIds),
+          supabaseClient.from('story_reactions').select('story_id,user_id,reaction,created_at').in('story_id',storyIds)
+        ]);
+        if (results[0].error) throw results[0].error;
+        if (results[1].error) throw results[1].error;
+        views=results[0].data||[];
+        reactions=results[1].data||[];
+      }
+      if (requestId!==storyLoadRequest || !authUser) return;
+      const profileById=new Map(profiles.map(function(profile){return [profile.id,profile];}));
+      remoteStories=storyRows.map(function(row){
+        const profile=profileById.get(row.author_id)||{};
+        const authorName=profile.display_name||'Crew member';
+        return Object.assign({},row,{
+          remote:true,
+          createdAt:Date.parse(row.created_at),
+          expiresAt:Date.parse(row.expires_at),
+          authorName:authorName,
+          authorHandle:profile.username?'@'+profile.username:'',
+          author:{id:row.author_id,name:authorName,handle:profile.username?'@'+profile.username:'',initials:initials(authorName)}
+        });
+      });
+      remoteStoryViews=views;
+      remoteStoryReactions=reactions;
+      remoteStoriesLoaded=true;
+      const activeKeys=new Set(remoteStories.map(function(story){return 'remote:'+story.id;}));
+      storyObjectUrls.forEach(function(url,key){
+        if (String(key).startsWith('remote:') && !activeKeys.has(key)) {
+          URL.revokeObjectURL(url);
+          storyObjectUrls.delete(key);
+        }
+      });
+      renderStoryRail();
+      if ($('#storyViewDialog').open && storyPlaybackList[currentStoryIndex] && storyPlaybackList[currentStoryIndex].remote) {
+        const current=remoteStories.find(function(story){return story.id===storyPlaybackList[currentStoryIndex].id;});
+        if (current) storyPlaybackList[currentStoryIndex]=current;
+        else closeDialog($('#storyViewDialog'));
+      }
+    } catch (error) {
+      console.error('Could not load CheckInCrew Stories from Supabase.',error);
+      if (!silent) toast(state.settings.language==='uk'
+        ? 'Не вдалося завантажити Stories із сервера. Перевір налаштування Supabase.'
+        : 'Stories could not be loaded from the server. Check the Supabase setup.','warning');
+    }
+  }
+  function stopStoryRealtime() {
+    if (storyRefreshTimer) window.clearInterval(storyRefreshTimer);
+    storyRefreshTimer=null;
+    if (storyRealtimeChannel && supabaseClient) supabaseClient.removeChannel(storyRealtimeChannel);
+    storyRealtimeChannel=null;
+  }
+  function startStoryRealtime() {
+    if (!authUser || !supabaseClient) return;
+    stopStoryRealtime();
+    loadRemoteStories(true);
+    if (typeof supabaseClient.channel==='function') {
+      storyRealtimeChannel=supabaseClient.channel('checkincrew-stories-'+authUser.id)
+        .on('postgres_changes',{event:'*',schema:'public',table:'stories'},function(){loadRemoteStories(true);})
+        .on('postgres_changes',{event:'*',schema:'public',table:'story_views'},function(){loadRemoteStories(true);})
+        .on('postgres_changes',{event:'*',schema:'public',table:'story_reactions'},function(){loadRemoteStories(true);})
+        .subscribe();
+    }
+    storyRefreshTimer=window.setInterval(function(){loadRemoteStories(true);},30000);
+  }
+  function clearRemoteStoryState() {
+    stopStoryRealtime();
+    storyLoadRequest++;
+    storyObjectUrls.forEach(function(url,key){
+      if (String(key).startsWith('remote:')) {
+        URL.revokeObjectURL(url);
+        storyObjectUrls.delete(key);
+      }
+    });
+    remoteStories=[];
+    remoteStoryViews=[];
+    remoteStoryReactions=[];
+    remoteStoriesLoaded=false;
+    if (storyPlaybackList.some(function(story){return story.remote;})) {
+      closeDialog($('#storyViewDialog'));
+      storyPlaybackList=[];
+      currentStoryIndex=0;
+    }
+    renderStoryRail();
   }
   async function migrateLegacyStoryPhotos() {
     let changed=false;
@@ -751,6 +886,10 @@
   }
   function activeStories() {
     const cutoff=Date.now()-24*60*60*1000;
+    if (authUser) {
+      return remoteStories.filter(function (story) { return Number(story.expiresAt)>Date.now(); })
+        .slice().sort(function (a,b) { return Number(a.createdAt)-Number(b.createdAt); });
+    }
     const active=state.stories.filter(function (story) {
       return Number(story.createdAt)>cutoff && (story.authorId==='me' || !state.blockedUsers.includes(story.authorId));
     });
@@ -774,19 +913,22 @@
     return Array.from(byAuthor.entries()).map(function (entry) {
       return {authorId:entry[0],items:entry[1].sort(function (a,b) { return Number(a.createdAt)-Number(b.createdAt); })};
     }).sort(function (a,b) {
-      if (a.authorId==='me') return -1;
-      if (b.authorId==='me') return 1;
+      if (isOwnStoryAuthor(a.authorId)) return -1;
+      if (isOwnStoryAuthor(b.authorId)) return 1;
       return Number(b.items[b.items.length-1].createdAt)-Number(a.items[a.items.length-1].createdAt);
     });
   }
   function groupHasUnseen(group) {
-    if (group.authorId==='me') return false;
-    const seen=new Set(state.storyViews.map(function (view) { return view.storyId; }));
+    if (isOwnStoryAuthor(group.authorId)) return false;
+    const seen=new Set(authUser
+      ? remoteStoryViews.filter(function (view) { return view.viewer_id===authUser.id; }).map(function (view) { return view.story_id; })
+      : state.storyViews.map(function (view) { return view.storyId; }));
     return group.items.some(function (story) { return !seen.has(story.id); });
   }
   function makeStoryBubble(group) {
-    const person=group.authorId==='me'?{name:state.user.name}:getMember(group.authorId);
-    const own=group.authorId==='me';
+    const latest=group.items[group.items.length-1];
+    const person=storyPerson(latest);
+    const own=isOwnStoryAuthor(group.authorId);
     const wrapper=document.createElement('div');
     wrapper.className='story-group';
     const button=document.createElement('button');
@@ -840,7 +982,7 @@
     if (!rail) return;
     const groups=groupedStories(activeStories());
     rail.replaceChildren();
-    const own=groups.find(function (group) { return group.authorId==='me'; });
+    const own=groups.find(function (group) { return isOwnStoryAuthor(group.authorId); });
     if (own) rail.appendChild(makeStoryBubble(own));
     else {
       const add=document.createElement('button');
@@ -850,14 +992,21 @@
       add.innerHTML='<span class="story-avatar">'+iconUse('i-plus')+'</span><span>'+escapeHtml(t('addStory'))+'</span>';
       rail.appendChild(add);
     }
-    groups.filter(function (group) { return group.authorId!=='me'; }).forEach(function (group) {
+    groups.filter(function (group) { return !isOwnStoryAuthor(group.authorId); }).forEach(function (group) {
       rail.appendChild(makeStoryBubble(group));
     });
     const select=$('#storyChallengeInput');
     if (select) {
-      const value=select.value;
-      select.innerHTML='<option value="">'+(state.settings.language==='uk'?'Просто момент':'Just a moment')+'</option>'+state.challenges.filter(function (ch) { return ch.isJoined&&!ch.ended; }).map(function (ch) { return '<option value="'+escapeHtml(ch.id)+'">'+escapeHtml(challengeText(ch,'title'))+'</option>'; }).join('');
-      select.value=value;
+      const field=select.closest('label');
+      if (authUser) {
+        if (field) field.hidden=true;
+        select.value='';
+      } else {
+        if (field) field.hidden=false;
+        const value=select.value;
+        select.innerHTML='<option value="">'+(state.settings.language==='uk'?'Просто момент':'Just a moment')+'</option>'+state.challenges.filter(function (ch) { return ch.isJoined&&!ch.ended; }).map(function (ch) { return '<option value="'+escapeHtml(ch.id)+'">'+escapeHtml(challengeText(ch,'title'))+'</option>'; }).join('');
+        select.value=value;
+      }
     }
   }
   function openStoryCreator(challengeId) {
@@ -869,12 +1018,27 @@
     $('#storyPhotoPreview').removeAttribute('src');
     $('#storyUploadLabel').textContent=t('choosePhoto');
     $('#publishStoryButton').disabled=true;
+    const expiryHint=$('#storyExpiryHint');
+    if (expiryHint) expiryHint.textContent=authUser
+      ? (state.settings.language==='uk'?'Історія буде видима всім користувачам спільноти CheckInCrew протягом 24 годин.':'Your story will be visible to signed-in CheckInCrew community members for 24 hours.')
+      : t('storyExpiryHint');
     if (storyDraftPreviewUrl) { URL.revokeObjectURL(storyDraftPreviewUrl); storyDraftPreviewUrl=null; }
     renderStoryRail();
     if(challengeId)$('#storyChallengeInput').value=challengeId;
     openDialog('storyCreateDialog');
   }
-  function markStorySeen(storyId) {
+  async function markStorySeen(storyId) {
+    if (authUser && supabaseClient) {
+      if (remoteStoryViews.some(function (view) { return view.story_id===storyId && view.viewer_id===authUser.id; })) return;
+      remoteStoryViews.push({story_id:storyId,viewer_id:authUser.id,viewed_at:new Date().toISOString()});
+      renderStoryReactions(storyPlaybackList[currentStoryIndex]);
+      const {error}=await supabaseClient.from('story_views').insert({story_id:storyId,viewer_id:authUser.id});
+      if (error && error.code!=='23505') {
+        console.warn('Could not save Story view.',error);
+        remoteStoryViews=remoteStoryViews.filter(function(view){return !(view.story_id===storyId && view.viewer_id===authUser.id);});
+      }
+      return;
+    }
     if (!state.storyViews.some(function (view) { return view.storyId===storyId; })) {
       state.storyViews.push({storyId:storyId,viewerId:'me',viewedAt:Date.now()});
       state.storyViews=state.storyViews.slice(-500);
@@ -889,12 +1053,14 @@
     const bar=$('#storyReactionBar');
     if (!bar) return;
     const hasStory=Boolean(story);
-    const ownStory=hasStory && story.authorId==='me';
+    const ownStory=hasStory && isOwnStoryAuthor(story.authorId);
+    const reactions=hasStory&&story.remote?remoteStoryReactions:state.storyReactions;
+    const currentUser=hasStory&&story.remote&&authUser?authUser.id:'me';
     bar.hidden=!hasStory;
     Array.from(bar.querySelectorAll('.story-reaction-button')).forEach(function(button){
       const key=button.dataset.reaction;
-      const selected=!ownStory && state.storyReactions.some(function(item){return item.storyId===story.id && item.userId==='me' && item.reaction===key;});
-      const count=hasStory?state.storyReactions.filter(function(item){return item.storyId===story.id && item.reaction===key;}).length:0;
+      const selected=!ownStory && reactions.some(function(item){return (item.story_id||item.storyId)===story.id && (item.user_id||item.userId)===currentUser && item.reaction===key;});
+      const count=hasStory?reactions.filter(function(item){return (item.story_id||item.storyId)===story.id && item.reaction===key;}).length:0;
       button.disabled=ownStory || !hasStory;
       button.classList.toggle('is-selected',selected);
       button.setAttribute('aria-pressed',String(selected));
@@ -906,12 +1072,27 @@
     const viewCount=$('#storyViewsCount');
     if(viewStats && viewCount){
       viewStats.hidden=!ownStory;
-      viewCount.textContent=ownStory?String(state.storyViews.filter(function(view){return view.storyId===story.id && view.viewerId && view.viewerId!=='me';}).length):'0';
+      viewCount.textContent=ownStory?String((story.remote?remoteStoryViews.filter(function(view){return view.story_id===story.id && view.viewer_id!==authUser.id;}).length:state.storyViews.filter(function(view){return view.storyId===story.id && view.viewerId && view.viewerId!=='me';}).length)):'0';
     }
   }
-  function toggleStoryReaction(reaction) {
+  async function toggleStoryReaction(reaction) {
     const story=storyPlaybackList[currentStoryIndex];
-    if(!story || story.authorId==='me' || !['heart','fire','muscle','clap'].includes(reaction))return;
+    if(!story || isOwnStoryAuthor(story.authorId) || !['heart','fire','muscle','clap'].includes(reaction))return;
+    if (story.remote && authUser && supabaseClient) {
+      const existing=remoteStoryReactions.find(function(item){return item.story_id===story.id && item.user_id===authUser.id;});
+      if (existing && existing.reaction===reaction) {
+        const {error}=await supabaseClient.from('story_reactions').delete().eq('story_id',story.id).eq('user_id',authUser.id);
+        if (error) { console.error('Could not remove Story reaction.',error); return toast(error.message,'warning'); }
+        remoteStoryReactions=remoteStoryReactions.filter(function(item){return !(item.story_id===story.id && item.user_id===authUser.id);});
+      } else {
+        const {data,error}=await supabaseClient.from('story_reactions').upsert({story_id:story.id,user_id:authUser.id,reaction:reaction},{onConflict:'story_id,user_id'}).select('story_id,user_id,reaction').single();
+        if (error) { console.error('Could not save Story reaction.',error); return toast(error.message,'warning'); }
+        remoteStoryReactions=remoteStoryReactions.filter(function(item){return !(item.story_id===story.id && item.user_id===authUser.id);});
+        if (data) remoteStoryReactions.push(data);
+      }
+      renderStoryReactions(story);
+      return;
+    }
     const index=state.storyReactions.findIndex(function(item){return item.storyId===story.id && item.userId==='me';});
     if(index>=0 && state.storyReactions[index].reaction===reaction)state.storyReactions.splice(index,1);
     else if(index>=0)state.storyReactions[index].reaction=reaction;
@@ -929,17 +1110,19 @@
       return;
     }
     const story=storyPlaybackList[currentStoryIndex];
-    const person=story.authorId==='me'?{name:state.user.name}:getMember(story.authorId);
+    const person=storyPerson(story);
     const image=$('#storyViewImage');
+    image.hidden=false;
+    image.onerror=function(){image.hidden=true;toast(t('storyNoPhoto'),'warning');};
     image.removeAttribute('src');
     $('#storyViewAuthor').textContent=person.name+' · '+storyAgeLabel(story.createdAt);
     $('#storyViewCaption').textContent=state.settings.language==='uk' && story.captionUk?story.captionUk:(story.caption||'');
-    $('#storyDemoBadge').hidden=!story.demo;
+    $('#storyDemoBadge').hidden=Boolean(story.remote)||!story.demo;
     image.alt=(state.settings.language==='uk' && story.captionUk?story.captionUk:(story.caption||'')) || (state.settings.language==='uk'?'Фото історії від ':'Story photo by ')+person.name;
-    const challenge=story.challengeId&&getChallenge(story.challengeId);
+    const challenge=!story.remote&&story.challengeId&&getChallenge(story.challengeId);
     $('#storyViewChallenge').textContent=challenge?challengeText(challenge,'title'):'';
-    const own=story.authorId==='me';
-    $('#storyCheerButton').hidden=own;
+    const own=isOwnStoryAuthor(story.authorId);
+    $('#storyCheerButton').hidden=own||Boolean(story.remote);
     $('#storyCheerButton').disabled=!own&&hasCheeredToday(story.authorId);
     $('#storyCheerLabel').textContent=!own&&hasCheeredToday(story.authorId)?t('cheerSentShort'):t('kudos');
     $('#storyDeleteButton').hidden=!own;
@@ -953,11 +1136,12 @@
       fill.style.animationDuration=STORY_DURATION_MS+'ms';
       if (state.settings.reduceMotion || (window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)) fill.style.width='100%';
     }
-    if (story.authorId!=='me') markStorySeen(story.id);
+    if (!own) markStorySeen(story.id);
     renderStoryRail();
     storyPhotoUrl(story).then(function (url) {
       if (url && storyPlaybackList[currentStoryIndex]===story) image.src=url;
-    }).catch(function () { toast(t('storyNoPhoto'),'warning'); });
+      else if (!url) image.hidden=true;
+    }).catch(function () { image.hidden=true; toast(t('storyNoPhoto'),'warning'); });
     storyPlaybackTimer=window.setTimeout(function () { nextStory(); },STORY_DURATION_MS);
   }
   function storyAgeLabel(createdAt) {
@@ -1019,7 +1203,20 @@
       canvas.toBlob(function (blob) { if (blob) resolve(blob); else reject(new Error('Could not compress photo')); },'image/jpeg',.82);
     });
   }
-  function deleteStory(id) {
+  async function deleteStory(id) {
+    const remoteStory=remoteStories.find(function(item){return item.id===id;});
+    if (remoteStory && authUser && supabaseClient) {
+      const {data,error}=await supabaseClient.functions.invoke('delete-story',{body:{storyId:id}});
+      if (error || (data && data.error)) {
+        console.error('Could not delete remote Story.',error||data);
+        return toast((data&&data.error)||(error&&error.message)||t('authGenericError'),'warning');
+      }
+      closeDialog($('#quickDialog'));
+      closeDialog($('#storyViewDialog'));
+      await loadRemoteStories();
+      toast(t('storyDeleted'));
+      return;
+    }
     const story=state.stories.find(function (item) { return item.id===id; });
     if (!story || story.authorId!=='me') return;
     state.stories=state.stories.filter(function (item) { return item.id!==id; });
@@ -1038,7 +1235,7 @@
   }
   function sendStoryCheer() {
     const story=storyPlaybackList[currentStoryIndex];
-    if (!story || story.authorId==='me') return;
+    if (!story || isOwnStoryAuthor(story.authorId) || story.remote) return;
     sendKudos(story.authorId);
   }
   function renderToday() {
@@ -1737,9 +1934,10 @@
         }
         if(authUser && ['INITIAL_SESSION','SIGNED_IN','USER_UPDATED'].includes(event)){
           const user=authUser;
-          window.setTimeout(function(){loadProfileFromSupabase(user);},0);
+          window.setTimeout(function(){loadProfileFromSupabase(user);startStoryRealtime();},0);
         }else if(event==='SIGNED_OUT'){
           authProfileRequest++;
+          clearRemoteStoryState();
         }
       });
       authSubscription=listener&&listener.data?listener.data.subscription:null;
@@ -1996,11 +2194,27 @@
       button.classList.add('is-loading');
       try {
         const blob=await compressStoryImage(file);
-        const id='story-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
-        await saveStoryPhoto(id,blob);
-        state.stories.push({id:id,authorId:'me',photoKey:id,caption:$('#storyCaptionInput').value.trim(),challengeId:$('#storyChallengeInput').value||null,createdAt:Date.now()});
-        state.stories=state.stories.slice(-100);
-        persist();
+        if (authUser && supabaseClient) {
+          if (blob.size>5*1024*1024) throw new Error('Compressed photo exceeds the 5 MB Story upload limit');
+          const id=crypto.randomUUID();
+          const storagePath=authUser.id+'/'+id+'.jpg';
+          const {error:uploadError}=await supabaseClient.storage.from('crew-stories').upload(storagePath,blob,{contentType:'image/jpeg',cacheControl:'300',upsert:false});
+          if (uploadError) throw uploadError;
+          const {error:insertError}=await supabaseClient.from('stories').insert({
+            id:id,author_id:authUser.id,challenge_id:null,storage_path:storagePath,caption:$('#storyCaptionInput').value.trim()
+          });
+          if (insertError) {
+            await supabaseClient.storage.from('crew-stories').remove([storagePath]);
+            throw insertError;
+          }
+          await loadRemoteStories();
+        } else {
+          const id='story-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
+          await saveStoryPhoto(id,blob);
+          state.stories.push({id:id,authorId:'me',photoKey:id,caption:$('#storyCaptionInput').value.trim(),challengeId:$('#storyChallengeInput').value||null,createdAt:Date.now()});
+          state.stories=state.stories.slice(-100);
+          persist();
+        }
         if (storyDraftPreviewUrl) { URL.revokeObjectURL(storyDraftPreviewUrl); storyDraftPreviewUrl=null; }
         selectedStoryFile=null;
         closeDialog($('#storyCreateDialog'));
@@ -2010,7 +2224,8 @@
       } catch (error) {
         console.error('Story publishing failed.',error);
         button.disabled=false;
-        toast(error.message&&error.message.includes('size')?t('storyFileTooLarge'):error.message&&error.message.includes('decode')?t('storyImageOnly'):t('storyStorageError'),'warning');
+        const detail=error&&error.message?error.message:'';
+        toast(detail.toLowerCase().includes('size')?t('storyFileTooLarge'):detail.toLowerCase().includes('decode')?t('storyImageOnly'):detail.includes('active crew')?'Спочатку перевір приєднання до спільноти CheckInCrew.':detail||t('storyStorageError'),'warning');
       } finally {
         button.classList.remove('is-loading');
       }
