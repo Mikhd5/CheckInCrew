@@ -139,6 +139,7 @@ assert.match(css, /\.explore-badge/, 'Explore featured labels need styling');
 assert.match(html, /id=["']accountButton["']/, 'Account menu trigger is missing');
 assert.match(html, /id=["']authDialog["']/, 'Sign-in dialog is missing');
 assert.match(html, /id=["']authForm["']/, 'Sign-in form is missing');
+assert.match(html, /id=["']authEmailField["']/, 'Email field must be hideable in password recovery mode');
 assert.match(html, /supabase-js@2\.120\.0/, 'Pinned Supabase browser SDK is missing');
 assert.match(html, /supabase-config\.js/, 'Browser Supabase config file is not loaded');
 assert.match(app, /function initSupabaseAuth\(\)/, 'Supabase Auth client is not initialized');
@@ -192,7 +193,7 @@ assert.match(schema, /function public\.is_blocked_between\(user_a uuid, user_b u
 assert.match(schema, /auth\.uid\(\) in \(user_a, user_b\)/, 'Block helper must only inspect pairs involving the current user');
 assert.match(schema, /function public\.handle_new_auth_user\(\)[\s\S]*?security definer/, 'New Auth accounts must receive a server-provisioned profile');
 assert.match(schema, /create trigger on_auth_user_created[\s\S]*?after insert on auth\.users/, 'Auth profile provisioning trigger is missing');
-assert.match(schema, /'member_' \|\| right\(replace\(new\.id::text,'-',''\),8\)/, 'Profile usernames must be collision-resistant by default');
+assert.match(schema, /'member_' \|\| right\(replace\(new\.id::text,'-',''\),16\)/, 'Profile usernames must be collision-resistant by default');
 assert.match(schema, /function public\.is_active_member\(challenge_id_input uuid\)/, 'Membership helper must only accept a challenge ID');
 assert.doesNotMatch(schema, /function public\.is_active_member\([^)]*,/, 'Membership helper must not accept an arbitrary user ID');
 assert.match(schema, /cm\.user_id = auth\.uid\(\)/, 'Membership helper must bind access to auth.uid()');
