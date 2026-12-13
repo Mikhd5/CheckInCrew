@@ -14,7 +14,7 @@ The repository now contains a modular browser preview:
 - `wrangler.jsonc` — Cloudflare Workers Static Assets configuration.
 - `privacy.html` and `terms.html` — notices describing the current browser preview.
 
-The browser preview saves demo information in localStorage. Sample check-ins are excluded from personal progress, streaks and weekly goals. The Today screen includes a weekly mission based on distinct real active days, with a personal 3–7 day goal. Explore includes ten curated challenges with Ukrainian and English content. Two clearly labelled sample Crew Stories are included to preview the feed. Stories, their photos, view markers, reactions, Crew Cheers and check-in celebrations are local preview interactions and do not sync across devices. Story metadata is stored in localStorage and resized photo blobs in IndexedDB; neither is uploaded to a CheckInCrew server. It does **not** yet have real user accounts, shared backend state, real invitations, cross-device sync, server-side leaderboards, or push notifications. Sample crew members and scores are illustrative.
+The browser preview saves demo information in localStorage. Sample check-ins are excluded from personal progress, streaks and weekly goals. The Today screen includes a weekly mission based on distinct real active days, with a personal 3–7 day goal. Explore includes ten curated challenges with Ukrainian and English content. Two clearly labelled sample Crew Stories are included to preview the feed. Stories, their photos, view markers, reactions, Crew Cheers and check-in celebrations are local preview interactions and do not sync across devices. Story metadata is stored in localStorage and resized photo blobs in IndexedDB; neither is uploaded to a CheckInCrew server. The account menu now includes email/password sign-in, sign-up, password recovery and sign-out. Supabase Auth and profile provisioning are wired into the browser app, but only become active when `supabase-config.js` contains the project's URL and Publishable key and the SQL schema has been applied. Once Auth is connected, only account identity and the `profiles` record are synced; challenges, check-ins, Stories, Crew Cheers and other activity still remain local until their data adapters are connected. Sample crew members and scores are illustrative.
 
 ## Product documentation
 
@@ -54,6 +54,6 @@ CheckInCrew — **Show up. Level up. Together.**
 
 ## Supabase production setup
 
-The schema and Edge Functions for Stories and Crew privacy are prepared in this repository, but are **not deployed** and are not used by the browser preview.
+The schema, Auth profile-provisioning trigger and Edge Functions for Stories and Crew privacy are prepared in this repository. The browser now includes a Supabase Auth client and account menu, but live sign-in remains disabled until `supabase-config.js` is filled with the project's URL and Publishable key and the schema is applied.
 
 See [Supabase setup and Stories operations](supabase/README.md) for private bucket provisioning, schema installation, function deployment, secure secrets, and the hourly expiry-cleanup schedule.
