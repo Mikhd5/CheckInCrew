@@ -159,7 +159,7 @@
     'storyLimit':'Можна публікувати до 10 історій за 24 години.','storyStorageError':'Не вдалося зберегти фото на цьому пристрої. Спробуй ще раз.',
     'storyFileTooLarge':'Фото завелике. Максимальний розмір — 15 МБ.','storyImageOnly':'Обери фото у форматі JPG, PNG або WebP.',
     'storyDeleteConfirm':'Цю історію буде видалено назавжди. Продовжити?','deleteStory':'Видалити історію','storyDeleted':'Історію видалено.',
-    'storyOf':'ІСТОРІЯ','storyNoPhoto':'Фото недоступне. Можливо, його вже видалено.','storyMoment':'ПОДІЛИСЯ МОМЕНТОМ','createStory':'Створи історію','storyCreateCopy':'Збережи маленьку перемогу з одного зі своїх челенджів.','choosePhoto':'Обрати фото','storyPhotoHint':'Фото сьогоднішнього моменту · JPG, PNG або WEBP','storyCaption':'Додай підпис','linkChallenge':'Пов’язати з челенджем','storyExpiryHint':'Історія зникне через 24 години. У демо вона зберігається на цьому пристрої.','publishStory':'Опублікувати історію','storyShared':'Історію опубліковано!','storyPhotoRequired':'Спочатку обери фото.','storyExpired':'Історії зникають через 24 години.','storyJustNow':'Щойно',
+    'storyOf':'ІСТОРІЯ','storyNoPhoto':'Фото недоступне. Можливо, його вже видалено.','reactionHeart':'Вподобати історію','reactionFire':'Вогонь','reactionMuscle':'Сила','reactionClap':'Оплески','shareYourMoment':'Поділися цим моментом','storyMoment':'ПОДІЛИСЯ МОМЕНТОМ','createStory':'Створи історію','storyCreateCopy':'Збережи маленьку перемогу з одного зі своїх челенджів.','choosePhoto':'Обрати фото','storyPhotoHint':'Фото сьогоднішнього моменту · JPG, PNG або WEBP','storyCaption':'Додай підпис','linkChallenge':'Пов’язати з челенджем','storyExpiryHint':'Історія зникне через 24 години. У демо вона зберігається на цьому пристрої.','publishStory':'Опублікувати історію','storyShared':'Історію опубліковано!','storyPhotoRequired':'Спочатку обери фото.','storyExpired':'Історії зникають через 24 години.','storyJustNow':'Щойно',
     'cheersTitle':'Стіна підтримки','cheersEyebrow':'МАЛЕНЬКІ ЖЕСТИ, ВЕЛИКА ПІДТРИМКА',
     'cheersEmpty':'Тут скоро з’явиться підтримка','cheersEmptyCopy':'Надішли перше підбадьорення комусь зі своєї команди.',
     'youCheered':'Ти підтримав','cheerSentToday':'Підтримку вже надіслано сьогодні','cheerSentShort':'Надіслано',
@@ -292,7 +292,7 @@
     storyLimit:'You can post up to 10 stories in 24 hours.', storyStorageError:'Could not save this photo on your device. Please try again.',
     storyFileTooLarge:'This photo is too large. Maximum size is 15 MB.', storyImageOnly:'Choose a JPG, PNG or WebP photo.',
     storyDeleteConfirm:'This story will be permanently deleted. Continue?', deleteStory:'Delete story', storyDeleted:'Story deleted.',
-    storyOf:'STORY', storyNoPhoto:'This photo is unavailable. It may have been deleted.', storyMoment:'SHARE A MOMENT', createStory:'Create a story', storyCreateCopy:'Capture a little win from one of your challenges.', choosePhoto:'Choose a photo', storyPhotoHint:'A photo from your day · JPG, PNG or WEBP', storyCaption:'Add a caption', linkChallenge:'Link a challenge', storyExpiryHint:'Your story disappears after 24 hours. In this preview it is saved on this device.', publishStory:'Share story', storyShared:'Story published!', storyPhotoRequired:'Choose a photo first.', storyExpired:'Stories disappear after 24 hours.', storyJustNow:'Just now',
+    storyOf:'STORY', storyNoPhoto:'This photo is unavailable. It may have been deleted.', reactionHeart:'Like this story', reactionFire:'Fire', reactionMuscle:'Strong', reactionClap:'Applause', shareYourMoment:'Share this moment', storyMoment:'SHARE A MOMENT', createStory:'Create a story', storyCreateCopy:'Capture a little win from one of your challenges.', choosePhoto:'Choose a photo', storyPhotoHint:'A photo from your day · JPG, PNG or WEBP', storyCaption:'Add a caption', linkChallenge:'Link a challenge', storyExpiryHint:'Your story disappears after 24 hours. In this preview it is saved on this device.', publishStory:'Share story', storyShared:'Story published!', storyPhotoRequired:'Choose a photo first.', storyExpired:'Stories disappear after 24 hours.', storyJustNow:'Just now',
     cheersTitle:'Crew cheers', cheersEyebrow:'SMALL GESTURES, BIG SUPPORT',
     cheersEmpty:'Your wall is ready for its first cheer', cheersEmptyCopy:'Send someone in your crew a little encouragement to get things started.',
     youCheered:'You cheered', cheerSentToday:'You already sent encouragement today', cheerSentShort:'Sent',
@@ -345,7 +345,8 @@
       version:2,
       user:{ id:'me', name:oldName, handle:oldHandle, bio:'Keeping small promises, one day at a time.', timezone:Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' },
       settings:{ language:oldLanguage==='uk'?'uk':'en', theme:validTheme, reduceMotion:readLegacy('checkincrew-reduce-motion','false')==='true', visibility:'private', weeklyGoal:4, preferences:{dailyNudge:false,crewUpdates:true}, onboardingSeen:false },
-      challenges, checkins, reports:[], kudos:[], blockedUsers:[], activities:[]
+      challenges, checkins, reports:[], kudos:[], blockedUsers:[], activities:[],
+      stories:[], storyViews:[], storyReactions:[], cheerHistory:[]
     };
   }
   function loadState() {
@@ -373,6 +374,7 @@
           parsed.blockedUsers=Array.isArray(parsed.blockedUsers)?parsed.blockedUsers:[];
           parsed.stories=Array.isArray(parsed.stories)?parsed.stories:[];
           parsed.storyViews=Array.isArray(parsed.storyViews)?parsed.storyViews:[];
+          parsed.storyReactions=Array.isArray(parsed.storyReactions)?parsed.storyReactions:[];
           parsed.kudos=Array.isArray(parsed.kudos)?parsed.kudos:[];
           parsed.reports=Array.isArray(parsed.reports)?parsed.reports:[];
           parsed.activities=Array.isArray(parsed.activities)?parsed.activities:[];
@@ -386,6 +388,7 @@
   let state = loadState();
   state.stories=Array.isArray(state.stories)?state.stories:[];
   state.storyViews=Array.isArray(state.storyViews)?state.storyViews:[];
+  state.storyReactions=Array.isArray(state.storyReactions)?state.storyReactions:[];
   state.cheerHistory=Array.isArray(state.cheerHistory)?state.cheerHistory:[];
   function persist() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
@@ -689,6 +692,7 @@
       state.stories=active;
       const activeIds=new Set(active.map(function (story) { return story.id; }));
       state.storyViews=state.storyViews.filter(function (view) { return activeIds.has(view.storyId); });
+      state.storyReactions=state.storyReactions.filter(function (reaction) { return activeIds.has(reaction.storyId); });
       removed.forEach(function (story) { deleteStoryPhoto(story.photoKey || story.id); });
       persist();
     }
@@ -779,7 +783,7 @@
       select.value=value;
     }
   }
-  function openStoryCreator() {
+  function openStoryCreator(challengeId) {
     const todayPosts=state.stories.filter(function (story) { return story.authorId==='me' && Number(story.createdAt)>Date.now()-24*60*60*1000; }).length;
     if (todayPosts>=STORY_MAX_DAILY_POSTS) return toast(t('storyLimit'),'warning');
     $('#storyForm').reset();
@@ -790,6 +794,7 @@
     $('#publishStoryButton').disabled=true;
     if (storyDraftPreviewUrl) { URL.revokeObjectURL(storyDraftPreviewUrl); storyDraftPreviewUrl=null; }
     renderStoryRail();
+    if(challengeId)$('#storyChallengeInput').value=challengeId;
     openDialog('storyCreateDialog');
   }
   function markStorySeen(storyId) {
@@ -802,6 +807,35 @@
   function stopStoryPlayback() {
     if (storyPlaybackTimer) window.clearTimeout(storyPlaybackTimer);
     storyPlaybackTimer=null;
+  }
+  function renderStoryReactions(story) {
+    const bar=$('#storyReactionBar');
+    if (!bar) return;
+    const canReact=Boolean(story && story.authorId!=='me');
+    bar.hidden=!canReact;
+    if (!canReact) return;
+    const labels={heart:'reactionHeart',fire:'reactionFire',muscle:'reactionMuscle',clap:'reactionClap'};
+    $('.story-reaction-button',bar).forEach(function(button){
+      const key=button.dataset.reaction;
+      const selected=state.storyReactions.some(function(item){return item.storyId===story.id && item.userId==='me' && item.reaction===key;});
+      const count=state.storyReactions.filter(function(item){return item.storyId===story.id && item.reaction===key;}).length;
+      button.classList.toggle('is-selected',selected);
+      button.setAttribute('aria-pressed',String(selected));
+      button.setAttribute('aria-label',t(labels[key] || 'reactionHeart'));
+      const countNode=$('[data-reaction-count]',button);
+      if(countNode)countNode.textContent=count?String(count):'';
+    });
+  }
+  function toggleStoryReaction(reaction) {
+    const story=storyPlaybackList[currentStoryIndex];
+    if(!story || story.authorId==='me' || !['heart','fire','muscle','clap'].includes(reaction))return;
+    const index=state.storyReactions.findIndex(function(item){return item.storyId===story.id && item.userId==='me';});
+    if(index>=0 && state.storyReactions[index].reaction===reaction)state.storyReactions.splice(index,1);
+    else if(index>=0)state.storyReactions[index].reaction=reaction;
+    else state.storyReactions.push({storyId:story.id,userId:'me',reaction:reaction,createdAt:Date.now()});
+    state.storyReactions=state.storyReactions.slice(-1000);
+    persist();
+    renderStoryReactions(story);
   }
   async function renderCurrentStory() {
     stopStoryPlayback();
@@ -826,6 +860,7 @@
     $('#storyCheerLabel').textContent=!own&&hasCheeredToday(story.authorId)?t('cheerSentShort'):t('kudos');
     $('#storyDeleteButton').hidden=!own;
     $('#storyDeleteButton').dataset.id=story.id;
+    renderStoryReactions(story);
     $('#storyProgress').innerHTML=storyPlaybackList.map(function (item,index) {
       return '<span class="story-progress-segment '+(index<currentStoryIndex?'is-complete':index===currentStoryIndex?'is-current':'')+'"><i></i></span>';
     }).join('');
@@ -905,6 +940,7 @@
     if (!story || story.authorId!=='me') return;
     state.stories=state.stories.filter(function (item) { return item.id!==id; });
     state.storyViews=state.storyViews.filter(function (view) { return view.storyId!==id; });
+    state.storyReactions=state.storyReactions.filter(function (reaction) { return reaction.storyId!==id; });
     persist();
     deleteStoryPhoto(story.photoKey||story.id);
     closeDialog($('#quickDialog'));
@@ -1202,7 +1238,7 @@
     const sub=streak>=3
       ? (state.settings.language==='uk'?'Твоя регулярність — це результат маленьких рішень. Продовжуй у власному темпі.':'Your consistency is made of small decisions. Keep moving at your own pace.')
       : t('checkinCelebrationCopy');
-    $('#quickDialogContent').innerHTML='<div class="checkin-celebration"><span class="eyebrow">'+t('dailyPromise')+'</span><div class="celebration-orbit"><span class="celebration-check">'+iconUse('i-check')+'</span><i></i><i></i><i></i></div><h2 id="quickDialogTitle">'+title+'</h2><p class="dialog-lead">'+escapeHtml(sub)+'</p><div class="celebration-metrics"><div><strong>'+streak+'</strong><small>'+t('streakLabel')+'</small></div><div><strong>'+progress+'%</strong><small>'+t('challengeProgressLabel')+'</small></div><div><strong>'+Math.max(0,nextMilestone-streak)+'</strong><small>'+t('nextMilestoneLabel')+'</small></div></div><div class="celebration-progress"><span style="width:'+progress+'%"></span></div><p class="celebration-challenge">'+escapeHtml(challengeText(challenge,'title'))+'</p></div><div class="dialog-actions"><button class="button button-secondary" type="button" data-action="close-quick">'+t('continueLabel')+'</button><button class="button button-primary" type="button" data-action="celebrate-crew">'+t('seeCrewLabel')+'</button></div>';
+    $('#quickDialogContent').innerHTML='<div class="checkin-celebration"><span class="eyebrow">'+t('dailyPromise')+'</span><div class="celebration-orbit"><span class="celebration-check">'+iconUse('i-check')+'</span><i></i><i></i><i></i></div><h2 id="quickDialogTitle">'+title+'</h2><p class="dialog-lead">'+escapeHtml(sub)+'</p><div class="celebration-metrics"><div><strong>'+streak+'</strong><small>'+t('streakLabel')+'</small></div><div><strong>'+progress+'%</strong><small>'+t('challengeProgressLabel')+'</small></div><div><strong>'+Math.max(0,nextMilestone-streak)+'</strong><small>'+t('nextMilestoneLabel')+'</small></div></div><div class="celebration-progress"><span style="width:'+progress+'%"></span></div><p class="celebration-challenge">'+escapeHtml(challengeText(challenge,'title'))+'</p></div><div class="celebration-share-action"><button class="button button-secondary button-full" type="button" data-action="share-checkin-story" data-id="'+escapeHtml(challenge.id)+'"><svg><use href="#i-image"/></svg><span>'+t('shareYourMoment')+'</span></button></div><div class="dialog-actions"><button class="button button-secondary" type="button" data-action="close-quick">'+t('continueLabel')+'</button><button class="button button-primary" type="button" data-action="celebrate-crew">'+t('seeCrewLabel')+'</button></div>';
     openDialog('quickDialog');
   }
   function saveCheckin(event) {
@@ -1347,7 +1383,9 @@
     state.kudos=state.kudos.filter(function (userId) { return userId!==id; });
     const removedStories=state.stories.filter(function (story) { return story.authorId===id; });
     state.stories=state.stories.filter(function (story) { return story.authorId!==id; });
-    state.storyViews=state.storyViews.filter(function (view) { return state.stories.some(function (story) { return story.id===view.storyId; }); });
+    const retainedStoryIds=new Set(state.stories.map(function (story) { return story.id; }));
+    state.storyViews=state.storyViews.filter(function (view) { return retainedStoryIds.has(view.storyId); });
+    state.storyReactions=state.storyReactions.filter(function (reaction) { return retainedStoryIds.has(reaction.storyId) && reaction.userId!==id; });
     state.activities=state.activities.filter(function (item) {
       return item.toUserId!==id && item.fromUserId!==id && item.userId!==id && item.authorId!==id;
     });
@@ -1358,7 +1396,7 @@
   }
   function resetDemo() {
     const language=state.settings.language,theme=state.settings.theme,reduce=state.settings.reduceMotion;
-    state=seedState(); state.stories=[]; state.storyViews=[]; state.cheerHistory=[]; clearStoryMedia(); state.settings.language=language;state.settings.theme=theme;state.settings.reduceMotion=reduce;state.settings.onboardingSeen=true;
+    state=seedState(); state.stories=[]; state.storyViews=[]; state.storyReactions=[]; state.cheerHistory=[]; clearStoryMedia(); state.settings.language=language;state.settings.theme=theme;state.settings.reduceMotion=reduce;state.settings.onboardingSeen=true;
     persist();closeDialog($('#quickDialog'));closeDialog($('#settingsDialog'));render();toast(t('demoReset'));
   }
   function openHelp() {
@@ -1463,6 +1501,8 @@
       case 'story-next':nextStory();break;
       case 'story-prev':previousStory();break;
       case 'story-cheer':sendStoryCheer();break;
+      case 'story-react':toggleStoryReaction(button.dataset.reaction);break;
+      case 'share-checkin-story':closeDialog($('#quickDialog'));openStoryCreator(id);break;
       case 'delete-story':confirmDeleteStory(id);break;
       case 'confirm-delete-story':deleteStory(id);break;
       case 'block':showQuick(t('blockUser'),'<p>' + t('blockConfirm') + '</p>','<button class="button button-secondary" type="button" data-action="close-quick">' + t('cancel') + '</button><button class="button button-primary" type="button" data-action="confirm-block" data-id="' + id + '">' + t('blockUser') + '</button>');break;
