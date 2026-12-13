@@ -193,14 +193,14 @@ WHERE id='20000000-0000-4000-8000-000000000001';
 SET ROLE service_role;
 SELECT public.cleanup_expired_stories();
 RESET ROLE;
-DO $ BEGIN
+DO $qa$ BEGIN
   IF EXISTS (SELECT 1 FROM public.stories WHERE id='20000000-0000-4000-8000-000000000001') THEN
     RAISE EXCEPTION 'Expired story row was not removed';
   END IF;
   IF EXISTS (SELECT 1 FROM storage.objects WHERE name='00000000-0000-4000-8000-000000000002/20000000-0000-4000-8000-000000000001.jpg') THEN
     RAISE EXCEPTION 'Expired story photo was not removed';
   END IF;
-END $;
+END $qa$;
 
 -- Leaving a challenge revokes access to its private content.
 SELECT public.leave_challenge('10000000-0000-4000-8000-000000000001');
