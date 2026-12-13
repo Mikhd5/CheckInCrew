@@ -444,6 +444,10 @@
   function setText(selector, value) { const el=$(selector); if (el) el.textContent=value; }
   function applyPreferences() {
     document.body.dataset.theme=state.settings.theme || 'midnight';
+    const themeColours={midnight:'#11101d',aurora:'#0b171b',daylight:'#f4f1fa',rose:'#1b101b',ocean:'#0d1422',forest:'#101a15'};
+    const themeMeta=$('meta[name="theme-color"]');
+    if(themeMeta)themeMeta.setAttribute('content',themeColours[state.settings.theme]||themeColours.midnight);
+    document.documentElement.style.colorScheme=state.settings.theme==='daylight'?'light':'dark';
     document.body.classList.toggle('reduce-motion',Boolean(state.settings.reduceMotion));
     document.documentElement.lang=state.settings.language || 'en';
     const lang=$('#languageSelect'); if (lang) lang.value=state.settings.language;
