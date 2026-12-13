@@ -44,12 +44,12 @@ export default function AuthScreen() {
         router.replace("/(tabs)");
       } else if (mode === "signup") {
         const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-        const { data, error: authError } = await supabase.auth.signUp({ email: cleanEmail, password, options: { data: { display_name: displayName.trim(), timezone }, emailRedirectTo: Linking.createURL("auth/callback") } });
+        const { data, error: authError } = await supabase.auth.signUp({ email: cleanEmail, password, options: { data: { display_name: displayName.trim(), timezone }, emailRedirectTo: Linking.createURL("callback") } });
         if (authError) throw authError;
         if (data.session) router.replace("/(tabs)");
         else notice("Check your inbox to confirm your email, then come back to sign in.");
       } else {
-        const { error: authError } = await supabase.auth.resetPasswordForEmail(cleanEmail, { redirectTo: Linking.createURL("auth/callback") });
+        const { error: authError } = await supabase.auth.resetPasswordForEmail(cleanEmail, { redirectTo: Linking.createURL("callback") });
         if (authError) throw authError;
         notice("If an account exists for this email, a password reset link is on its way.");
       }
@@ -61,7 +61,7 @@ export default function AuthScreen() {
     if (!supabase) { notice("Add the Supabase project values to apps/mobile/.env to enable sign in.", true); return; }
     setBusy(true); notice("");
     try {
-      const redirectTo = Linking.createURL("auth/callback");
+      const redirectTo = Linking.createURL("callback");
       const { data, error: authError } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo, skipBrowserRedirect: true } });
       if (authError) throw authError;
       if (!data.url) throw new Error("The sign-in provider did not return an authorization URL.");
