@@ -16,7 +16,7 @@ DO $qa$ BEGIN
     WHERE id='00000000-0000-4000-8000-000000000002'
       AND display_name='Member'
       AND timezone='America/New_York'
-      AND username='member_00000000'
+      AND username='member_00000002'
   ) THEN
     RAISE EXCEPTION 'Auth metadata was not applied to the generated profile';
   END IF;
