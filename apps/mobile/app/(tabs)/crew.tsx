@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Modal, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Modal, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Card, PrimaryButton, Eyebrow } from '../../src/components/Screen';
@@ -215,7 +215,9 @@ export default function CrewScreen() {
               return (
                 <Card key={member.id} style={styles.memberCard}>
                   <View style={[styles.avatar, { backgroundColor: palette.accentSoft }]}>
-                    <Text style={{ color: palette.accentText, fontSize: 13, fontWeight: '900' }}>{initials || 'CC'}</Text>
+                    {member.avatar_url
+                      ? <Image source={{ uri: member.avatar_url }} style={styles.avatarImage} />
+                      : <Text style={{ color: palette.accentText, fontSize: 13, fontWeight: '900' }}>{initials || 'CC'}</Text>}
                   </View>
                   <View style={{ flex: 1, gap: 3 }}>
                     <Text style={{ color: palette.text, fontSize: 14, fontWeight: '900' }}>{member.display_name}</Text>
@@ -287,7 +289,8 @@ const styles = StyleSheet.create({
   shareButton: { width: 54, height: 54, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   emptyIcon: { width: 52, height: 52, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   memberCard: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 13 },
-  avatar: { width: 45, height: 45, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 45, height: 45, borderRadius: 16, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  avatarImage: { width: '100%', height: '100%' },
   cheerButton: { minHeight: 38, borderRadius: 12, borderWidth: 1, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 5 },
   inviteRow: { minHeight: 60, borderWidth: 1, borderRadius: 16, paddingHorizontal: 15, paddingVertical: 11, flexDirection: 'row', alignItems: 'center' },
   modalBackdrop: { flex: 1, justifyContent: 'center', padding: 22, backgroundColor: 'rgba(3,2,7,0.72)' },

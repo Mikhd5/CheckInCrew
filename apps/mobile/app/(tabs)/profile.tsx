@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Card, Field, PrimaryButton, Eyebrow } from '../../src/components/Screen';
@@ -99,7 +99,9 @@ export default function ProfileScreen() {
         <Card style={{ padding: 20 }}>
           <View style={styles.profileHeader}>
             <View style={[styles.avatar, { backgroundColor: palette.accentSoft }]}>
-              <Text style={{ color: palette.accentText, fontSize: 21, fontWeight: '900' }}>{initials || 'CC'}</Text>
+              {profile?.avatar_url
+                ? <Image source={{ uri: profile.avatar_url }} style={styles.avatarImage} />
+                : <Text style={{ color: palette.accentText, fontSize: 21, fontWeight: '900' }}>{initials || 'CC'}</Text>}
             </View>
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={{ color: palette.text, fontSize: 20, fontWeight: '900' }}>{displayName}</Text>
@@ -170,7 +172,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 29, lineHeight: 35, fontWeight: '900', letterSpacing: -1 },
   settingsButton: { width: 46, height: 46, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   profileHeader: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  avatar: { width: 65, height: 65, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 65, height: 65, borderRadius: 22, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  avatarImage: { width: '100%', height: '100%' },
   stats: { flexDirection: 'row', gap: 10 },
   stat: { flex: 1, minHeight: 108, gap: 7, justifyContent: 'space-between', padding: 14 },
   menuRow: { minHeight: 49, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

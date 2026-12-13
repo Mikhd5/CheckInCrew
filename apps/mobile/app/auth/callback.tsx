@@ -37,10 +37,11 @@ export default function AuthCallbackScreen() {
         }
 
         if (active) {
-          router.replace({
-            pathname: '/auth',
-            params: { recovery: params.recovery === '1' ? '1' : undefined },
-          });
+          if (params.recovery === '1') {
+            router.replace({ pathname: '/auth', params: { recovery: '1' } });
+          } else {
+            router.replace('/auth');
+          }
         }
       } catch (requestError) {
         if (active) {
