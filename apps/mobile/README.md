@@ -24,7 +24,7 @@ This runs React Native inside Expo Go. It is not a standalone signed CheckInCrew
 - Create: validated private challenge form saved to Supabase.
 - Crew: active members, invite-code sharing and redemption, daily Cheers, report and block actions.
 - Stories: camera/library photo capture, image resizing, private Storage upload, signed-media feed scoped to a selected active private challenge, 24-hour expiry display, view records, reactions, report/block and Story deletion.
-- Profile: account details, profile editing, privacy/block management, sign-out and account deletion entry point.
+- Profile: account details, profile editing, privacy/block management with readable blocked-account names, sign-out and account deletion entry point.
 
 The Explore catalogue is deliberately editorial and curated; it is not presented as a live popularity ranking. The product keeps private challenges as the default. No sample user scores or fabricated live activity are shown.
 
@@ -39,6 +39,7 @@ Apply the SQL in this order in Supabase SQL Editor:
 4. `supabase/migrations/20261213_oauth_profile_names.sql`
 5. `supabase/migrations/20261213_account_deletion.sql`
 6. `supabase/migrations/20261213_story_private_challenge_scopes.sql`
+7. `supabase/migrations/20261213_blocked_accounts_rpc.sql`
 
 Create the private Storage bucket:
 - Name: `crew-stories`
