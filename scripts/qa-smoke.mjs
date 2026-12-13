@@ -45,7 +45,7 @@ const themeChoices = [...html.matchAll(/data-theme-choice=["']([^"']+)["']/g)].m
 assert.deepEqual(themeChoices, themeNames, 'Settings must expose all six visual themes in the expected order');
 for (const theme of themeNames) {
   if (theme === 'midnight') continue;
-  assert.match(css, new RegExp('body\\\\[data-theme=["\\\\']' + theme + '["\\\\']\\\\]'), 'Missing complete theme styling: ' + theme);
+  assert.ok(css.includes('body[data-theme="' + theme + '"]'), 'Missing complete theme styling: ' + theme);
 }
 assert.match(app, /data-theme-choice/, 'Theme gallery has no interaction handler');
 assert.match(app, /button\\.dataset\\.themeChoice===state\\.settings\\.theme/, 'Theme selection state is not reflected in the gallery');
