@@ -131,6 +131,9 @@ assert.match(css, /\.explore-badge/, 'Explore featured labels need styling');
 
 
 assert.match(app, /function renderStoryReactions\(story\)/, 'Story reaction renderer is missing');
+assert.match(app, /const ownStory=hasStory && story\.authorId==='me'/, 'Story authors must see their reaction metrics');
+assert.match(app, /button\.disabled=ownStory \|\| !hasStory/, 'Story authors must not react to their own Stories');
+assert.match(html, /id=["']storyViewsStats["']/, 'Story owner view statistics are missing');
 assert.match(app, /\$\$\('\.story-reaction-button',bar\)\.forEach/, 'All Story reaction controls must render independently');
 assert.match(app, /function toggleStoryReaction\(reaction\)/, 'Story reaction toggle is missing');
 assert.match(app, /storyReactions\.push\(\{storyId:story\.id,userId:'me',reaction:reaction/, 'Story reactions must be persisted per story');
