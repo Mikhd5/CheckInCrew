@@ -63,6 +63,7 @@ export default function StoriesScreen() {
     if (!client || !userId) return;
     const channel = client.channel("checkincrew-native-stories")
       .on("postgres_changes", { event: "*", schema: "public", table: "stories" }, () => { void load(); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "story_reactions" }, () => { void load(); })
       .subscribe();
     return () => { void client.removeChannel(channel); };
   }, [load, userId]);
@@ -174,9 +175,19 @@ export default function StoriesScreen() {
   };
 
   const sendReaction = async (reaction: "heart" | "fire" | "muscle" | "clap") => {
-    if (!currentStory) return;
-    try { await reactToStory(currentStory.id, reaction); Alert.alert("Reaction sent", "A little encouragement goes a long way."); }
-    catch (e) { Alert.alert("Could not send reaction", e instanceof Error ? e.message : "Please try again."); }
+    if (!currentStory || currentStory.author_id === userId) return;
+    try {
+      const previous = await reactToStory(currentStory.id, reaction);
+      setStories((items) => items.map((story) => {
+        if (story.id !== currentStory.id) return story;
+        const counts = { ...story.reaction_counts };
+        if (previous !== reaction) {
+          if (previous) counts[previous] = Math.max(0, counts[previous] - 1);
+          counts[reaction] = counts[reaction] + 1;
+        }
+        return { ...story, my_reaction: reaction, reaction_counts: counts };
+      }));
+    } catch (e) { Alert.alert("Could not send reaction", e instanceof Error ? e.message : "Please try again."); }
   };
   const remove = () => {
     if (!currentStory) return;
@@ -232,7 +243,12 @@ export default function StoriesScreen() {
           <Pressable onPress={() => setActiveIndex(null)} style={s.viewerIcon}><Ionicons name="close" size={24} color="#fff"/></Pressable>
         </View>
         <View style={s.viewerCaption}><Text style={s.viewerCaptionText}>{currentStory.caption || "A little moment from today."}</Text><Text style={s.viewerHandle}>@{currentStory.username}</Text><Text style={s.viewerCrew}>{currentStory.challenge_title}</Text></View>
-        <View style={s.viewerActions}><Pressable onPress={() => { void moveStory(-1); }} style={s.viewerNav}><Ionicons name="chevron-back" size={22} color="#fff"/></Pressable><View style={s.reactions}><Pressable onPress={() => { void sendReaction("heart"); }} style={s.reaction}><Text style={s.reactionText}>❤️</Text></Pressable><Pressable onPress={() => { void sendReaction("fire"); }} style={s.reaction}><Text style={s.reactionText}>🔥</Text></Pressable><Pressable onPress={() => { void sendReaction("muscle"); }} style={s.reaction}><Text style={s.reactionText}>💪</Text></Pressable><Pressable onPress={() => { void sendReaction("clap"); }} style={s.reaction}><Text style={s.reactionText}>👏</Text></Pressable></View><Pressable onPress={() => { void moveStory(1); }} style={s.viewerNav}><Ionicons name="chevron-forward" size={22} color="#fff"/></Pressable></View>
+        <View style={s.viewerActions}><Pressable onPress={() => { void moveStory(-1); }} style={s.viewerNav}><Ionicons name="chevron-back" size={22} color="#fff"/></Pressable><View style={s.reactions}>
+            {(["heart","fire","muscle","clap"] as const).map((reaction) => <Pressable key={reaction} onPress={() => { void sendReaction(reaction); }} style={[s.reaction,currentStory.my_reaction===reaction&&s.reactionSelected]} hitSlop={6}>
+              <Text style={s.reactionText}>{reaction==="heart"?"❤️":reaction==="fire"?"🔥":reaction==="muscle"?"💪":"👏"}</Text>
+              <Text style={s.reactionCount}>{currentStory.reaction_counts[reaction]||""}</Text>
+            </Pressable>)}
+          </View><Pressable onPress={() => { void moveStory(1); }} style={s.viewerNav}><Ionicons name="chevron-forward" size={22} color="#fff"/></Pressable></View>
       </View> : null}
     </Modal>
   </Screen>;
@@ -245,5 +261,5 @@ const s=StyleSheet.create({
  modalScreen:{flex:1,backgroundColor:colors.background},modalContent:{flexGrow:1,paddingHorizontal:22,paddingTop:55,paddingBottom:30},challengePicker:{marginTop:16,gap:9},challengeChoices:{gap:7},challengeChoice:{minHeight:42,paddingHorizontal:12,borderRadius:12,borderWidth:1,borderColor:colors.border,backgroundColor:"#100D17",flexDirection:"row",alignItems:"center",justifyContent:"space-between"},challengeChoiceActive:{borderColor:colors.purple,backgroundColor:"#302344"},challengeChoiceText:{color:colors.muted,fontSize:11,fontWeight:"700",flex:1},challengeChoiceTextActive:{color:"#E5D8FF"},modalHeader:{height:45,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},modalTitle:{color:colors.text,fontSize:16,fontWeight:"900"},previewPhoto:{width:"100%",height:280,borderRadius:22,marginTop:16},captionWrap:{marginTop:18},label:{color:colors.muted,fontSize:9,fontWeight:"900",letterSpacing:1.2,marginBottom:8},captionInput:{minHeight:48,borderWidth:1,borderColor:colors.border,borderRadius:13,paddingHorizontal:13,color:colors.text,backgroundColor:"#100D17"},counter:{color:colors.muted,fontSize:9,textAlign:"right",marginTop:5},postButton:{marginTop:16},privacyNote:{color:colors.muted,fontSize:10,lineHeight:16,textAlign:"center",marginTop:12},
  viewer:{flex:1,backgroundColor:"#09070D",justifyContent:"space-between",paddingTop:57,paddingBottom:34},viewerPhoto:{...StyleSheet.absoluteFill},viewerShade:{...StyleSheet.absoluteFill,backgroundColor:"rgba(4,3,7,0.27)"},progressTrack:{position:"absolute",top:48,left:16,right:16,flexDirection:"row",gap:4},progressSegment:{height:3,flex:1,borderRadius:2,backgroundColor:"rgba(255,255,255,.35)"},progressActive:{backgroundColor:"#fff"},
  viewerHeader:{flexDirection:"row",alignItems:"center",gap:9,paddingHorizontal:16,paddingTop:12},viewerAvatar:{width:36,height:36,borderRadius:13,backgroundColor:"#49335F",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"rgba(255,255,255,.6)"},viewerInitial:{color:"#fff",fontWeight:"900"},viewerIdentity:{flex:1},viewerName:{color:"#fff",fontSize:12,fontWeight:"900"},viewerMeta:{color:"rgba(255,255,255,.75)",fontSize:9,marginTop:3},viewerIcon:{width:35,height:35,alignItems:"center",justifyContent:"center"},
- viewerCaption:{paddingHorizontal:20,marginBottom:20},viewerCaptionText:{color:"#fff",fontSize:19,fontWeight:"800",textShadowColor:"rgba(0,0,0,.4)",textShadowRadius:10},viewerHandle:{color:"rgba(255,255,255,.78)",fontSize:11,marginTop:7},viewerCrew:{color:"#D9C3FF",fontSize:10,fontWeight:"800",marginTop:6},viewerActions:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingHorizontal:13},viewerNav:{width:36,height:42,alignItems:"center",justifyContent:"center"},reactions:{flexDirection:"row",gap:12},reaction:{width:46,height:46,borderRadius:18,backgroundColor:"rgba(14,10,20,.62)",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"rgba(255,255,255,.14)"},reactionText:{fontSize:20}
+ viewerCaption:{paddingHorizontal:20,marginBottom:20},viewerCaptionText:{color:"#fff",fontSize:19,fontWeight:"800",textShadowColor:"rgba(0,0,0,.4)",textShadowRadius:10},viewerHandle:{color:"rgba(255,255,255,.78)",fontSize:11,marginTop:7},viewerCrew:{color:"#D9C3FF",fontSize:10,fontWeight:"800",marginTop:6},viewerActions:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingHorizontal:13},viewerNav:{width:36,height:42,alignItems:"center",justifyContent:"center"},reactions:{flexDirection:"row",gap:12},reaction:{minWidth:50,height:48,paddingHorizontal:7,borderRadius:16,backgroundColor:"rgba(14,10,20,.62)",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"rgba(255,255,255,.14)",flexDirection:"row",gap:3},reactionSelected:{backgroundColor:"rgba(155,109,255,.38)",borderColor:"#C4A5FF"},reactionText:{fontSize:18},reactionCount:{color:"#fff",fontSize:9,fontWeight:"900"}
 });
