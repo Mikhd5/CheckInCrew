@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { StyleProp, ViewStyle } from "react-native";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, space, typeScale } from "../theme";
@@ -33,7 +34,7 @@ export function Screen({ eyebrow, title, subtitle, children }: {
   );
 }
 
-export function Panel({ children, style }: { children: ReactNode; style?: object }) {
+export function Panel({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return <View style={[styles.panel, style]}>{children}</View>;
 }
 
@@ -46,7 +47,7 @@ export function SectionTitle({ children, trailing }: { children: string; trailin
   );
 }
 
-export function Pill({ children, tone = "purple" }: { children: string; tone?: "purple" | "green" }) {
+export function Pill({ children, tone = "purple" }: { children: ReactNode; tone?: "purple" | "green" }) {
   return <View style={[styles.pill, tone === "green" && styles.pillGreen]}>
     <Text style={[styles.pillText, tone === "green" && styles.pillTextGreen]}>{children}</Text>
   </View>;
