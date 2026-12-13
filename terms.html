@@ -17,18 +17,20 @@
     <h1>Terms of use</h1>
     <p class="legal-updated">Browser preview · Effective December 13, 2026</p>
 
-    <div class="legal-note"><strong>Preview notice:</strong> The optional Supabase account menu can be activated by configuring the project URL and Publishable key. Account identity/profile information is handled by Supabase Auth and the project's database. The rest of the product is still a local browser preview: challenges, check-ins, Stories and Crew activity are not yet shared or synced.</div>
+    <div class="legal-note"><strong>Preview notice:</strong> Challenges and check-ins are still local preview features. When the Supabase setup is complete, signed-in accounts can publish Stories that are stored in a private bucket and shared with all signed-in CheckInCrew community members. Stories are not private to an individual challenge or device.</div>
 
     <section class="legal-section">
-      <h2>1. Using the preview</h2>
-      <p>You may use the browser preview to explore its interface and test local demo features. A Supabase account is optional and is available only when the project is configured. Account credentials are processed by Supabase Auth; basic profile fields are stored in the Supabase project database. Demo challenges, settings, check-ins and Crew activity are still stored in the browser on your device. Story photos are resized and stored in IndexedDB locally; story metadata and captions are stored in local browser storage. These local items may be removed when browser site data is cleared.</p>
-      <p>Stories in the preview are visible only on the same browser/device, disappear from the app after 24 hours, and are not uploaded to a CheckInCrew server. Two Stories labelled as samples are fictional preview content from demo Crew profiles, not real user posts. They are optional social moments, not proof that a challenge or check-in was completed.</p>
+      <h2>1. Using the preview and account</h2>
+      <p>You may use the browser preview to explore the interface and test local demo features. A Supabase account is optional. Supabase Auth processes account credentials and recovery requests; the project database stores basic profile fields.</p>
+      <p>Challenges, check-ins and most Crew activity remain local preview data. When signed in and the Stories backend is configured, photos and captions you publish are uploaded to the private Supabase Storage bucket and shared with other signed-in CheckInCrew community members. They are not private to one challenge or one device. Anonymous site visitors cannot view the authenticated Stories feed.</p>
+      <p>Stories disappear from the feed after 24 hours. Their media is physically removed by a scheduled cleanup function when that server schedule has been configured. Do not upload sensitive photos or content you do not want other signed-in community members to see.</p>
+      <p>Unauthenticated visitors may see two fictional sample Stories. Sample content is not real user activity and is not proof that a challenge or check-in was completed.</p>
     </section>
 
     <section class="legal-section">
-      <h2>2. Demo data and crew members</h2>
-      <p>Some names, avatars, scores, notifications, challenge participants, and activity are sample content created to demonstrate the product. They do not represent real users or live community activity.</p>
-      <p>Sharing and invitation actions currently share preview text and a website link. They do not create a real invitation or synchronise another person's activity.</p>
+      <h2>2. Demo data and community content</h2>
+      <p>Some challenge participants, scores and notifications are sample content and do not represent live activity. In the signed-in Stories feed, author names, captions and photos are submitted by users and may be viewed by other authenticated community members. You are responsible for the content you upload and for having the right to share it.</p>
+      <p>Challenge invitation and membership flows are still under development. The internal Stories community is provisioned automatically for signed-in accounts.</p>
     </section>
 
     <section class="legal-section">
@@ -39,7 +41,7 @@
 
     <section class="legal-section">
       <h2>4. Respectful use</h2>
-      <p>Use the product respectfully. Do not impersonate others, harass people, upload unlawful material, or use photos or names in a misleading or harmful way. The current preview includes local demonstration controls; they are not yet a live moderation service. Only choose photos that you have the right to use and are comfortable storing in this browser.</p>
+      <p>Use the product respectfully. Do not impersonate others, harass people, upload unlawful material, or use photos or names in a misleading or harmful way. Only upload photos that you have the right to use and are comfortable sharing with signed-in CheckInCrew community members. The moderation and account-reporting workflow is not yet a complete production service.</p>
     </section>
 
     <section class="legal-section">
