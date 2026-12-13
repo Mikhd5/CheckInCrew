@@ -9,12 +9,12 @@ CheckInCrew is a mobile-first social challenge and daily-progress companion. Its
 The repository now contains a modular browser preview:
 - `index.html` — semantic app shell and screen structure.
 - `styles.css` — responsive visual system, six complete colour palettes, desktop sidebar, iOS-style mobile tab bar, accessible states.
-- `app.js` — local preview state for challenges/check-ins plus authenticated Supabase Stories: private JPEG uploads, community feed, per-story reactions, view records, real-time updates with polling fallback, 24-hour expiry, and server-side deletion.
+- `app.js` — local preview state for challenges/check-ins plus Supabase-backed Stories scoped to an active private challenge: private JPEG uploads, per-story reactions, view records, realtime updates with polling fallback, 24-hour expiry, and server-side deletion.
 - `manifest.webmanifest` and `sw.js` — PWA metadata and app-shell caching.
 - `wrangler.jsonc` — Cloudflare Workers Static Assets configuration.
 - `privacy.html` and `terms.html` — notices describing the current browser preview.
 
-The browser preview keeps demo challenges, check-ins, settings, and sample crew scores in localStorage. Sample check-ins are excluded from personal progress, streaks and weekly goals. The Today screen includes a weekly mission based on distinct real active days, with a personal 3–7 day goal. Explore includes ten curated challenges with Ukrainian and English content. Unauthenticated visitors see two clearly labelled sample Stories. After a user signs in and the Supabase setup steps are complete, Stories use the private `crew-stories` Storage bucket and the `stories`, `story_views`, and `story_reactions` tables. Story photos are shared with signed-in CheckInCrew community members, expire from the feed after 24 hours, and use server-side deletion and cleanup functions. The community feed is internal to authenticated accounts, not available to anonymous visitors and not private to a single challenge. Challenges, check-ins, Crew Cheers, and most profile activity are still local preview interactions. The account menu includes email/password sign-in, sign-up, password recovery and sign-out, plus Google, Facebook and Apple OAuth entry points; each social provider still requires separate credentials in Supabase. Sample crew members and scores remain illustrative.
+The browser preview keeps demo challenges, check-ins, settings, and sample crew scores in localStorage. Sample check-ins are excluded from personal progress, streaks and weekly goals. The Today screen includes a weekly mission based on distinct real active days, with a personal 3–7 day goal. Explore includes ten curated challenges with Ukrainian and English content. Unauthenticated visitors see two clearly labelled sample Stories. After a user signs in and the Supabase setup steps are complete, Stories use the private `crew-stories` Storage bucket and the `stories`, `story_views`, and `story_reactions` tables. Each Story is linked to one active private challenge; only its active members can view it, subject to block rules. Stories expire after 24 hours and use server-side deletion and cleanup functions. Legacy Stories from the old global preview community are detached and become visible only to their author. Challenges, check-ins, Crew Cheers, and most profile activity are still local preview interactions. The account menu includes email/password sign-in, sign-up, password recovery and sign-out, plus Google, Facebook and Apple OAuth entry points; each social provider still requires separate credentials in Supabase. Sample crew members and scores remain illustrative.
 
 ## Product documentation
 
@@ -23,7 +23,7 @@ The browser preview keeps demo challenges, check-ins, settings, and sample crew 
 - [Browser-to-App-Store Roadmap](docs/APP_STORE_ROADMAP_V2.md)
 - [App Store Readiness Audit (2026-12-13)](docs/APP_STORE_READINESS_AUDIT_2026-12-13.md)
 - [Native App Foundation](docs/NATIVE_APP_FOUNDATION.md)
-- [Supabase schema](supabase/schema.sql) and [Stories community migration](supabase/migrations/20261213_story_community_feed.sql) — private media, authenticated community visibility, expiry, views, reactions, and cleanup.
+- [Supabase schema](supabase/schema.sql) and the [private Story scope migration](supabase/migrations/20261213_story_private_challenge_scopes.sql) — private crew visibility, media expiry, views, reactions, block rules, and cleanup.
 
 ## Quality gates
 
