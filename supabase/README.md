@@ -19,6 +19,8 @@ Do not create or delete Storage objects by editing `storage.buckets` or `storage
 
 Review `schema.sql`, then apply it to a new Supabase project using the Dashboard SQL Editor or a controlled database migration workflow.
 
+For a new, empty CheckInCrew Supabase project, the easiest route is to paste `setup-new-project.sql` into the Dashboard SQL Editor once. This combined script contains the base schema and all seven required migration sections in the correct order. Do not use the combined script on a project where any of these schema/migration steps have already been applied; use the individual ordered migrations below for an existing or partially configured project.
+
 The schema creates private Stories, views, reactions, crew/block-aware visibility rules, a global one-Cheer-per-recipient-per-local-day constraint, a ten-Story rolling 24-hour server limit, and privileged cleanup RPCs. For bidirectional block checks, policies use `public.is_blocked_between(user_a, user_b)`, a narrowly scoped `SECURITY DEFINER` helper: it only answers for pairs that include `auth.uid()` and does not expose the global block list. Keep the `user_blocks` table itself private to the blocker.
 
 Before enabling the Stories flow, the project must also have:
