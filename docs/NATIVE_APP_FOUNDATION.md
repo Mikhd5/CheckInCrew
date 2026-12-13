@@ -11,10 +11,11 @@ The browser preview is useful for product validation but is not the final store 
 ## Version baseline
 
 Use the stable Expo SDK 58 line, not canary or beta:
-- Expo SDK 58.0.0.
-- React Native 0.88.
+- Expo SDK ~58.1.3.
+- React Native 0.88.2.
 - React 19.3.0.
-- Expo Router ~58.0.35.
+- Expo Router ~58.1.0.
+- TypeScript ~6.0.3.
 - Node.js 22.13 or later for the SDK toolchain.
 
 SDK 58 is the current stable Expo release as of this decision and targets iOS 27. Re-check the Expo compatibility table when dependencies are installed and before release.
