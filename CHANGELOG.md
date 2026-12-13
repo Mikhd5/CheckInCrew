@@ -1,6 +1,7 @@
 # Changelog
 
 ## v2.10.0 — Story reactions and share-after-check-in
+- Hardened bidirectional block privacy in PostgreSQL RLS: a SECURITY DEFINER helper checks only pairs involving the authenticated user, so blocked users cannot recover Crew, check-in, Cheer, Story-view or reaction rows through a hidden block-table policy.
 - Added one selectable reaction per viewer per Story (heart, fire, muscle, clap), with local reaction counts and an accessible selected state.
 - Reactions are removed when a Story expires, is deleted, or its author is blocked; they use the same reaction vocabulary as the prepared Supabase schema.
 - Added a direct “Share this moment” action after a successful check-in, opening the camera/library Story composer with the completed challenge preselected.
