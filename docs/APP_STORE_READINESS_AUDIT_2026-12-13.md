@@ -22,11 +22,42 @@ The repository README correctly states that this is currently a local browser pr
 - Add backups, restore drills, rate limits, abuse protection, and monitoring before public beta.
 
 ### 2. Existing Supabase schema needs repair and verification
-The current `supabase/schema.sql` is an unconnected initial artifact. Static inspection found a SQL syntax defect: three function bodies use a lone `$` delimiter instead of `$$` — `is_active_member`, `shares_active_challenge`, and `end_challenge`. The schema has not been applied to a database or integration-tested.
+The current `supabase/schema.sql` is an unconnected initial artifact. Static inspection found and corrected a SQL syntax defect: three function bodies used a lone `# CheckInCrew — App Store readiness audit
+
+**Audit date:** 2026-12-13  
+**Current state:** mobile-first browser preview / PWA shell  
+**Decision:** not ready for App Store submission. This is an engineering audit, not a guarantee of Apple approval.
+
+## Executive summary
+
+The product direction is coherent: a small private crew chooses a daily challenge, completes a real-world action, checks in honestly, sees shared progress, and returns. The five destinations are Today, Explore, Create, Crew, and Profile.
+
+The repository README correctly states that this is currently a local browser preview. Demo state is stored in localStorage; crew members and scores are illustrative; real accounts, shared backend state, secure invitations, cross-device sync, server-side moderation, and push notifications are not active. Keep these limitations visible until production services exist.
+
+## P0 release blockers
+
+### 1. Real shared product and security
+- Configure Supabase Auth and PostgreSQL; add account creation, sign-in, session restore, verification/recovery, sign-out, and profile provisioning.
+- Put a data-access layer between UI and backend.
+- Test Row Level Security for owner, active member, former member, unrelated user, and moderator on every table.
+- Redeem invitations server-side; never trust a client-only invite code or client-inserted membership.
+- Enforce one check-in per challenge/member/local date on the server.
+- Validate IANA time zones; test daylight-saving transitions, date boundaries, travel, duplicate requests, and offline retries.
+- Add backups, restore drills, rate limits, abuse protection, and monitoring before public beta.
+
+### 2. Existing Supabase schema needs repair and verification
+ delimiter instead of `$` — `is_active_member`, `shares_active_challenge`, and `end_challenge`. The delimiter correction is committed, but the schema has not been applied to a database or integration-tested.
 
 The schema comments also leave open profile provisioning from `auth.users`, admin-only moderation access, account deletion, rate limits, email verification, timezone tests, and RLS integration tests.
 
-Before applying it: fix syntax, run it against a disposable Supabase project, test policies with owner/member/non-member/admin identities, and review every SECURITY DEFINER function and grant. A successful parse is not proof of secure authorization.
+Before applying it: run it against a disposable Supabase project, test policies with owner/member/non-member/admin identities, and review every SECURITY DEFINER function and grant. A successful parse is not proof of secure authorization.
+
+Further security review items identified:
+- `is_active_member(challenge_id_input, user_id_input)` is SECURITY DEFINER and executable by authenticated users; callers can supply another user's ID and probe membership booleans. Remove the arbitrary user parameter or constrain it to `auth.uid()`, then test function grants.
+- The check-in policy compares `local_date` against the timezone supplied on the check-in row. It should derive/validate the timezone against the authenticated profile (and validate the IANA zone) rather than trust a per-request client value.
+- Reports have reporter-only read access but no moderator/admin review policy or server-side review workflow. A real moderation service cannot operate from this policy set as written.
+- Blocking currently records a relationship but the policies and application query layer must also enforce the block in profile visibility, invitations, membership interactions, and notifications.
+
 
 ### 3. Community safety
 Real user-generated challenge/profile content requires:
