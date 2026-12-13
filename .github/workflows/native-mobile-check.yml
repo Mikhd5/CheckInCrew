@@ -1,18 +1,21 @@
-name: Native mobile quality gate
+name: CheckInCrew quality gate
 
 on:
   push:
     branches: [main, feat/native-expo-foundation]
     paths:
       - "apps/mobile/**"
+      - "supabase/**"
       - ".github/workflows/native-mobile-check.yml"
   pull_request:
     paths:
       - "apps/mobile/**"
+      - "supabase/**"
       - ".github/workflows/native-mobile-check.yml"
 
 jobs:
   native-check:
+    name: Native iOS client
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -26,6 +29,8 @@ jobs:
           cache-dependency-path: apps/mobile/package.json
       - name: Install dependencies
         run: npm install
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=moderate
       - name: Check Expo package compatibility
         run: npx expo install --check
       - name: TypeScript
@@ -34,3 +39,17 @@ jobs:
         run: npx expo-doctor
       - name: Bundle iOS JavaScript
         run: npx expo export --platform ios
+
+  backend-check:
+    name: Supabase Edge Functions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Edge Functions
+        run: |
+          deno check supabase/functions/delete-story/index.ts
+          deno check supabase/functions/delete-account/index.ts
+          deno check supabase/functions/cleanup-expired-stories/index.ts
