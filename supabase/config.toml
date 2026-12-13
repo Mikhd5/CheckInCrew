@@ -7,3 +7,7 @@ verify_jwt = false
 # The handler verifies the user's bearer token with auth.getUser().
 # The gateway leaves OPTIONS preflight to the handler's CORS implementation.
 verify_jwt = false
+
+[functions.delete-account]
+# The handler verifies the user's bearer token and explicit confirmation itself.
+verify_jwt = false
