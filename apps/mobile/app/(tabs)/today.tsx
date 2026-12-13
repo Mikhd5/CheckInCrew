@@ -176,7 +176,7 @@ export default function TodayScreen() {
           <Text style={styles.heroCopy}>{t(language, 'todayHeroCopy')}</Text>
           <Pressable onPress={() => router.push('/(tabs)/explore')} style={[styles.heroLink, { backgroundColor: palette.accent }]}>
             <Text style={{ color: palette.background, fontWeight: '900', fontSize: 13 }}>{t(language, 'exploreIdeas')}</Text>
-            <Ionicons name="arrow-up-right" color={palette.background} size={17} />
+            <Ionicons name="arrow-forward" color={palette.background} size={17} />
           </Pressable>
         </ImageBackground>
 

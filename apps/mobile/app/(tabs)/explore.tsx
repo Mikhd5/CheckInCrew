@@ -137,7 +137,7 @@ export default function ExploreScreen() {
               style={[styles.useButton, { backgroundColor: palette.accent }]}
             >
               <Text style={{ color: palette.background, fontSize: 13, fontWeight: '900' }}>{t(language, 'useIdea')}</Text>
-              <Ionicons name="arrow-up-right" size={17} color={palette.background} />
+              <Ionicons name="arrow-forward" size={17} color={palette.background} />
             </Pressable>
           </View>
         </View>

@@ -32,11 +32,11 @@ export default function TabLayout() {
         sceneStyle: { backgroundColor: palette.background },
       }}
     >
-      <Tabs.Screen name="today" options={{ title: t(language, 'todayTab'), tabBarIcon: ({ color, size }) => <Ionicons name="sunny-outline" color={color} size={size} /> }} />
-      <Tabs.Screen name="explore" options={{ title: t(language, 'exploreTab'), tabBarIcon: ({ color, size }) => <Ionicons name="compass-outline" color={color} size={size} /> }} />
-      <Tabs.Screen name="create" options={{ title: t(language, 'createTab'), tabBarIcon: ({ color, size }) => <Ionicons name="add-circle-outline" color={color} size={size} /> }} />
-      <Tabs.Screen name="crew" options={{ title: t(language, 'crewTab'), tabBarIcon: ({ color, size }) => <Ionicons name="people-outline" color={color} size={size} /> }} />
-      <Tabs.Screen name="profile" options={{ title: t(language, 'profileTab'), tabBarIcon: ({ color, size }) => <Ionicons name="person-circle-outline" color={color} size={size} /> }} />
+      <Tabs.Screen name="today" options={{ title: t(language, 'todayTab'), tabBarIcon: ({ color, size }) => <Ionicons name="sunny-outline" color={String(color)} size={size} /> }} />
+      <Tabs.Screen name="explore" options={{ title: t(language, 'exploreTab'), tabBarIcon: ({ color, size }) => <Ionicons name="compass-outline" color={String(color)} size={size} /> }} />
+      <Tabs.Screen name="create" options={{ title: t(language, 'createTab'), tabBarIcon: ({ color, size }) => <Ionicons name="add-circle-outline" color={String(color)} size={size} /> }} />
+      <Tabs.Screen name="crew" options={{ title: t(language, 'crewTab'), tabBarIcon: ({ color, size }) => <Ionicons name="people-outline" color={String(color)} size={size} /> }} />
+      <Tabs.Screen name="profile" options={{ title: t(language, 'profileTab'), tabBarIcon: ({ color, size }) => <Ionicons name="person-circle-outline" color={String(color)} size={size} /> }} />
     </Tabs>
   );
 }

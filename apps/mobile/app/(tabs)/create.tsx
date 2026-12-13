@@ -145,7 +145,7 @@ export default function CreateScreen() {
 
       {error ? <Text style={{ color: '#FF8294', fontSize: 12, lineHeight: 18 }}>{error}</Text> : null}
       {success ? <Text style={{ color: palette.green, fontSize: 12 }}>{success}</Text> : null}
-      <PrimaryButton title={t(language, 'publishChallenge')} loading={busy} onPress={create} icon={<Ionicons name="arrow-up-right" size={18} color={palette.background} />} />
+      <PrimaryButton title={t(language, 'publishChallenge')} loading={busy} onPress={create} icon={<Ionicons name="arrow-forward" size={18} color={palette.background} />} />
       <Text style={{ color: palette.mutedSoft, fontSize: 10, lineHeight: 16, textAlign: 'center' }}>{t(language, 'createPrivacyFootnote')}</Text>
     </Screen>
   );
