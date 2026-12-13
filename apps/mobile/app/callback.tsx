@@ -2,39 +2,48 @@ import { useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, SafeAreaView, StyleSheet, Text, View } from "react-native";
 import * as Linking from "expo-linking";
+import type { EmailOtpType } from "@supabase/supabase-js";
 import { colors } from "../src/design/tokens";
 import { supabase } from "../src/lib/supabase";
 
 export default function AuthCallbackScreen() {
-  const params = useLocalSearchParams<{ code?: string; access_token?: string; refresh_token?: string; error_description?: string }>();
+  const params = useLocalSearchParams<{ code?: string; token_hash?: string; type?: string; access_token?: string; refresh_token?: string; error_description?: string }>();
   const [message, setMessage] = useState("Finishing your sign-in…");
-
   useEffect(() => {
     let active = true;
     const finish = async (url?: string | null) => {
       if (!supabase) { setMessage("Sign-in is not configured on this device."); return; }
       const parsed = url ? Linking.parse(url) : { queryParams: params, fragment: "" };
       const query = parsed.queryParams || {};
-      const code = typeof query.code === "string" ? query.code : params.code;
-      const accessToken = typeof query.access_token === "string" ? query.access_token : params.access_token;
-      const refreshToken = typeof query.refresh_token === "string" ? query.refresh_token : params.refresh_token;
-      const errorDescription = typeof query.error_description === "string" ? query.error_description : params.error_description;
+      const fragment = typeof parsed.fragment === "string" ? new URLSearchParams(parsed.fragment) : null;
+      const read = (key: string) => { const value = query[key] ?? fragment?.get(key); return typeof value === "string" ? value : null; };
+      const code = read("code") || params.code;
+      const tokenHash = read("token_hash") || params.token_hash;
+      const otpType = read("type") || params.type;
+      const accessToken = read("access_token") || params.access_token;
+      const refreshToken = read("refresh_token") || params.refresh_token;
+      const errorDescription = read("error_description") || params.error_description;
       if (errorDescription) { setMessage(errorDescription); return; }
       try {
-        if (code) {
+        if (tokenHash && otpType) {
+          const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: otpType as EmailOtpType });
+          if (error) throw error;
+        } else if (code) {
           const { error } = await supabase.auth.exchangeCodeForSession(code);
           if (error) throw error;
         } else if (accessToken && refreshToken) {
           const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
           if (error) throw error;
         } else {
-          const { data } = await supabase.auth.getSession();
+          const { data, error } = await supabase.auth.getSession();
+          if (error) throw error;
           if (!data.session) throw new Error("The sign-in link is invalid or has expired.");
         }
-        if (active) router.replace("/(tabs)");
-      } catch (e) {
-        if (active) setMessage(e instanceof Error ? e.message : "Could not finish sign-in. Please try again.");
-      }
+        if (active) {
+          if (otpType === "recovery") router.replace({ pathname: "/auth", params: { mode: "update-password" } });
+          else router.replace("/(tabs)");
+        }
+      } catch (e) { if (active) setMessage(e instanceof Error ? e.message : "Could not finish sign-in. Please try again."); }
     };
     Linking.getInitialURL().then((url) => { if (url) void finish(url); else void finish(); });
     const subscription = Linking.addEventListener("url", ({ url }) => { void finish(url); });
