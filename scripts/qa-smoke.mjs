@@ -90,6 +90,12 @@ assert.match(app, /case 'confirm-delete-story':deleteStory\(id\);break;/, 'Story
 assert.match(css, /\.story-progress-segment/, 'Story playback progress indicators are missing');
 assert.match(css, /\.story-bubble\.is-unseen/, 'Unseen stories need a visible ring state');
 assert.match(app, /function markStorySeen\(storyId\)/, 'Story view history is missing');
+assert.match(app, /state\.cheerHistory\.some\(function \(item\)/, 'One-per-day Cheer history is not durable');
+assert.match(app, /state\.cheerHistory\.unshift\(cheer\)/, 'Sent Cheer history is not persisted separately');
+assert.match(app, /case 'story-camera':\$\('#storyPhotoInput'\)\.click\(\);break;/, 'Direct camera action is missing');
+assert.match(app, /case 'story-library':\$\('#storyLibraryInput'\)\.click\(\);break;/, 'Photo library action is missing');
+assert.match(html, /capture=["']environment["']/, 'Camera input should request the rear camera where supported');
+assert.match(app, /STORY_MAX_UPLOAD_BYTES = 15 \* 1024 \* 1024/, 'Story upload size limit is missing');
 assert.match(app, /function hasCheeredToday\(id\)/, 'Daily cheer guard is missing');
 assert.match(app, /item\.type==='kudos' && item\.toUserId===id && item\.day===localDay\(\)/, 'Cheers must be limited to one per person per day');
 assert.match(app, /function renderCrewCheers\(\)/, 'Crew Cheers feed renderer is missing');
@@ -131,6 +137,9 @@ assert.match(schema, /checkins\.timezone = p\.timezone/, 'Check-ins must use the
 assert.match(schema, /checkins\.local_date = \(now\(\) at time zone p\.timezone\)::date/, 'Check-in local date must be server-derived from the profile time zone');
 assert.match(schema, /pg_catalog\.pg_timezone_names/, 'Profile time zones must be validated');
 assert.match(schema, /function public\.validate_kudos_membership\(\)/, 'Kudos recipient validation trigger is missing');
+assert.match(schema, /function public\.cleanup_expired_stories\(\)/, 'Expired story cleanup function is missing');
+assert.match(schema, /not exists \(\s*select 1 from public\.user_blocks b[\s\S]*?s\.author_id/, 'Story visibility must respect blocks in both directions');
+assert.match(schema, /public\.kudos_one_per_recipient_per_day/, 'One daily Cheer per recipient must be enforced across challenges');
 assert.match(schema, /new\.to_user_id/, 'Kudos trigger must validate the recipient');
 assert.match(schema, /b\.blocker_id = new\.from_user_id/, 'Kudos must respect user blocks');
 assert.doesNotMatch(schema, /now\(\) at time zone timezone/, 'Check-in policy must not trust a client-supplied timezone');
