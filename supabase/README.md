@@ -19,7 +19,7 @@ Do not create or delete Storage objects by editing `storage.buckets` or `storage
 
 Review `schema.sql`, then apply it to a new Supabase project using the Dashboard SQL Editor or a controlled database migration workflow.
 
-The schema creates private Stories, views, reactions, crew/block-aware visibility rules, a global one-Cheer-per-recipient-per-local-day constraint, a ten-Story rolling 24-hour server limit, and privileged cleanup RPCs.
+The schema creates private Stories, views, reactions, crew/block-aware visibility rules, a global one-Cheer-per-recipient-per-local-day constraint, a ten-Story rolling 24-hour server limit, and privileged cleanup RPCs. For bidirectional block checks, policies use `public.is_blocked_between(user_a, user_b)`, a narrowly scoped `SECURITY DEFINER` helper: it only answers for pairs that include `auth.uid()` and does not expose the global block list. Keep the `user_blocks` table itself private to the blocker.
 
 Before enabling the Stories flow, the project must also have:
 - Supabase Auth configured and email/account recovery flows tested.
