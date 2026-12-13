@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.11.0 — Stories preview polish
+- Seed two clearly labelled sample Crew Stories for a first-run preview, with bilingual captions and demo labels.
+- Show the owner reaction counts and view count without allowing self-reactions.
+- Keep sample content distinct from real user content in the viewer and legal notices.
+
 ## v2.10.0 — Story reactions and share-after-check-in
 - Hardened bidirectional block privacy in PostgreSQL RLS: a SECURITY DEFINER helper checks only pairs involving the authenticated user, so blocked users cannot recover Crew, check-in, Cheer, Story-view or reaction rows through a hidden block-table policy.
 - Added one selectable reaction per viewer per Story (heart, fire, muscle, clap), with local reaction counts and an accessible selected state.
