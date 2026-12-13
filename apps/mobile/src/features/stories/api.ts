@@ -4,6 +4,7 @@ import { supabase } from "../../lib/supabase";
 export type Story = {
   id: string;
   author_id: string;
+  challenge_id: string | null;
   caption: string;
   created_at: string;
   expires_at: string;
@@ -27,7 +28,7 @@ export async function fetchCommunityStories(): Promise<Story[]> {
   if (userError) throw userError;
   if (!userData.user) return [];
   const { data, error } = await client.from("stories")
-    .select("id,author_id,caption,created_at,expires_at,storage_path,profiles!stories_author_id_fkey(display_name,username)")
+    .select("id,author_id,challenge_id,caption,created_at,expires_at,storage_path,profiles!stories_author_id_fkey(display_name,username)")
     .gt("expires_at", new Date().toISOString())
     .order("created_at", { ascending: false }).limit(40);
   if (error) throw error;
@@ -37,7 +38,7 @@ export async function fetchCommunityStories(): Promise<Story[]> {
       .from("crew-stories").createSignedUrl(row.storage_path, 60 * 60);
     if (signedError) throw signedError;
     return {
-      id: row.id, author_id: row.author_id, caption: row.caption || "",
+      id: row.id, author_id: row.author_id, challenge_id: row.challenge_id, caption: row.caption || "",
       created_at: row.created_at, expires_at: row.expires_at,
       storage_path: row.storage_path, media_url: signed.signedUrl,
       author_name: profile?.display_name || "Crew member", username: profile?.username || "",
@@ -46,7 +47,8 @@ export async function fetchCommunityStories(): Promise<Story[]> {
   return stories;
 }
 
-export async function publishStory(imageUri: string, caption: string): Promise<void> {
+export async function publishStory(imageUri: string, caption: string, challengeId: string): Promise<void> {
+  if (!challengeId) throw new Error("Choose a private challenge to share this Story with.");
   if (!supabase) throw new Error("Supabase is not configured.");
   const { data: userData, error: userError } = await supabase.auth.getUser();
   if (userError) throw userError;
@@ -66,7 +68,7 @@ export async function publishStory(imageUri: string, caption: string): Promise<v
   });
   if (uploadError) throw uploadError;
   const { error: insertError } = await supabase.from("stories").insert({
-    id, author_id: user.id, storage_path: path, caption: caption.trim().slice(0, 120),
+    id, author_id: user.id, challenge_id: challengeId, storage_path: path, caption: caption.trim().slice(0, 120),
   });
   if (insertError) {
     await supabase.storage.from("crew-stories").remove([path]);
