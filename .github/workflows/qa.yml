@@ -56,3 +56,7 @@ jobs:
         env:
           PGPASSWORD: checkincrew
         run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f scripts/qa-schema-contract.sql
+      - name: Exercise row-level security and membership flows
+        env:
+          PGPASSWORD: checkincrew
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f scripts/qa-rls-smoke.sql
