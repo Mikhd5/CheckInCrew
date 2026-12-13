@@ -74,13 +74,28 @@ Deno.serve(async (request: Request) => {
     return json({ error: "Story not found" }, 404);
   }
 
-  const { error: storageError } = await admin.storage
-    .from("crew-stories")
-    .remove([story.storage_path]);
+  const { data: mediaObject, error: mediaLookupError } = await admin
+    .from("storage.objects")
+    .select("name")
+    .eq("bucket_id", "crew-stories")
+    .eq("name", story.storage_path)
+    .maybeSingle();
 
-  if (storageError) {
-    console.error("Could not remove Story media:", storageError.message);
-    return json({ error: "Could not remove Story photo" }, 502);
+  if (mediaLookupError) {
+    console.error("Could not inspect Story media:", mediaLookupError.message);
+    return json({ error: "Could not inspect Story photo" }, 502);
+  }
+
+  // A retry after a successful Storage API removal can safely finish the row delete.
+  if (mediaObject) {
+    const { error: storageError } = await admin.storage
+      .from("crew-stories")
+      .remove([story.storage_path]);
+
+    if (storageError) {
+      console.error("Could not remove Story media:", storageError.message);
+      return json({ error: "Could not remove Story photo" }, 502);
+    }
   }
 
   const { error: deleteError } = await admin
