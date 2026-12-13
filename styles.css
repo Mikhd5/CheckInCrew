@@ -1041,3 +1041,8 @@ body[data-theme="daylight"] .cheer-empty{background:#faf8ff}
 .icon-button{width:46px;height:46px}
 .icon-button svg{width:23px;height:23px;stroke-width:2}
 .story-avatar-fallback{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#9a80e8,#3f8f80);color:#fff;font-size:12px;font-weight:850;letter-spacing:-.3px}
+
+
+/* 2.17.0 — live Stories and media fallbacks */
+.story-viewer>img[hidden]{display:none!important}
+.story-avatar-fallback{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#9a80e8,#3f8f80);color:#fff;font-size:12px;font-weight:850;letter-spacing:-.3px}
