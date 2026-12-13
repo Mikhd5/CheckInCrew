@@ -128,8 +128,8 @@ BEGIN
 
   story_id := gen_random_uuid();
   story_path := '00000000-0000-4000-8000-000000000002/' || story_id::text || '.jpg';
-  INSERT INTO storage.objects (bucket_id,name,owner_id,metadata)
-  VALUES ('crew-stories',story_path,'00000000-0000-4000-8000-000000000002','{"mimetype":"image/jpeg"}'::jsonb);
+  -- The server quota is checked before the photo-existence check, so a failed
+  -- eleventh insert must not need (or create) an upload object.
 
   BEGIN
     INSERT INTO public.stories (id,author_id,challenge_id,storage_path,caption)
@@ -142,9 +142,6 @@ BEGIN
       RAISE;
     END IF;
   END;
-
-  -- Test-only cleanup stands in for Storage API removal after the rejected insert.
-  DELETE FROM storage.objects WHERE bucket_id='crew-stories' AND name=story_path;
   IF NOT quota_rejected THEN
     RAISE EXCEPTION 'The eleventh Story was not rejected by the server quota';
   END IF;
