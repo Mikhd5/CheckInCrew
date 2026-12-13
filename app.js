@@ -1011,7 +1011,7 @@
   }
   function openStoryCreator(challengeId) {
     const todayPosts=state.stories.filter(function (story) { return story.authorId==='me' && Number(story.createdAt)>Date.now()-24*60*60*1000; }).length;
-    if (todayPosts>=STORY_MAX_DAILY_POSTS) return toast(t('storyLimit'),'warning');
+    if (!authUser && todayPosts>=STORY_MAX_DAILY_POSTS) return toast(t('storyLimit'),'warning');
     $('#storyForm').reset();
     selectedStoryFile=null;
     $('#storyPhotoPreview').hidden=true;
@@ -2188,7 +2188,7 @@
       const file=selectedStoryFile;
       if (!file) return toast(t('storyPhotoRequired'),'warning');
       const todayPosts=state.stories.filter(function (story) { return story.authorId==='me' && Number(story.createdAt)>Date.now()-24*60*60*1000; }).length;
-      if (todayPosts>=STORY_MAX_DAILY_POSTS) return toast(t('storyLimit'),'warning');
+      if (!authUser && todayPosts>=STORY_MAX_DAILY_POSTS) return toast(t('storyLimit'),'warning');
       const button=$('#publishStoryButton');
       button.disabled=true;
       button.classList.add('is-loading');
