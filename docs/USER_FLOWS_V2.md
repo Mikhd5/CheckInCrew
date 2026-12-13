@@ -75,7 +75,7 @@ This document defines the expected result of every primary action. The browser p
 The preview uses sample crew members and scores; production must load only members the viewer is permitted to see.
 
 
-## 6. Stories on Today
+## 7. Stories on Today
 
 1. Open the Stories rail near the top of Today.
 2. Tap **Your story** and choose **Take a photo** or **Choose from library**.
@@ -86,9 +86,9 @@ The preview uses sample crew members and scores; production must load only membe
 7. Send a Cheer from a friend's Story using the same one-per-recipient-per-local-day rule as Crew.
 8. Delete your own Story at any time. Expired Stories are removed from the feed after 24 hours.
 
-**Preview boundary:** Stories, photos, views and Che ers are local to the current browser/device. The local preview stores photos in IndexedDB; it does not upload or synchronise them. The production schema defines private Storage, row-level policies, a 24-hour expiry, and a trusted cleanup operation, but the schema is not connected to a live Supabase project.
+**Preview boundary:** Stories, photos, views and Cheers are local to the current browser/device. The local preview stores photos in IndexedDB; it does not upload or synchronise them. The production schema defines private Storage, row-level policies, a 24-hour expiry, and a trusted cleanup operation, but the schema is not connected to a live Supabase project.
 
-## 7. Profile and settings
+## 8. Profile and settings
 
 
 Profile:
