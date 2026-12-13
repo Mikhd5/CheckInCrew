@@ -9,12 +9,12 @@ CheckInCrew is a mobile-first social challenge and daily-progress companion. Its
 The repository now contains a modular browser preview:
 - `index.html` — semantic app shell and screen structure.
 - `styles.css` — responsive visual system, six complete colour palettes, desktop sidebar, iOS-style mobile tab bar, accessible states.
-- `app.js` — local demo state, challenge lifecycle, check-ins, ten curated bilingual challenge templates, a weekly quest based on real check-ins, Crew Cheers, check-in celebrations, filtering, profile, crew, six visual themes, settings, and mini tools.
+- `app.js` — local demo state, challenge lifecycle, check-ins, ten curated bilingual challenge templates, a weekly quest based on real check-ins, Crew Cheers, grouped Instagram-style Stories with camera/library capture, IndexedDB photo storage, 24-hour local expiry and playback, check-in celebrations, filtering, profile, crew, six visual themes, settings, and mini tools.
 - `manifest.webmanifest` and `sw.js` — PWA metadata and app-shell caching.
 - `wrangler.jsonc` — Cloudflare Workers Static Assets configuration.
 - `privacy.html` and `terms.html` — notices describing the current browser preview.
 
-The browser preview saves demo information in localStorage. Sample check-ins are excluded from personal progress, streaks and weekly goals. The Today screen includes a weekly mission based on distinct real active days, with a personal 3–7 day goal. Explore includes ten curated challenges with Ukrainian and English content. Crew Cheers and check-in celebrations are local preview interactions and do not sync across devices. It does **not** yet have real user accounts, shared backend state, real invitations, cross-device sync, server-side leaderboards, or push notifications. Sample crew members and scores are illustrative.
+The browser preview saves demo information in localStorage. Sample check-ins are excluded from personal progress, streaks and weekly goals. The Today screen includes a weekly mission based on distinct real active days, with a personal 3–7 day goal. Explore includes ten curated challenges with Ukrainian and English content. Stories, their photos and view markers, Crew Cheers and check-in celebrations are local preview interactions and do not sync across devices. Story metadata is stored in localStorage and resized photo blobs in IndexedDB; neither is uploaded to a CheckInCrew server. It does **not** yet have real user accounts, shared backend state, real invitations, cross-device sync, server-side leaderboards, or push notifications. Sample crew members and scores are illustrative.
 
 ## Product documentation
 
@@ -23,7 +23,7 @@ The browser preview saves demo information in localStorage. Sample check-ins are
 - [Browser-to-App-Store Roadmap](docs/APP_STORE_ROADMAP_V2.md)
 - [App Store Readiness Audit (2026-12-13)](docs/APP_STORE_READINESS_AUDIT_2026-12-13.md)
 - [Native App Foundation](docs/NATIVE_APP_FOUNDATION.md)
-- [Initial Supabase schema](supabase/schema.sql) — design artifact only; not connected to the preview.
+- [Supabase schema](supabase/schema.sql) — includes private Stories, per-crew access policies, a private media bucket, 24-hour expiry and trusted media cleanup; design artifact only, not connected to the preview.
 
 ## Quality gates
 
@@ -39,7 +39,7 @@ The current preview is configured for Cloudflare Workers Static Assets. A Wrangl
 
 ## Next production gates
 
-1. Supabase Auth and PostgreSQL with row-level security.
+1. Connect the Supabase Auth and PostgreSQL design to a real project with row-level security.
 2. Secure invitation redemption and real-time crew sync.
 3. Server-side one-check-in-per-member-per-local-day enforcement.
 4. Moderation workflow, block/report, privacy and account deletion.
