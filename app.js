@@ -597,7 +597,12 @@
   }
 
   function renderTask(name, targetSelector, task) {
-    try { task(); }
+    try {
+      task();
+      const target=$(targetSelector);
+      const stale=target && $('.render-error-note',target);
+      if (stale) stale.remove();
+    }
     catch (error) {
       console.error('CheckInCrew render task failed: ' + name, error);
       const target=$(targetSelector);
@@ -1086,6 +1091,7 @@
           ? 'Не вдалося завантажити частину даних. Перейди в інший розділ або онови сторінку.'
           : 'Some content could not load. You can still navigate or refresh the page.';
         region.appendChild(notice);
+        window.setTimeout(function(){notice.remove();},6500);
       }
       showPage(location.hash.replace('#','') || 'today',false);
     }
