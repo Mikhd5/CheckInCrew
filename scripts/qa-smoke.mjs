@@ -102,6 +102,8 @@ const storyDeleteFunction = read('supabase/functions/delete-story/index.ts');
 assert.match(storyCleanupFunction, /storage[\s\S]*?from\("crew-stories"\)[\s\S]*?remove\(paths\)/, 'Expired Story media must be deleted through the Supabase Storage API');
 assert.match(storyCleanupFunction, /finalize_expired_story_cleanup/, 'Expired Story metadata must be finalized after media removal');
 assert.match(storyDeleteFunction, /auth\.getUser\(\)/, 'Story deletion must verify the caller');
+assert.match(storyDeleteFunction, /APP_ORIGINS/, 'Story deletion must support a production CORS allowlist');
+assert.match(storyDeleteFunction, /allowedOrigins\.size === 0/, 'Story deletion must retain a development CORS fallback');
 assert.match(storyDeleteFunction, /storage[\s\S]*?from\("crew-stories"\)[\s\S]*?remove\(\[story\.storage_path\]\)/, 'Manual Story deletion must use the Supabase Storage API');
 assert.match(storyDeleteFunction, /story\.author_id !== user\.id/, 'Members must not delete another author’s Story');
 assert.doesNotMatch(schema, /delete\s+from\s+storage\.objects/i, 'SQL must not delete Storage objects directly');
