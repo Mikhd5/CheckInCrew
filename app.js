@@ -709,6 +709,7 @@
     });
   }
   function groupHasUnseen(group) {
+    if (group.authorId==='me') return false;
     const seen=new Set(state.storyViews.map(function (view) { return view.storyId; }));
     return group.items.some(function (story) { return !seen.has(story.id); });
   }
@@ -816,6 +817,7 @@
     image.removeAttribute('src');
     $('#storyViewAuthor').textContent=person.name+' · '+storyAgeLabel(story.createdAt);
     $('#storyViewCaption').textContent=story.caption||'';
+    image.alt=story.caption || (state.settings.language==='uk'?'Фото історії від ':'Story photo by ')+person.name;
     const challenge=story.challengeId&&getChallenge(story.challengeId);
     $('#storyViewChallenge').textContent=challenge?challengeText(challenge,'title'):'';
     const own=story.authorId==='me';
@@ -832,7 +834,7 @@
       fill.style.animationDuration=STORY_DURATION_MS+'ms';
       if (state.settings.reduceMotion || (window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)) fill.style.width='100%';
     }
-    markStorySeen(story.id);
+    if (story.authorId!=='me') markStorySeen(story.id);
     renderStoryRail();
     storyPhotoUrl(story).then(function (url) {
       if (url && storyPlaybackList[currentStoryIndex]===story) image.src=url;
@@ -1548,7 +1550,7 @@
       } catch (error) {
         console.error('Story publishing failed.',error);
         button.disabled=false;
-        toast(error.message&&error.message.includes('size')?t('storyFileTooLarge'):t('storyStorageError'),'warning');
+        toast(error.message&&error.message.includes('size')?t('storyFileTooLarge'):error.message&&error.message.includes('decode')?t('storyImageOnly'):t('storyStorageError'),'warning');
       } finally {
         button.classList.remove('is-loading');
       }
