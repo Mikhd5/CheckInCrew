@@ -60,7 +60,7 @@ This document defines the expected result of every primary action. The browser p
 - End: creator only; confirm; set challenge status to ended.
 - Edit: creator only before first check-in; after progress begins, lock the goal/duration.
 - Report: choose a reason, optional details, submit to a moderation queue.
-- Block: stop future direct interactions and hide the blocked member's content according to the final moderation policy.
+- Block: stop future direct interactions and hide the blocked member's content according to the final moderation policy, including Stories linked to a shared challenge.
 
 ## 6. Crew
 
@@ -69,11 +69,27 @@ This document defines the expected result of every primary action. The browser p
 3. Send positive kudos.
 4. View the leaderboard.
 5. Use optional Memory Match or Focus Sprint.
-6. Invite another person.
+6. Invite another person.  
+7. Review the sent Cheer history; each recipient can receive one Cheer from you per local day.
 
 The preview uses sample crew members and scores; production must load only members the viewer is permitted to see.
 
+
+## 6. Stories on Today
+
+1. Open the Stories rail near the top of Today.
+2. Tap **Your story** and choose **Take a photo** or **Choose from library**.
+3. Review the photo, add an optional caption, and optionally link an active challenge.
+4. Publish; resize the photo before storing it and keep photo bytes outside the main app-state record.
+5. View Stories full-screen with segmented progress, automatic advancement, and previous/next navigation.
+6. Mark a Story as seen; distinguish unseen and seen rings.
+7. Send a Cheer from a friend's Story using the same one-per-recipient-per-local-day rule as Crew.
+8. Delete your own Story at any time. Expired Stories are removed from the feed after 24 hours.
+
+**Preview boundary:** Stories, photos, views and Che ers are local to the current browser/device. The local preview stores photos in IndexedDB; it does not upload or synchronise them. The production schema defines private Storage, row-level policies, a 24-hour expiry, and a trusted cleanup operation, but the schema is not connected to a live Supabase project.
+
 ## 7. Profile and settings
+
 
 Profile:
 - Edit display name, username, and optional bio.
@@ -91,7 +107,7 @@ Production:
 - Account security, privacy settings, export/delete account, notification permissions, and server-side enforcement must be added.
 - Account deletion must be discoverable in-app wherever account creation is offered.
 
-## 8. Focus Sprint and Memory Match
+## 9. Focus Sprint and Memory Match
 
 Focus Sprint:
 - Choose 15, 25, or 45 minutes.
@@ -105,7 +121,7 @@ Memory Match:
 - Track moves and matched pairs.
 - Restart or close at any time.
 
-## 9. Safety and moderation
+## 10. Safety and moderation
 
 - Challenges are private by default.
 - A user can report a challenge and block another member in the production version.
