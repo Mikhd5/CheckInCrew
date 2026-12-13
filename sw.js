@@ -1,5 +1,5 @@
 /* CheckInCrew service worker — offline app shell, network-first navigation. */
-const CACHE_NAME = 'checkincrew-shell-v2.17.1';
+const CACHE_NAME = 'checkincrew-shell-v2.17.2';
 const APP_SHELL = [
   '/',
   '/index.html',
