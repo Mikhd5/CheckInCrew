@@ -34,14 +34,9 @@ The Explore catalogue is deliberately editorial and curated; it is not presented
 
 The app points to the same Supabase project as the browser version. The native screens do not create or apply database schema automatically.
 
-Apply the SQL in this order in Supabase SQL Editor:
-1. `supabase/schema.sql`
-2. `supabase/migrations/20261213_story_community_feed.sql` (adds the `is_community` compatibility column; it no longer creates a shared feed)
-3. `supabase/migrations/20261213_challenge_lifecycle.sql`
-4. `supabase/migrations/20261213_oauth_profile_names.sql`
-5. `supabase/migrations/20261213_account_deletion.sql`
-6. `supabase/migrations/20261213_story_private_challenge_scopes.sql`
-7. `supabase/migrations/20261213_blocked_accounts_rpc.sql`
+For a brand-new, empty Supabase project, paste `supabase/setup-new-project.sql` into SQL Editor once. It contains the base schema and all seven database sections in the correct order.
+
+For an existing or partially configured project, do not run the combined file; apply the schema and individual migrations in the exact order documented in `supabase/README.md`.
 
 Create the private Storage bucket:
 - Name: `crew-stories`
