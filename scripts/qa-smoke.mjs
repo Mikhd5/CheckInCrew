@@ -172,7 +172,7 @@ assert.match(schema, /function public\.finalize_expired_story_cleanup\(p_story_i
 assert.match(schema, /pg_advisory_xact_lock\(hashtextextended\(auth\.uid\(\)::text, 0\)\)/, 'Story publishing limit must be concurrency-safe');
 assert.match(schema, /recent_story_count >= 10/, 'Server-side Story quota is missing');
 assert.match(schema, /not exists \(\s*select 1 from public\.user_blocks b[\s\S]*?s\.author_id/, 'Story visibility must respect blocks in both directions');
-assert.match(schema, /public\.kudos_one_per_recipient_per_day/, 'One daily Cheer per recipient must be enforced across challenges');
+assert.match(schema, /create unique index if not exists kudos_one_per_recipient_per_day\s+on public\.kudos\(from_user_id,to_user_id,local_date\)/, 'One daily Cheer per recipient must be enforced across challenges');
 assert.match(schema, /create policy "challenge members can read unblocked checkins"/, 'Blocked users must not see the other member check-ins');
 assert.match(schema, /create policy "members can read unblocked members in their challenges"/, 'Blocked users must disappear from shared member lists');
 assert.match(schema, /create policy "viewers and authors can read unblocked story views"/, 'Blocked Story viewers must be hidden');
