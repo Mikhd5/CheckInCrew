@@ -198,6 +198,40 @@ drop trigger if exists challenges_set_updated_at on public.challenges;
 create trigger challenges_set_updated_at before update on public.challenges
 for each row execute function public.set_updated_at();
 
+
+-- Complete active challenges after their final local calendar day.
+-- The creator's profile timezone defines the challenge calendar. If the
+-- creator has deleted their account, UTC is used as a stable fallback.
+create or replace function public.complete_expired_challenges()
+returns integer
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $lifecycle$
+declare
+  completed_count integer;
+begin
+  if auth.uid() is null then
+    raise exception 'Authentication required';
+  end if;
+
+  update public.challenges c
+  set status = 'completed', updated_at = now()
+  where c.status = 'active'
+    and c.is_community = false
+    and (now() at time zone coalesce(
+      (select p.timezone from public.profiles p where p.id = c.creator_id),
+      'UTC'
+    ))::date > (c.starts_on + c.duration_days - 1);
+
+  get diagnostics completed_count = row_count;
+  return completed_count;
+end;
+$lifecycle$;
+
+revoke all on function public.complete_expired_challenges() from public, anon;
+grant execute on function public.complete_expired_challenges() to authenticated;
+
 -- A newly created challenge automatically has its creator as a member.
 create or replace function public.add_challenge_creator()
 returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
@@ -407,6 +441,8 @@ with check (
       and cm.user_id = auth.uid()
       and cm.left_at is null
       and c.status = 'active'
+      and checkins.local_date >= c.starts_on
+      and checkins.local_date < c.starts_on + c.duration_days
   )
 );
 
