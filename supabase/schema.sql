@@ -18,6 +18,49 @@ create table if not exists public.profiles (
 create unique index if not exists profiles_username_ci_unique
   on public.profiles (lower(username));
 
+-- Create a profile for every confirmed Auth user. Usernames are deterministic
+-- and collision-resistant; people can choose a public username later in Profile.
+create or replace function public.handle_new_auth_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  profile_display_name text;
+  profile_timezone text;
+begin
+  profile_display_name := coalesce(
+    nullif(left(btrim(new.raw_user_meta_data ->> 'display_name'),32),''),
+    nullif(left(split_part(coalesce(new.email,''),'@',1),32),''),
+    'Crew member'
+  );
+  profile_timezone := coalesce(
+    nullif(new.raw_user_meta_data ->> 'timezone',''),
+    'UTC'
+  );
+
+  insert into public.profiles(id,display_name,username,bio,timezone)
+  values (
+    new.id,
+    profile_display_name,
+    'member_' || substr(replace(new.id::text,'-',''),1,8),
+    '',
+    profile_timezone
+  )
+  on conflict (id) do nothing;
+
+  return new;
+end;
+$;
+
+revoke all on function public.handle_new_auth_user() from public, anon, authenticated;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+after insert on auth.users
+for each row execute function public.handle_new_auth_user();
+
 create table if not exists public.challenges (
   id uuid primary key default gen_random_uuid(),
   creator_id uuid not null references public.profiles(id) on delete restrict,
