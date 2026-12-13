@@ -1,0 +1,99 @@
+import * as ImageManipulator from "expo-image-manipulator";
+import { supabase } from "../../lib/supabase";
+
+export type Story = {
+  id: string;
+  author_id: string;
+  caption: string;
+  created_at: string;
+  expires_at: string;
+  storage_path: string;
+  media_url: string;
+  author_name: string;
+  username: string;
+};
+
+function uuid() {
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
+    const random = Math.random() * 16 | 0;
+    return (char === "x" ? random : (random & 3 | 8)).toString(16);
+  });
+}
+
+export async function fetchCommunityStories(): Promise<Story[]> {
+  if (!supabase) throw new Error("Supabase is not configured.");
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError) throw userError;
+  if (!userData.user) return [];
+  const { data, error } = await supabase.from("stories")
+    .select("id,author_id,caption,created_at,expires_at,storage_path,profiles!stories_author_id_fkey(display_name,username)")
+    .gt("expires_at", new Date().toISOString())
+    .order("created_at", { ascending: false }).limit(40);
+  if (error) throw error;
+  const stories = await Promise.all((data || []).map(async (row: any) => {
+    const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+    const { data: signed, error: signedError } = await supabase.storage
+      .from("crew-stories").createSignedUrl(row.storage_path, 60 * 60);
+    if (signedError) throw signedError;
+    return {
+      id: row.id, author_id: row.author_id, caption: row.caption || "",
+      created_at: row.created_at, expires_at: row.expires_at,
+      storage_path: row.storage_path, media_url: signed.signedUrl,
+      author_name: profile?.display_name || "Crew member", username: profile?.username || "",
+    } satisfies Story;
+  }));
+  return stories;
+}
+
+export async function publishStory(imageUri: string, caption: string): Promise<void> {
+  if (!supabase) throw new Error("Supabase is not configured.");
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError) throw userError;
+  const user = userData.user;
+  if (!user) throw new Error("Please sign in before sharing a Story.");
+  const resized = await ImageManipulator.manipulateAsync(
+    imageUri, [{ resize: { width: 1080 } }],
+    { compress: 0.78, format: ImageManipulator.SaveFormat.JPEG },
+  );
+  const response = await fetch(resized.uri);
+  const bytes = await response.arrayBuffer();
+  const id = uuid();
+  const path = `${user.id}/${id}.jpg`;
+  const { error: uploadError } = await supabase.storage.from("crew-stories").upload(path, bytes, {
+    contentType: "image/jpeg", cacheControl: "300", upsert: false,
+  });
+  if (uploadError) throw uploadError;
+  const { error: insertError } = await supabase.from("stories").insert({
+    id, author_id: user.id, storage_path: path, caption: caption.trim().slice(0, 120),
+  });
+  if (insertError) {
+    await supabase.storage.from("crew-stories").remove([path]);
+    throw insertError;
+  }
+}
+
+export async function markStorySeen(storyId: string): Promise<void> {
+  if (!supabase) return;
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData.user) return;
+  const { error } = await supabase.from("story_views").insert({ story_id: storyId, viewer_id: userData.user.id });
+  if (error && error.code !== "23505") throw error;
+}
+
+export async function reactToStory(storyId: string, reaction: "heart" | "fire" | "muscle" | "clap"): Promise<void> {
+  if (!supabase) throw new Error("Supabase is not configured.");
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError) throw userError;
+  if (!userData.user) throw new Error("Please sign in again.");
+  const { error } = await supabase.from("story_reactions").upsert(
+    { story_id: storyId, user_id: userData.user.id, reaction },
+    { onConflict: "story_id,user_id" },
+  );
+  if (error) throw error;
+}
+
+export async function deleteStory(storyId: string): Promise<void> {
+  if (!supabase) throw new Error("Supabase is not configured.");
+  const { error } = await supabase.functions.invoke("delete-story", { body: { storyId } });
+  if (error) throw error;
+}
