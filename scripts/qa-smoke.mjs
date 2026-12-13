@@ -130,6 +130,7 @@ assert.match(css, /\.explore-badge/, 'Explore featured labels need styling');
 
 
 assert.match(app, /function renderStoryReactions\(story\)/, 'Story reaction renderer is missing');
+assert.match(app, /\$\$\('\.story-reaction-button',bar\)\.forEach/, 'All Story reaction controls must render independently');
 assert.match(app, /function toggleStoryReaction\(reaction\)/, 'Story reaction toggle is missing');
 assert.match(app, /storyReactions\.push\(\{storyId:story\.id,userId:'me',reaction:reaction/, 'Story reactions must be persisted per story');
 assert.match(app, /case 'story-react':toggleStoryReaction\(button\.dataset\.reaction\);break;/, 'Story reaction action is not routed');
