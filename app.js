@@ -530,7 +530,7 @@
     const categoryColor=({Activity:'#78d9c4',Learning:'#b99aff',Wellness:'#83c9ff',Lifestyle:'#f1c57a',Creativity:'#ee9ac0'})[challenge.category] || '#b99aff';
     return '<article class="challenge-card" style="--photo:url(&quot;' + image + '&quot;);--category-color:' + categoryColor + '">' +
       '<div class="challenge-main"><div class="challenge-card-top"><span class="challenge-category">' + categoryName(challenge.category) + '</span><span class="duration-pill">' + challenge.duration + ' ' + t('days') + '</span></div>' +
-      '<h3 class="challenge-title">' + escapeHtml(challenge.title) + '</h3><p class="challenge-description">' + escapeHtml(challenge.goal) + '</p>' +
+      '<h3 class="challenge-title">' + escapeHtml(challengeText(challenge,'title')) + '</h3><p class="challenge-description">' + escapeHtml(challengeText(challenge,'goal')) + '</p>' +
       '<div class="challenge-progress"><div class="progress-line"><span>' + totalChecks(challenge.id) + ' / ' + challenge.duration + ' ' + t('check-ins') + '</span><strong>' + progress + '%</strong></div><div class="progress-track"><div class="progress-fill" style="width:' + progress + '%"></div></div></div></div>' +
       '<div class="challenge-side"><div class="challenge-days"><strong>' + streak + '</strong><small>' + t('day streak') + '</small></div><div class="challenge-actions"><button class="checkin-button ' + (checked?'done':'') + '" type="button" data-action="checkin" data-id="' + escapeHtml(challenge.id) + '" ' + (checked?'disabled':'') + '>' + iconUse('i-check') + '<span>' + (checked?t('checkedIn'):t('checkIn')) + '</span></button><button class="details-button" type="button" data-action="details" data-id="' + escapeHtml(challenge.id) + '">' + t('details') + ' ↗</button></div></div></article>';
   }
@@ -757,10 +757,10 @@
     const checked=hasCheckedInToday(id);
     const image=challenge.photo || imageFor(challenge.category);
     const content=$('#challengeDialogContent');
-    content.innerHTML='<div class="challenge-dialog-hero" style="--photo:url(&quot;' + image + '&quot;)"><span class="challenge-category">' + categoryName(challenge.category) + '</span><h2 id="challengeDialogTitle">' + escapeHtml(challenge.title) + '</h2></div>' +
+    content.innerHTML='<div class="challenge-dialog-hero" style="--photo:url(&quot;' + image + '&quot;)"><span class="challenge-category">' + categoryName(challenge.category) + '</span><h2 id="challengeDialogTitle">' + escapeHtml(challengeText(challenge,'title')) + '</h2></div>' +
       '<div class="challenge-dialog-body"><div class="detail-stats"><div class="detail-stat"><strong>' + challenge.duration + '</strong><small>' + t('daysDuration') + '</small></div><div class="detail-stat"><strong>' + (challenge.memberIds.length || challenge.members || 1) + '</strong><small>' + t('peopleInCrew') + '</small></div><div class="detail-stat"><strong>' + progressFor(challenge) + '%</strong><small>' + t('yourProgress') + '</small></div></div>' +
-      '<section class="detail-section"><h3>' + t('dailyAction') + '</h3><p>' + escapeHtml(challenge.goal) + '</p></section>' +
-      '<section class="detail-section"><h3>' + t('aboutThisChallenge') + '</h3><p>' + escapeHtml(challenge.description || challenge.goal) + '</p></section>' +
+      '<section class="detail-section"><h3>' + t('dailyAction') + '</h3><p>' + escapeHtml(challengeText(challenge,'goal')) + '</p></section>' +
+      '<section class="detail-section"><h3>' + t('aboutThisChallenge') + '</h3><p>' + escapeHtml(challengeText(challenge,'description') || challengeText(challenge,'goal')) + '</p></section>' +
       '<section class="detail-section"><h3>' + t('peopleDoingIt') + '</h3><div class="detail-members">' + (challenge.memberIds.length?challenge.memberIds.filter(function (memberId) { return !state.blockedUsers.includes(memberId); }).slice(0,5).map(function (memberId) { return '<span class="detail-member">' + avatarHtml(getMember(memberId),true) + escapeHtml(memberId==='me'?state.user.name:getMember(memberId).name) + '</span>'; }).join(''):'<span class="detail-member">' + t('beTheFirst') + '</span>') + '</div></section>' +
       '<p class="dialog-hint">' + t('manualCheckinDisclaimer') + '</p>' +
       '<div class="dialog-actions">' +
@@ -832,8 +832,8 @@
     toast(t('challengeEnded'));
   }
   function shareChallenge(id) {
-    const item=getChallenge(id);
-    const name=item?item.title:'CheckInCrew';
+    const item=getChallenge(id) || exploreTemplates.find(function (challenge) { return challenge.id===id; });
+    const name=item?challengeText(item,'title'):'CheckInCrew';
     const url=location.origin+location.pathname+'#explore';
     const text=t('inviteText')+' '+name+'. '+t('demoInvite');
     if (navigator.share) {
