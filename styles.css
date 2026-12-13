@@ -695,3 +695,11 @@ body[data-theme="forest"] .mobile-tabbar,body[data-theme="forest"] .sidebar{back
 @media(min-width:521px){
   .profile-main-copy{flex:1;min-width:120px}
 }
+
+@media(max-width:380px){
+  .mobile-brand small{display:none}
+  .mobile-brand strong{font-size:13px}
+  .header-actions{gap:6px}
+  .header-actions .icon-button{width:42px;min-width:42px;height:42px;min-height:42px}
+  .avatar-button .avatar{width:40px;height:40px}
+}
