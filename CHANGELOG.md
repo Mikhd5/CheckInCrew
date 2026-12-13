@@ -59,3 +59,5 @@
 - Added safe migration defaults for older local demo records (preferences, blocked members, kudos, reports, and activity).
 - Added an in-app error notice if content rendering fails instead of failing silently.
 - Versioned the app.js and styles.css URLs and advanced the service-worker cache to reduce the chance of an old cached bundle being reused.
+
+- Fixed offline cache matching for versioned app.js and styles.css URLs so query-string cache busting does not break the PWA app shell.
