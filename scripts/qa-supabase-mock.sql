@@ -33,6 +33,9 @@ CREATE TABLE IF NOT EXISTS storage.objects (
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE(bucket_id,name)
 );
+-- Test fixture only: production buckets must be provisioned through Supabase Storage API.
+INSERT INTO storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
+VALUES ('crew-stories','crew-stories',false,5242880,ARRAY['image/jpeg']);
 ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
 GRANT USAGE ON SCHEMA storage TO authenticated, service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON storage.objects TO authenticated, service_role;
