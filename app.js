@@ -815,7 +815,7 @@
     bar.hidden=!canReact;
     if (!canReact) return;
     const labels={heart:'reactionHeart',fire:'reactionFire',muscle:'reactionMuscle',clap:'reactionClap'};
-    $('.story-reaction-button',bar).forEach(function(button){
+    $$('.story-reaction-button',bar).forEach(function(button){
       const key=button.dataset.reaction;
       const selected=state.storyReactions.some(function(item){return item.storyId===story.id && item.userId==='me' && item.reaction===key;});
       const count=state.storyReactions.filter(function(item){return item.storyId===story.id && item.reaction===key;}).length;
